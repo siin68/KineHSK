@@ -1,0 +1,17 @@
+{
+  "phan-tich": {
+    "text": "一项调查显示，经常去图书馆的学生平均阅读时间更长。有人据此认为，增加图书馆的数量就能让学生多读书。然而，原本就喜欢阅读的学生也可能更愿意去图书馆。要判断两者之间是否存在因果关系，还需要了解学生的阅读习惯、居住环境以及新图书馆开放前后的变化。",
+    "translationVi": "Một khảo sát cho thấy những sinh viên thường đến thư viện dành nhiều thời gian đọc hơn tính theo trung bình. Từ đó, có người cho rằng chỉ cần tăng số thư viện là có thể khiến sinh viên đọc nhiều hơn. Tuy nhiên, cũng có thể những sinh viên vốn thích đọc sách có xu hướng đến thư viện nhiều hơn. Muốn xác định hai yếu tố có quan hệ nhân quả hay không, cần tìm hiểu thêm thói quen đọc, môi trường sống của sinh viên và những thay đổi trước và sau khi thư viện mới mở cửa.",
+    "focus": "Phân biệt kết quả quan sát với suy luận. Dùng “cũng có thể” để giữ sắc thái của 也可能. Tóm tắt bằng hai câu, nêu nhận định và cách giải thích khác."
+  },
+  "bien-tap": {
+    "text": "编辑收到两份译稿。第一份几乎保留了原文的所有句式，第二份则根据读者的语言习惯调整了语序。为了判断哪一份更合适，编辑请几位读者分别概括文章的主要观点。结果发现，即使一个句子里的每个词都译得准确，读者也可能误解句子之间的关系。",
+    "translationVi": "Biên tập viên nhận được hai bản dịch. Bản thứ nhất giữ gần như tất cả các cấu trúc câu của nguyên tác, còn bản thứ hai điều chỉnh trật tự từ theo thói quen ngôn ngữ của độc giả. Để xác định bản nào phù hợp hơn, biên tập viên nhờ vài độc giả lần lượt tóm tắt các quan điểm chính của bài viết. Kết quả cho thấy ngay cả khi từng từ trong một câu đều được dịch chính xác, người đọc vẫn có thể hiểu sai mối liên hệ giữa các câu.",
+    "focus": "Tìm hai cách dịch 则. Đọc lại cặp 即使…也… và kiểm tra xem bản dịch có giữ quan hệ nhượng bộ hay không."
+  },
+  "lap-luan": {
+    "text": "讨论一项研究的价值时，人们往往先问它得出了什么结论。其实，研究者如何提出问题、选择证据、说明研究范围，同样值得关注。如果一项研究只考察了某座城市的居民，我们就不能把它的结论直接推广到所有地区。承认研究的局限并不会削弱论证，反而能让读者更准确地判断结论在什么条件下成立。",
+    "translationVi": "Khi bàn về giá trị của một nghiên cứu, người ta thường hỏi trước tiên nghiên cứu ấy rút ra kết luận gì. Thực ra, cách nhà nghiên cứu đặt vấn đề, lựa chọn bằng chứng và trình bày phạm vi nghiên cứu cũng đáng quan tâm. Nếu nghiên cứu chỉ khảo sát cư dân của một thành phố, ta không thể trực tiếp khái quát kết luận cho mọi khu vực. Thừa nhận giới hạn của nghiên cứu không làm suy yếu lập luận, trái lại còn giúp độc giả xác định chính xác hơn điều kiện để kết luận có giá trị.",
+    "focus": "Tóm tắt luận điểm, luận cứ và giới hạn trong ba câu tiếng Trung. Để ý mức khẳng định của 并不会 và sự chuyển ý ở 反而."
+  }
+}

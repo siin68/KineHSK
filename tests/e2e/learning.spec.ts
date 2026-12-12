@@ -1,0 +1,304 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+async function capture(page: Page, tag: string) {
+  if (process.env.KINE_SCREENSHOTS === "1")
+    await page.screenshot({
+      path: "docs/screenshots/state-" + tag + ".jpg",
+      type: "jpeg",
+      quality: 80,
+      animations: "disabled",
+    });
+}
+export async function guest(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Học thử ngay" }).click();
+  await expect(page).toHaveURL(/learn\/chao-hoi/);
+}
+export async function register(page: Page) {
+  const email = crypto.randomUUID() + "@test.invalid";
+  await page.goto("/register");
+  await page.getByLabel("Tên hiển thị").fill("Minh");
+  await page.getByLabel("Email").fill(email);
+  await page.locator('input[type="password"]').fill("test-password-123");
+  await page.getByRole("button", { name: "Tạo tài khoản" }).click();
+  await page.getByText("Đã lưu, tiếp tục").click();
+  await expect(page).toHaveURL(/\/onboarding$/);
+  return email;
+}
+test("Khách học, tải lại, ôn và hoàn tác", async ({ page }) => {
+  await guest(page);
+  await page.getByRole("button", { name: "Làm bài tập" }).click();
+  await expect(page).toHaveURL(/session/);
+  await page.locator("button.option").first().click();
+  await page.getByRole("button", { name: "Kiểm tra" }).click();
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await expect(page.getByText(/· 2\/12/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/· 2\/12/)).toBeVisible();
+  for (let i = 2; i <= 12; i++) {
+    await page.getByRole("button", { name: "Bỏ qua" }).click();
+    await page
+      .getByRole("button", { name: i === 12 ? "Hoàn thành" : "Tiếp tục" })
+      .click();
+  }
+  await expect(page).toHaveURL(/result/);
+  await page.getByText("Ôn thẻ", { exact: true }).click();
+  await expect(page.getByText(/Lật thẻ/)).toBeVisible();
+  await page.keyboard.press("Space");
+  await page.getByText(/3 · Nhớ/).waitFor();
+  await page.keyboard.press("3");
+  await expect(page.getByText(/Đã ôn 1/)).toBeVisible();
+  await page.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect(page.getByText(/Đã ôn 0/)).toBeVisible();
+});
+test("Đăng ký, mục tiêu, lưu, quyền và đăng xuất", async ({ page }) => {
+  const email = await register(page);
+  await page.getByText("Đi làm", { exact: true }).click();
+  await page.getByText("Tiếp tục", { exact: true }).click();
+  await page.getByText("30 phút", { exact: true }).click();
+  await page.getByText("Đã biết Pinyin", { exact: true }).click();
+  await page.getByText("Tiếp tục", { exact: true }).click();
+  await page.reload();
+  await page.getByText("Bỏ qua", { exact: true }).click();
+  await page.getByText("Bắt đầu học", { exact: true }).click();
+  await expect(page.getByText("/ 30 phút", { exact: false })).toBeVisible();
+  const res = await page.request.get("/api/v1/admin/coverage");
+  expect(res.status()).toBe(403);
+  expect(
+    (
+      await page.request.post("/api/v1/attempts", { data: { lessonId: "f01" } })
+    ).status(),
+  ).toBe(403);
+  await page.goto("/dictionary?q=gongzuo");
+  await expect(page.getByText("工作", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Lưu từ" }).first().click();
+  await expect(
+    page.getByRole("button", { name: "Bỏ lưu" }).first(),
+  ).toBeVisible();
+  await page.goto("/notebook");
+  await expect(page.getByText("工作", { exact: true })).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  await page.locator("aside").getByText("Đăng xuất").click();
+  await expect(page).toHaveURL("http://localhost:3100/");
+  expect((await page.request.get("/api/v1/me/dashboard")).status()).toBe(401);
+  await page.goto("/login?next=/dictionary");
+  await page.getByLabel("Email").fill(email);
+  await page.locator('input[type="password"]').fill("test-password-123");
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  await expect(page).toHaveURL(/dictionary/);
+});
+test("360px, sáng tối, nét viết, không có mic hoặc giọng đọc", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia: () => Promise.reject(Error("denied")) },
+    });
+    if (window.speechSynthesis) window.speechSynthesis.getVoices = () => [];
+  });
+  await guest(page);
+  await page.getByLabel("Đổi giao diện sáng tối").click();
+  await page.goto("/practice/writing?char=你");
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await expect(page.locator(".writer svg path").first()).toBeAttached();
+  await page.getByRole("button", { name: "Từng nét" }).click();
+  await expect(
+    page.getByText(/1 \/ 7 nét/).filter({ visible: true }),
+  ).toBeVisible();
+  await page.goto("/practice/speaking");
+  await page.getByRole("button", { name: "Ghi âm" }).click();
+  await expect(page.getByText(/Chưa dùng được micro/)).toBeVisible();
+  await capture(page, "microphone-denied");
+  await page.getByLabel("Nghe phát âm").first().click();
+  await expect(page.getByText(/Thiết bị chưa phát/)).toBeVisible();
+  for (const path of [
+    "/dashboard",
+    "/learn",
+    "/learn/f01",
+    "/hanzi",
+    "/vocabulary",
+    "/notebook",
+    "/review",
+    "/settings",
+    "/progress",
+    "/exams",
+    "/dialogues",
+    "/practice/reading",
+  ]) {
+    await page.goto(path);
+    await expect(
+      page.getByRole("heading", { level: 1 }).first(),
+      path,
+    ).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      path,
+    ).toBeLessThanOrEqual(360);
+  }
+});
+test("Hàng đợi khi mất mạng", async ({ page, context }) => {
+  await guest(page);
+  await page.getByRole("button", { name: "Làm bài tập" }).click();
+  await page.locator("button.option").first().click();
+  await context.setOffline(true);
+  await page.getByRole("button", { name: "Kiểm tra" }).click();
+  await expect(page.getByText(/Mất mạng/)).toBeVisible();
+  await capture(page, "sync-offline");
+  await expect(page.locator("[role=alert]").first()).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.getByRole("button", { name: "Tiếp tục" })).toBeVisible();
+});
+test("Axe trang chủ", async ({ page }) => {
+  await page.goto("/");
+  const axe = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(
+    axe.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+  ).toEqual([]);
+});
+test("HSK 2.0, nâng cấp phiên khách và giữ từ", async ({ page }) => {
+  await guest(page);
+  await page.goto("/learn?track=hsk&standard=legacy&level=6");
+  await expect(
+    page.getByRole("heading", { name: /HSK 2.0 · Cấp 6/ }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Lưu từ" }).first().click();
+  await expect(page.getByRole("button", { name: "Bỏ lưu" })).toHaveCount(1);
+  await register(page);
+  await page.goto("/learn?track=hsk&standard=legacy&level=6");
+  await expect(page.getByRole("button", { name: "Bỏ lưu" })).toHaveCount(1);
+});
+test("Tự lưu bài thi, cờ sau tải lại và nộp một lần", async ({ page }) => {
+  await guest(page);
+  await page.goto("/exams");
+  await page.getByRole("button", { name: "Thi có giờ" }).first().click();
+  const option = page.locator("button.option").first();
+  await option.click();
+  await expect(page.getByText("Đã lưu đáp án")).toBeVisible();
+  await page.getByRole("button", { name: "Đánh dấu" }).click();
+  await expect(page.getByLabel("Câu 1", { exact: true })).toContainText("⚑");
+  await page.reload();
+  await expect(option).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel("Câu 1", { exact: true })).toContainText("⚑");
+  await expect(page.getByText("Chính xác!")).toHaveCount(0);
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Nộp bài" }).click();
+  await expect(page).toHaveURL(/result$/);
+  await expect(page.getByText("Xem lại đáp án")).toBeVisible();
+});
+test("Đọc bài tải xuống khi ngoại tuyến", async ({ page, context }) => {
+  await guest(page);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page
+    .getByRole("button", { name: "Tải bài để đọc ngoại tuyến" })
+    .click();
+  await expect(page.getByText("Đã lưu bản đọc ngoại tuyến")).toBeVisible();
+  await context.setOffline(true);
+  await page.goto("/learn/chao-hoi");
+  await page.locator("#saved details summary").first().click();
+  await expect(page.locator("#saved details p").first()).toContainText("你好");
+  await capture(page, "offline-library");
+  await context.setOffline(false);
+});
+test("Đo cao độ với tín hiệu thử cục bộ, xóa bản ghi và tự đánh giá bản dịch", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: {
+        getUserMedia: async () => {
+          const ctx = new AudioContext(),
+            out = ctx.createMediaStreamDestination(),
+            osc = ctx.createOscillator();
+          osc.frequency.value = 200;
+          osc.connect(out);
+          osc.start();
+          await ctx.resume();
+          return out.stream;
+        },
+      },
+    });
+  });
+  await guest(page);
+  await page.goto("/practice/speaking");
+  await page.getByRole("button", { name: "Ghi âm" }).click();
+  const stop = page.getByRole("button", { name: "Dừng", exact: true });
+  await expect(stop).toBeVisible();
+  // Let MediaRecorder accumulate a full voiced sample for the pitch analysis.
+  await page.waitForTimeout(700);
+  await stop.click();
+  await page.getByRole("button", { name: "Xem đường cao độ" }).click();
+  await expect(page.getByText(/Cao độ ước tính/)).toBeVisible();
+  await capture(page, "pitch");
+  await page.getByRole("button", { name: "Xóa bản ghi" }).click();
+  await expect(page.locator("audio")).toHaveCount(0);
+  await page.goto("/practice/reading?lesson=lap-luan");
+  await page
+    .getByLabel("Bản dịch của bạn")
+    .fill("Giới hạn của nghiên cứu cho biết điều kiện áp dụng kết luận.");
+  await page.getByRole("button", { name: "Đối chiếu bản dịch" }).click();
+  await page.getByText("Đúng ý chính", { exact: true }).click();
+  await expect(page.getByText(/Đã lưu tự đánh giá/)).toBeVisible();
+});
+test("Tải thẻ ngoại tuyến và đồng bộ đúng một lượt", async ({
+  page,
+  context,
+}) => {
+  await guest(page);
+  await page.getByRole("button", { name: "Thêm vào ôn tập" }).first().click();
+  await expect(
+    page.getByRole("button", { name: "Đã thêm", exact: true }),
+  ).toBeVisible();
+  await page.goto("/review");
+  await page.getByRole("button", { name: "Tải thẻ để ôn ngoại tuyến" }).click();
+  await expect(page.getByText(/Đã tải 10 thẻ/)).toBeVisible();
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await context.setOffline(true);
+  await page.goto("/review");
+  await page.getByRole("button", { name: "Lật thẻ" }).click();
+  await page.getByRole("button", { name: "Nhớ", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Lật thẻ" })).toBeVisible();
+  await context.setOffline(false);
+  const result = page.waitForResponse((r) => r.url().endsWith("/rate"));
+  await page.goto("/review");
+  expect((await result).status()).toBe(200);
+  await expect(page.getByText(/Còn 9 thẻ/)).toBeVisible();
+  const backup = await (await page.request.get("/api/v1/me/export")).json();
+  expect(
+    backup.data.cards.flatMap((c: { logs: unknown[] }) => c.logs),
+  ).toHaveLength(1);
+});
+test("Trạng thái trống, đợi phản hồi và lỗi đăng nhập", async ({ page }) => {
+  await page.goto("/login");
+  let resume!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/api/auth/callback/credentials*", async (r) => {
+    await gate;
+    await r.continue();
+  });
+  await page
+    .getByLabel("Email")
+    .fill("qa-" + crypto.randomUUID() + "@test.invalid");
+  await page.locator("input[type=password]").fill("intentionally-incorrect");
+  await page.getByRole("button", { name: "Đăng nhập" }).click();
+  await expect(page.getByText("Đang xử lý…")).toBeVisible();
+  try {
+    await capture(page, "login-pending");
+  } finally {
+    resume();
+  }
+  await expect(page.getByText(/Chưa thể xác thực/)).toBeVisible();
+  await capture(page, "login-invalid");
+  await page.unroute("**/api/auth/callback/credentials*");
+  await guest(page);
+  await page.goto("/notebook");
+  await expect(page.getByText(/Chưa có từ phù hợp/)).toBeVisible();
+  await capture(page, "empty-notebook");
+  await page.goto("/review");
+  await expect(page.getByText(/Chưa có thẻ đến hạn/)).toBeVisible();
+  await capture(page, "empty-review");
+});

@@ -1,0 +1,109 @@
+import articles from "../../../content/academic.json";
+import { Translation } from "./translation";
+import Link from "next/link";
+import { catalog, lesson } from "@/server/services/catalog";
+import { learner } from "@/server/auth";
+import { db } from "@/server/repositories/db";
+import { Begin } from "@/features/lesson/actions";
+import { Reading } from "@/features/lesson/reading";
+import { Script } from "./practice";
+import { Empty, Heading } from "@/components/common";
+const skills = {
+  listening: "Luyện nghe",
+  speaking: "Luyện nói",
+  reading: "Đọc hiểu và ngữ pháp",
+  dialogues: "Hội thoại",
+};
+export async function Skills({
+  kind,
+  slug,
+}: {
+  kind: keyof typeof skills;
+  slug?: string;
+}) {
+  const path = kind === "dialogues" ? "/dialogues" : "/practice/" + kind;
+  const u = await learner(path),
+    list = await catalog();
+  const item = await lesson(slug ?? list[0]?.slug ?? "");
+  if (!item) return <Empty text="Chưa có bài." />;
+  const id = kind + "-" + item.slug;
+  const passage = Object.hasOwn(articles, item.slug)
+    ? articles[item.slug as keyof typeof articles]
+    : { ...item.body.examples.at(-1)!, focus: item.body.grammar };
+  const last = await db.activityEvent.findFirst({
+    where: { userId: u.id, type: "dialogue", subject: id },
+    orderBy: { occurredAt: "desc" },
+  });
+  return (
+    <>
+      <Heading
+        title={skills[kind]}
+        sub={
+          kind === "dialogues"
+            ? "Chọn vai, nghe bạn thoại và tự nói trước khi mở gợi ý."
+            : "Chọn một chủ đề trong chương trình."
+        }
+      />
+      <div className="split">
+        <div className="stack">
+          <h2>{item.title}</h2>
+          <p>{item.objectives}</p>
+          {kind === "listening" ? (
+            <section className="panel stack">
+              <p>
+                Nghe rồi chọn nghĩa. Có thể phát lại nhiều lần. Nếu máy thiếu
+                giọng tiếng Trung, hãy chọn đổi câu để không bị tính sai.
+              </p>
+              <Begin
+                lessonId={item.lessonId}
+                mode="listen"
+                label="Bắt đầu nghe"
+              />
+            </section>
+          ) : kind === "reading" ? (
+            <>
+              <Reading
+                body={item.body}
+                title={item.title}
+                version={item.id}
+                userId={u.id}
+                words={item.senses}
+              />
+              <Begin
+                lessonId={item.lessonId}
+                mode="read"
+                label="Trả lời câu hỏi"
+              />
+              <Translation id={id} key={id} exercise={passage} />
+            </>
+          ) : (
+            <Script
+              key={id}
+              id={id}
+              lines={item.body.examples.slice(0, 4)}
+              speaking={kind === "speaking"}
+              initial={Number(last?.detail ?? 0)}
+            />
+          )}
+          <Link className="textlink" href={"/learn/" + item.slug}>
+            Xem từ vựng và bài tập
+          </Link>
+        </div>
+        <aside className="panel">
+          <h3>Đổi chủ đề</h3>
+          {list.map((l) => (
+            <Link
+              key={l.id}
+              className={
+                "navlink w-full " + (item.slug === l.slug ? "active" : "")
+              }
+              href={path + "?lesson=" + l.slug}
+            >
+              {l.title}
+            </Link>
+          ))}
+        </aside>
+      </div>
+    </>
+  );
+}

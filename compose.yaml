@@ -1,0 +1,20 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kine
+      POSTGRES_DB: kinehsk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:55436:5432"
+    volumes:
+      - kine_pg:/var/lib/postgresql/data
+      - ./scripts/init.sql:/docker-entrypoint-initdb.d/test.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U kine -d kinehsk"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  kine_pg:

@@ -1,0 +1,518 @@
+[
+  {
+    "terms": [
+      "麻"
+    ],
+    "text": "这块布是用麻做的。",
+    "pinyin": "Zhè kuài bù shì yòng má zuò de.",
+    "translationVi": "Tấm vải này được làm từ sợi gai."
+  },
+  {
+    "terms": [
+      "骂"
+    ],
+    "text": "请不要骂人。",
+    "pinyin": "Qǐng bú yào mà rén.",
+    "translationVi": "Xin đừng mắng người khác."
+  },
+  {
+    "terms": [
+      "爸",
+      "八"
+    ],
+    "text": "我爸八点上班。",
+    "pinyin": "Wǒ bà bā diǎn shàngbān.",
+    "translationVi": "Bố tôi đi làm lúc tám giờ."
+  },
+  {
+    "terms": [
+      "拔"
+    ],
+    "text": "孩子们在拔萝卜。",
+    "pinyin": "Háizimen zài bá luóbo.",
+    "translationVi": "Bọn trẻ đang nhổ củ cải."
+  },
+  {
+    "terms": [
+      "把"
+    ],
+    "text": "这辆自行车的车把很宽。",
+    "pinyin": "Zhè liàng zìxíngchē de chēbǎ hěn kuān.",
+    "translationVi": "Tay lái của chiếc xe đạp này rất rộng."
+  },
+  {
+    "terms": [
+      "人"
+    ],
+    "text": "这里有三个人。",
+    "pinyin": "Zhèlǐ yǒu sān ge rén.",
+    "translationVi": "Ở đây có ba người."
+  },
+  {
+    "terms": [
+      "口"
+    ],
+    "text": "请张开口。",
+    "pinyin": "Qǐng zhāngkāi kǒu.",
+    "translationVi": "Xin hãy há miệng."
+  },
+  {
+    "terms": [
+      "明"
+    ],
+    "text": "这盏灯很明亮。",
+    "pinyin": "Zhè zhǎn dēng hěn míngliàng.",
+    "translationVi": "Chiếc đèn này rất sáng."
+  },
+  {
+    "terms": [
+      "大"
+    ],
+    "text": "这个苹果很大。",
+    "pinyin": "Zhège píngguǒ hěn dà.",
+    "translationVi": "Quả táo này rất to."
+  },
+  {
+    "terms": [
+      "再见"
+    ],
+    "text": "老师，再见！",
+    "pinyin": "Lǎoshī, zàijiàn!",
+    "translationVi": "Em chào thầy cô ạ!"
+  },
+  {
+    "terms": [
+      "好",
+      "朋友"
+    ],
+    "text": "她是我的好朋友。",
+    "pinyin": "Tā shì wǒ de hǎo péngyou.",
+    "translationVi": "Cô ấy là bạn thân của tôi."
+  },
+  {
+    "terms": [
+      "爸爸",
+      "妈妈"
+    ],
+    "text": "爸爸和妈妈都在家。",
+    "pinyin": "Bàba hé māma dōu zài jiā.",
+    "translationVi": "Bố và mẹ đều ở nhà."
+  },
+  {
+    "terms": [
+      "儿子",
+      "女儿"
+    ],
+    "text": "他有一个儿子和一个女儿。",
+    "pinyin": "Tā yǒu yí ge érzi hé yí ge nǚ'ér.",
+    "translationVi": "Anh ấy có một con trai và một con gái."
+  },
+  {
+    "terms": [
+      "今天",
+      "分钟"
+    ],
+    "text": "我今天早到了十分钟。",
+    "pinyin": "Wǒ jīntiān zǎo dào le shí fēnzhōng.",
+    "translationVi": "Hôm nay tôi đến sớm mười phút."
+  },
+  {
+    "terms": [
+      "昨天",
+      "晚上"
+    ],
+    "text": "你昨天晚上在哪儿？",
+    "pinyin": "Nǐ zuótiān wǎnshang zài nǎr?",
+    "translationVi": "Tối qua bạn ở đâu?"
+  },
+  {
+    "terms": [
+      "水果",
+      "苹果"
+    ],
+    "text": "我最喜欢的水果是苹果。",
+    "pinyin": "Wǒ zuì xǐhuan de shuǐguǒ shì píngguǒ.",
+    "translationVi": "Loại trái cây tôi thích nhất là táo."
+  },
+  {
+    "terms": [
+      "商店",
+      "东西"
+    ],
+    "text": "我去商店买东西。",
+    "pinyin": "Wǒ qù shāngdiàn mǎi dōngxi.",
+    "translationVi": "Tôi đi mua đồ ở cửa hàng."
+  },
+  {
+    "terms": [
+      "要"
+    ],
+    "text": "我要两个苹果。",
+    "pinyin": "Wǒ yào liǎng ge píngguǒ.",
+    "translationVi": "Tôi lấy hai quả táo."
+  },
+  {
+    "terms": [
+      "回",
+      "学校"
+    ],
+    "text": "你几点回学校？",
+    "pinyin": "Nǐ jǐ diǎn huí xuéxiào?",
+    "translationVi": "Mấy giờ bạn về trường?"
+  },
+  {
+    "terms": [
+      "在",
+      "路"
+    ],
+    "text": "医院在路的右边。",
+    "pinyin": "Yīyuàn zài lù de yòubian.",
+    "translationVi": "Bệnh viện ở bên phải đường."
+  },
+  {
+    "terms": [
+      "学习",
+      "学生"
+    ],
+    "text": "学生们正在学习汉语。",
+    "pinyin": "Xuéshengmen zhèngzài xuéxí Hànyǔ.",
+    "translationVi": "Các học sinh đang học tiếng Trung."
+  },
+  {
+    "terms": [
+      "老师",
+      "书",
+      "读",
+      "听"
+    ],
+    "text": "请听老师读书。",
+    "pinyin": "Qǐng tīng lǎoshī dú shū.",
+    "translationVi": "Hãy nghe giáo viên đọc sách."
+  },
+  {
+    "terms": [
+      "热",
+      "冷"
+    ],
+    "text": "这里白天热，晚上冷。",
+    "pinyin": "Zhèlǐ báitiān rè, wǎnshang lěng.",
+    "translationVi": "Ở đây ban ngày nóng, buổi tối lạnh."
+  },
+  {
+    "terms": [
+      "晴",
+      "散步"
+    ],
+    "text": "天晴了，我们去散步吧。",
+    "pinyin": "Tiān qíng le, wǒmen qù sànbù ba.",
+    "translationVi": "Trời nắng rồi, chúng ta đi dạo nhé."
+  },
+  {
+    "terms": [
+      "后面"
+    ],
+    "text": "车站在学校后面。",
+    "pinyin": "Chēzhàn zài xuéxiào hòumiàn.",
+    "translationVi": "Bến xe ở phía sau trường."
+  },
+  {
+    "terms": [
+      "左边",
+      "入口"
+    ],
+    "text": "地铁入口在左边。",
+    "pinyin": "Dìtiě rùkǒu zài zuǒbian.",
+    "translationVi": "Lối vào tàu điện ngầm ở bên trái."
+  },
+  {
+    "terms": [
+      "办公室",
+      "经理"
+    ],
+    "text": "经理不在办公室。",
+    "pinyin": "Jīnglǐ bú zài bàngōngshì.",
+    "translationVi": "Quản lý không có ở văn phòng."
+  },
+  {
+    "terms": [
+      "介绍"
+    ],
+    "text": "请介绍一下你的工作。",
+    "pinyin": "Qǐng jièshào yíxià nǐ de gōngzuò.",
+    "translationVi": "Bạn vui lòng giới thiệu sơ qua về công việc của mình."
+  },
+  {
+    "terms": [
+      "安排"
+    ],
+    "text": "我来安排明天的会议。",
+    "pinyin": "Wǒ lái ānpái míngtiān de huìyì.",
+    "translationVi": "Để tôi sắp xếp cuộc họp ngày mai."
+  },
+  {
+    "terms": [
+      "邮件",
+      "发送"
+    ],
+    "text": "请在下午三点以前发送邮件。",
+    "pinyin": "Qǐng zài xiàwǔ sān diǎn yǐqián fāsòng yóujiàn.",
+    "translationVi": "Vui lòng gửi email trước ba giờ chiều."
+  },
+  {
+    "terms": [
+      "收到"
+    ],
+    "text": "我已经收到文件了。",
+    "pinyin": "Wǒ yǐjīng shōudào wénjiàn le.",
+    "translationVi": "Tôi đã nhận được tài liệu rồi."
+  },
+  {
+    "terms": [
+      "讨论",
+      "问题"
+    ],
+    "text": "我们明天再讨论这个问题吧。",
+    "pinyin": "Wǒmen míngtiān zài tǎolùn zhège wèntí ba.",
+    "translationVi": "Ngày mai chúng ta bàn tiếp vấn đề này nhé."
+  },
+  {
+    "terms": [
+      "招聘",
+      "职位"
+    ],
+    "text": "请问，贵公司正在招聘哪些职位？",
+    "pinyin": "Qǐngwèn, guì gōngsī zhèngzài zhāopìn nǎxiē zhíwèi?",
+    "translationVi": "Xin hỏi quý công ty đang tuyển những vị trí nào?"
+  },
+  {
+    "terms": [
+      "人事",
+      "入职"
+    ],
+    "text": "我想向人事部确认入职时间。",
+    "pinyin": "Wǒ xiǎng xiàng rénshìbù quèrèn rùzhí shíjiān.",
+    "translationVi": "Tôi muốn xác nhận thời gian nhận việc với phòng nhân sự."
+  },
+  {
+    "terms": [
+      "下班",
+      "休息"
+    ],
+    "text": "下班以后，我想休息一下。",
+    "pinyin": "Xiàbān yǐhòu, wǒ xiǎng xiūxi yíxià.",
+    "translationVi": "Sau khi tan ca, tôi muốn nghỉ một chút."
+  },
+  {
+    "terms": [
+      "夜班",
+      "排班表"
+    ],
+    "text": "排班表上写着我明天上夜班。",
+    "pinyin": "Páibānbiǎo shang xiězhe wǒ míngtiān shàng yèbān.",
+    "translationVi": "Bảng phân ca ghi ngày mai tôi làm ca đêm."
+  },
+  {
+    "terms": [
+      "迟到"
+    ],
+    "text": "对不起，我今天迟到了。",
+    "pinyin": "Duìbuqǐ, wǒ jīntiān chídào le.",
+    "translationVi": "Xin lỗi, hôm nay tôi đã đến muộn."
+  },
+  {
+    "terms": [
+      "生产线",
+      "工序"
+    ],
+    "text": "这条生产线有几道工序？",
+    "pinyin": "Zhè tiáo shēngchǎnxiàn yǒu jǐ dào gōngxù?",
+    "translationVi": "Dây chuyền này có mấy công đoạn?"
+  },
+  {
+    "terms": [
+      "工具",
+      "区域"
+    ],
+    "text": "请问，哪个区域存放工具？",
+    "pinyin": "Qǐngwèn, nǎge qūyù cúnfàng gōngjù?",
+    "translationVi": "Xin hỏi khu vực nào để dụng cụ?"
+  },
+  {
+    "terms": [
+      "单位"
+    ],
+    "text": "表里的数量用什么单位？",
+    "pinyin": "Biǎo lǐ de shùliàng yòng shénme dānwèi?",
+    "translationVi": "Số lượng trong bảng dùng đơn vị gì?"
+  },
+  {
+    "terms": [
+      "推迟"
+    ],
+    "text": "交货时间可能要推迟一天。",
+    "pinyin": "Jiāohuò shíjiān kěnéng yào tuīchí yì tiān.",
+    "translationVi": "Thời gian giao hàng có thể phải lùi một ngày."
+  },
+  {
+    "terms": [
+      "质量",
+      "检查"
+    ],
+    "text": "这批产品已经通过了质量检查。",
+    "pinyin": "Zhè pī chǎnpǐn yǐjīng tōngguò le zhìliàng jiǎnchá.",
+    "translationVi": "Lô hàng này đã qua kiểm tra chất lượng."
+  },
+  {
+    "terms": [
+      "缺陷"
+    ],
+    "text": "这个样品有一处缺陷。",
+    "pinyin": "Zhège yàngpǐn yǒu yí chù quēxiàn.",
+    "translationVi": "Mẫu này có một khuyết tật."
+  },
+  {
+    "terms": [
+      "尺寸"
+    ],
+    "text": "请确认一下样品的尺寸。",
+    "pinyin": "Qǐng quèrèn yíxià yàngpǐn de chǐcùn.",
+    "translationVi": "Vui lòng xác nhận lại kích thước của mẫu."
+  },
+  {
+    "terms": [
+      "安全帽",
+      "手套"
+    ],
+    "text": "请问，在哪儿领取安全帽和手套？",
+    "pinyin": "Qǐngwèn, zài nǎr lǐngqǔ ānquánmào hé shǒutào?",
+    "translationVi": "Xin hỏi nhận mũ bảo hộ và găng tay ở đâu?"
+  },
+  {
+    "terms": [
+      "紧急",
+      "帮助"
+    ],
+    "text": "情况紧急，我们需要帮助。",
+    "pinyin": "Qíngkuàng jǐnjí, wǒmen xūyào bāngzhù.",
+    "translationVi": "Tình hình khẩn cấp, chúng tôi cần giúp đỡ."
+  },
+  {
+    "terms": [
+      "接班",
+      "交接"
+    ],
+    "text": "谁来接班？我想跟他交接。",
+    "pinyin": "Shéi lái jiēbān? Wǒ xiǎng gēn tā jiāojiē.",
+    "translationVi": "Ai sẽ nhận ca? Tôi muốn bàn giao với người đó."
+  },
+  {
+    "terms": [
+      "收货",
+      "记录"
+    ],
+    "text": "请记录实际收货时间。",
+    "pinyin": "Qǐng jìlù shíjì shōuhuò shíjiān.",
+    "translationVi": "Vui lòng ghi lại thời gian nhận hàng thực tế."
+  },
+  {
+    "terms": [
+      "库存"
+    ],
+    "text": "仓库还有多少库存？",
+    "pinyin": "Cāngkù hái yǒu duōshao kùcún?",
+    "translationVi": "Kho còn bao nhiêu hàng tồn?"
+  },
+  {
+    "terms": [
+      "运输"
+    ],
+    "text": "运输费用由谁承担？",
+    "pinyin": "Yùnshū fèiyòng yóu shéi chéngdān?",
+    "translationVi": "Ai chịu chi phí vận chuyển?"
+  },
+  {
+    "terms": [
+      "面试",
+      "简历"
+    ],
+    "text": "面试时需要带简历吗？",
+    "pinyin": "Miànshì shí xūyào dài jiǎnlì ma?",
+    "translationVi": "Khi đi phỏng vấn có cần mang theo hồ sơ xin việc không?"
+  },
+  {
+    "terms": [
+      "应聘"
+    ],
+    "text": "我想应聘这个职位。",
+    "pinyin": "Wǒ xiǎng yìngpìn zhège zhíwèi.",
+    "translationVi": "Tôi muốn ứng tuyển vị trí này."
+  },
+  {
+    "terms": [
+      "沟通",
+      "同意"
+    ],
+    "text": "经过沟通，双方都同意了。",
+    "pinyin": "Jīngguò gōutōng, shuāngfāng dōu tóngyì le.",
+    "translationVi": "Sau khi trao đổi, cả hai bên đều đồng ý."
+  },
+  {
+    "terms": [
+      "重复"
+    ],
+    "text": "您能重复一遍吗？",
+    "pinyin": "Nín néng chóngfù yí biàn ma?",
+    "translationVi": "Anh chị có thể nhắc lại một lần được không ạ?"
+  },
+  {
+    "terms": [
+      "更"
+    ],
+    "text": "这条路更安静。",
+    "pinyin": "Zhè tiáo lù gèng ānjìng.",
+    "translationVi": "Con đường này yên tĩnh hơn."
+  },
+  {
+    "terms": [
+      "原因",
+      "增加"
+    ],
+    "text": "订单增加的原因是什么？",
+    "pinyin": "Dìngdān zēngjiā de yuányīn shì shénme?",
+    "translationVi": "Nguyên nhân khiến đơn hàng tăng là gì?"
+  },
+  {
+    "terms": [
+      "现象"
+    ],
+    "text": "这种现象并不常见。",
+    "pinyin": "Zhè zhǒng xiànxiàng bìng bù chángjiàn.",
+    "translationVi": "Hiện tượng này không thường gặp."
+  },
+  {
+    "terms": [
+      "翻译",
+      "差异"
+    ],
+    "text": "翻译时要注意文化差异。",
+    "pinyin": "Fānyì shí yào zhùyì wénhuà chāyì.",
+    "translationVi": "Khi dịch cần chú ý đến sự khác biệt văn hóa."
+  },
+  {
+    "terms": [
+      "辩论",
+      "学术"
+    ],
+    "text": "这场学术辩论持续了两个小时。",
+    "pinyin": "Zhè chǎng xuéshù biànlùn chíxù le liǎng ge xiǎoshí.",
+    "translationVi": "Cuộc tranh luận học thuật này kéo dài hai giờ."
+  },
+  {
+    "terms": [
+      "逻辑"
+    ],
+    "text": "这段话的逻辑很清楚。",
+    "pinyin": "Zhè duàn huà de luóji hěn qīngchu.",
+    "translationVi": "Lập luận trong đoạn này rất rõ ràng."
+  }
+]

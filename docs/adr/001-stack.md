@@ -1,0 +1,5 @@
+# ADR 001 · Các phiên bản đã kiểm tra
+
+Ngày 13/12/2026. Giữ Next.js 16.5.1, React 19.3.1, pnpm 12.29.0. Chạy Node 22.23.5. Dùng Prisma 7.10.1 và adapter-pg cùng major, tránh bản CLI 8 RC. Chọn ts-fsrs 5.4.2 vì 6 yêu cầu Node 24. TanStack Table 8.21.3 theo API ổn định của v8. Auth.js 5 beta.32 và Prisma Adapter 2.11.3 cùng dùng core 0.41.3, hỗ trợ Next 16 và React 19. Phiên JWT Auth.js có kiểm tra thu hồi trong DB. So với NextAuth 4 ổn định, v5 tránh ghép hai kiểu adapter khác nhau. Dùng Argon2id. Cần kiểm thử đăng nhập và đăng xuất khi cập nhật.
+
+Tham chiếu [Auth.js](https://authjs.dev/getting-started/authentication/credentials), [Prisma PostgreSQL](https://www.prisma.io/docs/orm/overview/databases/postgresql), [shadcn/ui](https://ui.shadcn.com/docs/installation/next), [FSRS](https://github.com/open-spaced-repetition/ts-fsrs), [Hanzi Writer](https://hanziwriter.org/docs.html). Kiểm tra manifest chính thức npm gồm engines, peerDependencies và license trước khi cài, xác minh lại bằng strict peer và build. Chi tiết và kết quả bổ sung trong đợt tích hợp.

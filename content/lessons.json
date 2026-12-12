@@ -1,0 +1,3296 @@
+[
+  {
+    "slug": "chao-hoi",
+    "title": "Lời chào đầu tiên",
+    "track": "daily",
+    "objective": "Chào hỏi và giới thiệu tên.",
+    "grammar": "Đặt 吗 cuối câu để hỏi có hoặc không. Với câu hỏi đã có 什么, bỏ 吗.",
+    "words": [
+      {
+        "simplified": "你好",
+        "traditional": "你好",
+        "pinyin": "nǐ hǎo",
+        "pinyinNumbered": "ni3 hao3",
+        "meaningVi": "xin chào",
+        "pos": "Lời giao tiếp"
+      },
+      {
+        "simplified": "我",
+        "traditional": "我",
+        "pinyin": "wǒ",
+        "pinyinNumbered": "wo3",
+        "meaningVi": "tôi",
+        "pos": "Đại từ"
+      },
+      {
+        "simplified": "你",
+        "traditional": "你",
+        "pinyin": "nǐ",
+        "pinyinNumbered": "ni3",
+        "meaningVi": "bạn",
+        "pos": "Đại từ"
+      },
+      {
+        "simplified": "是",
+        "traditional": "是",
+        "pinyin": "shì",
+        "pinyinNumbered": "shi4",
+        "meaningVi": "là",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "叫",
+        "traditional": "叫",
+        "pinyin": "jiào",
+        "pinyinNumbered": "jiao4",
+        "meaningVi": "tên là",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "什么",
+        "traditional": "什麼",
+        "pinyin": "shén me",
+        "pinyinNumbered": "shen2 me5",
+        "meaningVi": "gì",
+        "pos": "Đại từ"
+      },
+      {
+        "simplified": "名字",
+        "traditional": "名字",
+        "pinyin": "míng zi",
+        "pinyinNumbered": "ming2 zi5",
+        "meaningVi": "tên",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "很",
+        "traditional": "很",
+        "pinyin": "hěn",
+        "pinyinNumbered": "hen3",
+        "meaningVi": "rất",
+        "pos": "Phó từ"
+      },
+      {
+        "simplified": "高兴",
+        "traditional": "高興",
+        "pinyin": "gāo xìng",
+        "pinyinNumbered": "gao1 xing4",
+        "meaningVi": "vui",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "认识",
+        "traditional": "認識",
+        "pinyin": "rèn shi",
+        "pinyinNumbered": "ren4 shi5",
+        "meaningVi": "làm quen",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "你好，你叫什么名字？",
+        "pinyin": "Nǐ hǎo, nǐ jiào shénme míngzi?",
+        "translationVi": "Xin chào, bạn tên gì?"
+      },
+      {
+        "text": "我叫小明。",
+        "pinyin": "Wǒ jiào Xiǎomíng.",
+        "translationVi": "Tôi tên Tiểu Minh."
+      },
+      {
+        "text": "你是学生吗？",
+        "pinyin": "Nǐ shì xuésheng ma?",
+        "translationVi": "Bạn là học sinh phải không?"
+      },
+      {
+        "text": "是的，很高兴认识你。",
+        "pinyin": "Shì de, hěn gāoxìng rènshi nǐ.",
+        "translationVi": "Vâng, rất vui được làm quen với bạn."
+      },
+      {
+        "text": "很高兴认识你。",
+        "pinyin": "Hěn gāoxìng rènshi nǐ.",
+        "translationVi": "Rất vui được làm quen với bạn."
+      }
+    ],
+    "tokens": [
+      "很",
+      "高兴",
+      "认识",
+      "你"
+    ]
+  },
+  {
+    "slug": "thanh-dieu",
+    "title": "Làm quen với thanh điệu",
+    "track": "pinyin",
+    "objective": "Nghe và phân biệt bốn thanh cùng thanh nhẹ.",
+    "grammar": "Ghép phụ âm đầu m với vần a. Thanh 1 cao ngang mā, 2 đi lên má, 3 hạ thấp rồi lên mǎ, 4 đi xuống mà, thanh nhẹ ma ngắn. Trước một thanh 3 khác, thanh 3 đầu đọc gần thanh 2 như trong 你好. Viết Pinyin theo thanh gốc.",
+    "words": [
+      {
+        "simplified": "妈",
+        "traditional": "媽",
+        "pinyin": "mā",
+        "pinyinNumbered": "ma1",
+        "meaningVi": "mẹ",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "麻",
+        "traditional": "蔴",
+        "pinyin": "má",
+        "pinyinNumbered": "ma2",
+        "meaningVi": "cây gai dầu",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "马",
+        "traditional": "馬",
+        "pinyin": "mǎ",
+        "pinyinNumbered": "ma3",
+        "meaningVi": "ngựa",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "骂",
+        "traditional": "罵",
+        "pinyin": "mà",
+        "pinyinNumbered": "ma4",
+        "meaningVi": "mắng",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "吗",
+        "traditional": "嗎",
+        "pinyin": "ma",
+        "pinyinNumbered": "ma5",
+        "meaningVi": "trợ từ hỏi",
+        "pos": "Trợ từ"
+      },
+      {
+        "simplified": "爸",
+        "traditional": "爸",
+        "pinyin": "bà",
+        "pinyinNumbered": "ba4",
+        "meaningVi": "bố",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "八",
+        "traditional": "八",
+        "pinyin": "bā",
+        "pinyinNumbered": "ba1",
+        "meaningVi": "tám",
+        "pos": "Số từ"
+      },
+      {
+        "simplified": "拔",
+        "traditional": "拔",
+        "pinyin": "bá",
+        "pinyinNumbered": "ba2",
+        "meaningVi": "nhổ",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "把",
+        "traditional": "把",
+        "pinyin": "bǎ",
+        "pinyinNumbered": "ba3",
+        "meaningVi": "cán cầm",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "怕",
+        "traditional": "怕",
+        "pinyin": "pà",
+        "pinyinNumbered": "pa4",
+        "meaningVi": "sợ",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "妈，那是马吗？",
+        "pinyin": "Mā, nà shì mǎ ma?",
+        "translationVi": "Mẹ ơi, kia là ngựa à?"
+      },
+      {
+        "text": "是的。你怕马吗？",
+        "pinyin": "Shì de. Nǐ pà mǎ ma?",
+        "translationVi": "Đúng rồi. Con sợ ngựa không?"
+      },
+      {
+        "text": "我不怕。",
+        "pinyin": "Wǒ bú pà.",
+        "translationVi": "Con không sợ."
+      },
+      {
+        "text": "那我们去看马吧。",
+        "pinyin": "Nà wǒmen qù kàn mǎ ba.",
+        "translationVi": "Vậy ta đi xem ngựa nhé."
+      },
+      {
+        "text": "你怕马吗？",
+        "pinyin": "Nǐ pà mǎ ma?",
+        "translationVi": "Bạn có sợ ngựa không?"
+      }
+    ],
+    "tokens": [
+      "你",
+      "怕",
+      "马",
+      "吗"
+    ]
+  },
+  {
+    "slug": "net-dau",
+    "title": "Từ nét đến chữ",
+    "track": "hanzi",
+    "objective": "Nhận ra các nét ngang, dọc, phẩy và mác.",
+    "grammar": "Trong 十, viết ngang rồi dọc. Trong 人, viết phẩy rồi mác. Trong 明, phần 日 bên trái viết trước 月 bên phải. Học cách nhận dạng ngay trong từ.",
+    "words": [
+      {
+        "simplified": "一",
+        "traditional": "一",
+        "pinyin": "yī",
+        "pinyinNumbered": "yi1",
+        "meaningVi": "một",
+        "pos": "Số từ"
+      },
+      {
+        "simplified": "二",
+        "traditional": "二",
+        "pinyin": "èr",
+        "pinyinNumbered": "er4",
+        "meaningVi": "hai",
+        "pos": "Số từ"
+      },
+      {
+        "simplified": "三",
+        "traditional": "三",
+        "pinyin": "sān",
+        "pinyinNumbered": "san1",
+        "meaningVi": "ba",
+        "pos": "Số từ"
+      },
+      {
+        "simplified": "十",
+        "traditional": "十",
+        "pinyin": "shí",
+        "pinyinNumbered": "shi2",
+        "meaningVi": "mười",
+        "pos": "Số từ"
+      },
+      {
+        "simplified": "人",
+        "traditional": "人",
+        "pinyin": "rén",
+        "pinyinNumbered": "ren2",
+        "meaningVi": "người",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "口",
+        "traditional": "口",
+        "pinyin": "kǒu",
+        "pinyinNumbered": "kou3",
+        "meaningVi": "miệng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "日",
+        "traditional": "日",
+        "pinyin": "rì",
+        "pinyinNumbered": "ri4",
+        "meaningVi": "ngày",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "月",
+        "traditional": "月",
+        "pinyin": "yuè",
+        "pinyinNumbered": "yue4",
+        "meaningVi": "tháng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "明",
+        "traditional": "明",
+        "pinyin": "míng",
+        "pinyinNumbered": "ming2",
+        "meaningVi": "sáng",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "大",
+        "traditional": "大",
+        "pinyin": "dà",
+        "pinyinNumbered": "da4",
+        "meaningVi": "to",
+        "pos": "Tính từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "一个月有多少天？",
+        "pinyin": "Yí ge yuè yǒu duōshao tiān?",
+        "translationVi": "Một tháng có bao nhiêu ngày?"
+      },
+      {
+        "text": "有的月有三十天。",
+        "pinyin": "Yǒu de yuè yǒu sānshí tiān.",
+        "translationVi": "Có tháng có ba mươi ngày."
+      },
+      {
+        "text": "二月呢？",
+        "pinyin": "Èr yuè ne?",
+        "translationVi": "Còn tháng hai?"
+      },
+      {
+        "text": "二月有二十八天或二十九天。",
+        "pinyin": "Èr yuè yǒu èrshíbā tiān huò èrshíjiǔ tiān.",
+        "translationVi": "Tháng hai có hai mươi tám hoặc hai mươi chín ngày."
+      },
+      {
+        "text": "今天是三月十日。",
+        "pinyin": "Jīntiān shì sānyuè shí rì.",
+        "translationVi": "Hôm nay là ngày mười tháng ba."
+      }
+    ],
+    "tokens": [
+      "今天",
+      "是",
+      "三月",
+      "十日"
+    ]
+  },
+  {
+    "slug": "cam-on",
+    "title": "Cảm ơn và xin lỗi",
+    "track": "hsk",
+    "objective": "Đáp lời lịch sự khi nhờ giúp đỡ.",
+    "grammar": "请 đứng trước động từ để đưa ra lời mời hoặc đề nghị. Dùng 不客气 đáp lại lời cảm ơn và 没关系 đáp lại lời xin lỗi.",
+    "words": [
+      {
+        "simplified": "谢谢",
+        "traditional": "謝謝",
+        "pinyin": "xiè xie",
+        "pinyinNumbered": "xie4 xie5",
+        "meaningVi": "cảm ơn",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "不客气",
+        "traditional": "不客氣",
+        "pinyin": "bú kè qi",
+        "pinyinNumbered": "bu2 ke4 qi5",
+        "meaningVi": "không có gì",
+        "pos": "Lời giao tiếp"
+      },
+      {
+        "simplified": "对不起",
+        "traditional": "對不起",
+        "pinyin": "duì bu qǐ",
+        "pinyinNumbered": "dui4 bu5 qi3",
+        "meaningVi": "xin lỗi",
+        "pos": "Lời giao tiếp"
+      },
+      {
+        "simplified": "没关系",
+        "traditional": "沒關係",
+        "pinyin": "méi guān xi",
+        "pinyinNumbered": "mei2 guan1 xi5",
+        "meaningVi": "không sao",
+        "pos": "Lời giao tiếp"
+      },
+      {
+        "simplified": "请",
+        "traditional": "請",
+        "pinyin": "qǐng",
+        "pinyinNumbered": "qing3",
+        "meaningVi": "mời",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "坐",
+        "traditional": "坐",
+        "pinyin": "zuò",
+        "pinyinNumbered": "zuo4",
+        "meaningVi": "ngồi",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "再见",
+        "traditional": "再見",
+        "pinyin": "zài jiàn",
+        "pinyinNumbered": "zai4 jian4",
+        "meaningVi": "tạm biệt",
+        "pos": "Lời giao tiếp"
+      },
+      {
+        "simplified": "好",
+        "traditional": "好",
+        "pinyin": "hǎo",
+        "pinyinNumbered": "hao3",
+        "meaningVi": "tốt",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "来",
+        "traditional": "來",
+        "pinyin": "lái",
+        "pinyinNumbered": "lai2",
+        "meaningVi": "đến",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "朋友",
+        "traditional": "朋友",
+        "pinyin": "péng you",
+        "pinyinNumbered": "peng2 you5",
+        "meaningVi": "bạn bè",
+        "pos": "Danh từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "对不起，我来晚了。",
+        "pinyin": "Duìbuqǐ, wǒ lái wǎn le.",
+        "translationVi": "Xin lỗi, tôi đến muộn."
+      },
+      {
+        "text": "没关系，请坐。",
+        "pinyin": "Méi guānxi, qǐng zuò.",
+        "translationVi": "Không sao, mời ngồi."
+      },
+      {
+        "text": "谢谢你。",
+        "pinyin": "Xièxie nǐ.",
+        "translationVi": "Cảm ơn bạn."
+      },
+      {
+        "text": "不客气。",
+        "pinyin": "Bú kèqi.",
+        "translationVi": "Không có gì."
+      },
+      {
+        "text": "请来这儿坐。",
+        "pinyin": "Qǐng lái zhèr zuò.",
+        "translationVi": "Mời đến đây ngồi."
+      }
+    ],
+    "tokens": [
+      "请",
+      "来",
+      "这儿",
+      "坐"
+    ]
+  },
+  {
+    "slug": "gia-dinh",
+    "title": "Gia đình của tôi",
+    "track": "hsk",
+    "objective": "Hỏi về người thân và số thành viên.",
+    "grammar": "Cấu trúc 有 + số + lượng từ + danh từ diễn tả có bao nhiêu. 口 thường dùng khi đếm người trong gia đình.",
+    "words": [
+      {
+        "simplified": "家",
+        "traditional": "傢",
+        "pinyin": "jiā",
+        "pinyinNumbered": "jia1",
+        "meaningVi": "nhà",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "爸爸",
+        "traditional": "爸爸",
+        "pinyin": "bà ba",
+        "pinyinNumbered": "ba4 ba5",
+        "meaningVi": "bố",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "妈妈",
+        "traditional": "媽媽",
+        "pinyin": "mā ma",
+        "pinyinNumbered": "ma1 ma5",
+        "meaningVi": "mẹ",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "哥哥",
+        "traditional": "哥哥",
+        "pinyin": "gē ge",
+        "pinyinNumbered": "ge1 ge5",
+        "meaningVi": "anh trai",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "姐姐",
+        "traditional": "姐姐",
+        "pinyin": "jiě jie",
+        "pinyinNumbered": "jie3 jie5",
+        "meaningVi": "chị gái",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "儿子",
+        "traditional": "兒子",
+        "pinyin": "ér zi",
+        "pinyinNumbered": "er2 zi5",
+        "meaningVi": "con trai",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "女儿",
+        "traditional": "女兒",
+        "pinyin": "nǚ ér",
+        "pinyinNumbered": "nu:3 er2",
+        "meaningVi": "con gái",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "有",
+        "traditional": "有",
+        "pinyin": "yǒu",
+        "pinyinNumbered": "you3",
+        "meaningVi": "có",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "几",
+        "traditional": "幾",
+        "pinyin": "jǐ",
+        "pinyinNumbered": "ji3",
+        "meaningVi": "mấy",
+        "pos": "Đại từ"
+      },
+      {
+        "simplified": "个",
+        "traditional": "個",
+        "pinyin": "gè",
+        "pinyinNumbered": "ge4",
+        "meaningVi": "lượng từ thông dụng",
+        "pos": "Lượng từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "你家有几口人？",
+        "pinyin": "Nǐ jiā yǒu jǐ kǒu rén?",
+        "translationVi": "Nhà bạn có mấy người?"
+      },
+      {
+        "text": "我家有四口人。",
+        "pinyin": "Wǒ jiā yǒu sì kǒu rén.",
+        "translationVi": "Nhà tôi có bốn người."
+      },
+      {
+        "text": "你有哥哥吗？",
+        "pinyin": "Nǐ yǒu gēge ma?",
+        "translationVi": "Bạn có anh trai không?"
+      },
+      {
+        "text": "没有，我有一个姐姐。",
+        "pinyin": "Méiyǒu, wǒ yǒu yí ge jiějie.",
+        "translationVi": "Không, tôi có một chị gái."
+      },
+      {
+        "text": "我有一个哥哥。",
+        "pinyin": "Wǒ yǒu yí ge gēge.",
+        "translationVi": "Tôi có một anh trai."
+      }
+    ],
+    "tokens": [
+      "我",
+      "有",
+      "一个",
+      "哥哥"
+    ]
+  },
+  {
+    "slug": "thoi-gian",
+    "title": "Hẹn giờ gặp mặt",
+    "track": "hsk",
+    "objective": "Hỏi giờ và hẹn ngày gặp.",
+    "grammar": "Đặt thời gian trước động từ. Có thể đặt cụm thời gian trước hoặc sau chủ ngữ.",
+    "words": [
+      {
+        "simplified": "今天",
+        "traditional": "今天",
+        "pinyin": "jīn tiān",
+        "pinyinNumbered": "jin1 tian1",
+        "meaningVi": "hôm nay",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "明天",
+        "traditional": "明天",
+        "pinyin": "míng tiān",
+        "pinyinNumbered": "ming2 tian1",
+        "meaningVi": "ngày mai",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "昨天",
+        "traditional": "昨天",
+        "pinyin": "zuó tiān",
+        "pinyinNumbered": "zuo2 tian1",
+        "meaningVi": "hôm qua",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "现在",
+        "traditional": "現在",
+        "pinyin": "xiàn zài",
+        "pinyinNumbered": "xian4 zai4",
+        "meaningVi": "bây giờ",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "上午",
+        "traditional": "上午",
+        "pinyin": "shàng wǔ",
+        "pinyinNumbered": "shang4 wu3",
+        "meaningVi": "buổi sáng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "下午",
+        "traditional": "下午",
+        "pinyin": "xià wǔ",
+        "pinyinNumbered": "xia4 wu3",
+        "meaningVi": "buổi chiều",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "晚上",
+        "traditional": "晚上",
+        "pinyin": "wǎn shang",
+        "pinyinNumbered": "wan3 shang5",
+        "meaningVi": "buổi tối",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "时间",
+        "traditional": "時間",
+        "pinyin": "shí jiān",
+        "pinyinNumbered": "shi2 jian1",
+        "meaningVi": "thời gian",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "分钟",
+        "traditional": "分鐘",
+        "pinyin": "fēn zhōng",
+        "pinyinNumbered": "fen1 zhong1",
+        "meaningVi": "phút",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "见",
+        "traditional": "見",
+        "pinyin": "jiàn",
+        "pinyinNumbered": "jian4",
+        "meaningVi": "gặp",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "现在几点了？",
+        "pinyin": "Xiànzài jǐ diǎn le?",
+        "translationVi": "Bây giờ là mấy giờ rồi?"
+      },
+      {
+        "text": "下午两点。",
+        "pinyin": "Xiàwǔ liǎng diǎn.",
+        "translationVi": "Hai giờ chiều."
+      },
+      {
+        "text": "明天上午你有时间吗？",
+        "pinyin": "Míngtiān shàngwǔ nǐ yǒu shíjiān ma?",
+        "translationVi": "Sáng mai bạn có thời gian không?"
+      },
+      {
+        "text": "有，我们九点见吧。",
+        "pinyin": "Yǒu, wǒmen jiǔ diǎn jiàn ba.",
+        "translationVi": "Có, chúng ta gặp lúc chín giờ nhé."
+      },
+      {
+        "text": "明天上午九点见。",
+        "pinyin": "Míngtiān shàngwǔ jiǔ diǎn jiàn.",
+        "translationVi": "Hẹn gặp lúc chín giờ sáng mai."
+      }
+    ],
+    "tokens": [
+      "明天",
+      "上午",
+      "九点",
+      "见"
+    ]
+  },
+  {
+    "slug": "an-uong",
+    "title": "Gọi món tại quán",
+    "track": "hsk",
+    "objective": "Nói món muốn ăn và đồ uống.",
+    "grammar": "想 + động từ diễn tả ý muốn. Nối hai danh từ bằng 和.",
+    "words": [
+      {
+        "simplified": "吃",
+        "traditional": "吃",
+        "pinyin": "chī",
+        "pinyinNumbered": "chi1",
+        "meaningVi": "ăn",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "喝",
+        "traditional": "喝",
+        "pinyin": "hē",
+        "pinyinNumbered": "he1",
+        "meaningVi": "uống",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "水",
+        "traditional": "水",
+        "pinyin": "shuǐ",
+        "pinyinNumbered": "shui3",
+        "meaningVi": "nước",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "茶",
+        "traditional": "茶",
+        "pinyin": "chá",
+        "pinyinNumbered": "cha2",
+        "meaningVi": "trà",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "米饭",
+        "traditional": "米飯",
+        "pinyin": "mǐ fàn",
+        "pinyinNumbered": "mi3 fan4",
+        "meaningVi": "cơm",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "菜",
+        "traditional": "菜",
+        "pinyin": "cài",
+        "pinyinNumbered": "cai4",
+        "meaningVi": "món ăn",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "水果",
+        "traditional": "水果",
+        "pinyin": "shuǐ guǒ",
+        "pinyinNumbered": "shui3 guo3",
+        "meaningVi": "trái cây",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "苹果",
+        "traditional": "蘋果",
+        "pinyin": "píng guǒ",
+        "pinyinNumbered": "ping2 guo3",
+        "meaningVi": "táo",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "想",
+        "traditional": "想",
+        "pinyin": "xiǎng",
+        "pinyinNumbered": "xiang3",
+        "meaningVi": "muốn",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "和",
+        "traditional": "咊",
+        "pinyin": "hé",
+        "pinyinNumbered": "he2",
+        "meaningVi": "và",
+        "pos": "Liên từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "你想吃什么？",
+        "pinyin": "Nǐ xiǎng chī shénme?",
+        "translationVi": "Bạn muốn ăn gì?"
+      },
+      {
+        "text": "我想吃米饭和菜。",
+        "pinyin": "Wǒ xiǎng chī mǐfàn hé cài.",
+        "translationVi": "Tôi muốn ăn cơm với thức ăn."
+      },
+      {
+        "text": "你喝茶吗？",
+        "pinyin": "Nǐ hē chá ma?",
+        "translationVi": "Bạn uống trà không?"
+      },
+      {
+        "text": "我想喝水，谢谢。",
+        "pinyin": "Wǒ xiǎng hē shuǐ, xièxie.",
+        "translationVi": "Tôi muốn uống nước, cảm ơn."
+      },
+      {
+        "text": "我想喝茶。",
+        "pinyin": "Wǒ xiǎng hē chá.",
+        "translationVi": "Tôi muốn uống trà."
+      }
+    ],
+    "tokens": [
+      "我",
+      "想",
+      "喝",
+      "茶"
+    ]
+  },
+  {
+    "slug": "mua-sam",
+    "title": "Mua hàng và hỏi giá",
+    "track": "hsk",
+    "objective": "Hỏi giá và chọn số lượng.",
+    "grammar": "多少钱 hỏi giá. Dùng 两 trước lượng từ khi mua hai món.",
+    "words": [
+      {
+        "simplified": "买",
+        "traditional": "買",
+        "pinyin": "mǎi",
+        "pinyinNumbered": "mai3",
+        "meaningVi": "mua",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "钱",
+        "traditional": "錢",
+        "pinyin": "qián",
+        "pinyinNumbered": "qian2",
+        "meaningVi": "tiền",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "多少",
+        "traditional": "多少",
+        "pinyin": "duō shao",
+        "pinyinNumbered": "duo1 shao5",
+        "meaningVi": "bao nhiêu",
+        "pos": "Đại từ"
+      },
+      {
+        "simplified": "块",
+        "traditional": "塊",
+        "pinyin": "kuài",
+        "pinyinNumbered": "kuai4",
+        "meaningVi": "đồng (khẩu ngữ)",
+        "pos": "Lượng từ"
+      },
+      {
+        "simplified": "商店",
+        "traditional": "商店",
+        "pinyin": "shāng diàn",
+        "pinyinNumbered": "shang1 dian4",
+        "meaningVi": "cửa hàng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "东西",
+        "traditional": "東西",
+        "pinyin": "dōng xi",
+        "pinyinNumbered": "dong1 xi5",
+        "meaningVi": "đồ vật",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "这",
+        "traditional": "這",
+        "pinyin": "zhè",
+        "pinyinNumbered": "zhe4",
+        "meaningVi": "này",
+        "pos": "Đại từ"
+      },
+      {
+        "simplified": "那",
+        "traditional": "那",
+        "pinyin": "nà",
+        "pinyinNumbered": "na4",
+        "meaningVi": "kia",
+        "pos": "Đại từ"
+      },
+      {
+        "simplified": "两",
+        "traditional": "兩",
+        "pinyin": "liǎng",
+        "pinyinNumbered": "liang3",
+        "meaningVi": "hai (trước lượng từ)",
+        "pos": "Số từ"
+      },
+      {
+        "simplified": "要",
+        "traditional": "要",
+        "pinyin": "yào",
+        "pinyinNumbered": "yao4",
+        "meaningVi": "muốn lấy",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "这个多少钱？",
+        "pinyin": "Zhège duōshao qián?",
+        "translationVi": "Cái này bao nhiêu tiền?"
+      },
+      {
+        "text": "十块钱。",
+        "pinyin": "Shí kuài qián.",
+        "translationVi": "Mười đồng."
+      },
+      {
+        "text": "那我买两个。",
+        "pinyin": "Nà wǒ mǎi liǎng ge.",
+        "translationVi": "Vậy tôi mua hai cái."
+      },
+      {
+        "text": "好的，一共二十块钱。",
+        "pinyin": "Hǎo de, yígòng èrshí kuài qián.",
+        "translationVi": "Vâng, tổng cộng hai mươi đồng."
+      },
+      {
+        "text": "这个苹果多少钱？",
+        "pinyin": "Zhège píngguǒ duōshao qián?",
+        "translationVi": "Quả táo này giá bao nhiêu?"
+      }
+    ],
+    "tokens": [
+      "这个",
+      "苹果",
+      "多少",
+      "钱"
+    ]
+  },
+  {
+    "slug": "di-lai",
+    "title": "Đi lại trong thành phố",
+    "track": "hsk",
+    "objective": "Hỏi điểm đến và cách đi.",
+    "grammar": "Dùng 坐 + phương tiện + 去 + nơi đến. 怎么 hỏi cách thức.",
+    "words": [
+      {
+        "simplified": "去",
+        "traditional": "去",
+        "pinyin": "qù",
+        "pinyinNumbered": "qu4",
+        "meaningVi": "đi",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "回",
+        "traditional": "回",
+        "pinyin": "huí",
+        "pinyinNumbered": "hui2",
+        "meaningVi": "về",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "学校",
+        "traditional": "學校",
+        "pinyin": "xué xiào",
+        "pinyinNumbered": "xue2 xiao4",
+        "meaningVi": "trường học",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "医院",
+        "traditional": "醫院",
+        "pinyin": "yī yuàn",
+        "pinyinNumbered": "yi1 yuan4",
+        "meaningVi": "bệnh viện",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "车",
+        "traditional": "車",
+        "pinyin": "chē",
+        "pinyinNumbered": "che1",
+        "meaningVi": "xe",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "出租车",
+        "traditional": "出租車",
+        "pinyin": "chū zū chē",
+        "pinyinNumbered": "chu1 zu1 che1",
+        "meaningVi": "taxi",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "怎么",
+        "traditional": "怎麼",
+        "pinyin": "zěn me",
+        "pinyinNumbered": "zen3 me5",
+        "meaningVi": "thế nào",
+        "pos": "Đại từ"
+      },
+      {
+        "simplified": "哪儿",
+        "traditional": "哪兒",
+        "pinyin": "nǎr",
+        "pinyinNumbered": "nar3",
+        "meaningVi": "ở đâu",
+        "pos": "Đại từ"
+      },
+      {
+        "simplified": "在",
+        "traditional": "在",
+        "pinyin": "zài",
+        "pinyinNumbered": "zai4",
+        "meaningVi": "ở",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "路",
+        "traditional": "路",
+        "pinyin": "lù",
+        "pinyinNumbered": "lu4",
+        "meaningVi": "đường",
+        "pos": "Danh từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "你去哪儿？",
+        "pinyin": "Nǐ qù nǎr?",
+        "translationVi": "Bạn đi đâu?"
+      },
+      {
+        "text": "我去医院。",
+        "pinyin": "Wǒ qù yīyuàn.",
+        "translationVi": "Tôi đi bệnh viện."
+      },
+      {
+        "text": "你怎么去？",
+        "pinyin": "Nǐ zěnme qù?",
+        "translationVi": "Bạn đi bằng cách nào?"
+      },
+      {
+        "text": "我坐出租车去。",
+        "pinyin": "Wǒ zuò chūzūchē qù.",
+        "translationVi": "Tôi đi bằng taxi."
+      },
+      {
+        "text": "我坐出租车去医院。",
+        "pinyin": "Wǒ zuò chūzūchē qù yīyuàn.",
+        "translationVi": "Tôi đi taxi đến bệnh viện."
+      }
+    ],
+    "tokens": [
+      "我",
+      "坐",
+      "出租车",
+      "去医院"
+    ]
+  },
+  {
+    "slug": "hoc-tap",
+    "title": "Một buổi học",
+    "track": "hsk",
+    "objective": "Trao đổi về việc học tiếng Trung.",
+    "grammar": "会 + động từ chỉ kỹ năng đã học được. Phủ định bằng 不会.",
+    "words": [
+      {
+        "simplified": "学习",
+        "traditional": "學習",
+        "pinyin": "xué xí",
+        "pinyinNumbered": "xue2 xi2",
+        "meaningVi": "học tập",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "汉语",
+        "traditional": "漢語",
+        "pinyin": "hàn yǔ",
+        "pinyinNumbered": "han4 yu3",
+        "meaningVi": "tiếng Trung",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "老师",
+        "traditional": "老師",
+        "pinyin": "lǎo shī",
+        "pinyinNumbered": "lao3 shi1",
+        "meaningVi": "giáo viên",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "学生",
+        "traditional": "學生",
+        "pinyin": "xué sheng",
+        "pinyinNumbered": "xue2 sheng5",
+        "meaningVi": "học sinh",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "书",
+        "traditional": "書",
+        "pinyin": "shū",
+        "pinyinNumbered": "shu1",
+        "meaningVi": "sách",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "读",
+        "traditional": "讀",
+        "pinyin": "dú",
+        "pinyinNumbered": "du2",
+        "meaningVi": "đọc",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "写",
+        "traditional": "寫",
+        "pinyin": "xiě",
+        "pinyinNumbered": "xie3",
+        "meaningVi": "viết",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "听",
+        "traditional": "聽",
+        "pinyin": "tīng",
+        "pinyinNumbered": "ting1",
+        "meaningVi": "nghe",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "说",
+        "traditional": "說",
+        "pinyin": "shuō",
+        "pinyinNumbered": "shuo1",
+        "meaningVi": "nói",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "会",
+        "traditional": "會",
+        "pinyin": "huì",
+        "pinyinNumbered": "hui4",
+        "meaningVi": "biết làm",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "你会说汉语吗？",
+        "pinyin": "Nǐ huì shuō Hànyǔ ma?",
+        "translationVi": "Bạn biết nói tiếng Trung không?"
+      },
+      {
+        "text": "会说一点儿。",
+        "pinyin": "Huì shuō yìdiǎnr.",
+        "translationVi": "Tôi biết nói một chút."
+      },
+      {
+        "text": "你会写汉字吗？",
+        "pinyin": "Nǐ huì xiě Hànzì ma?",
+        "translationVi": "Bạn biết viết chữ Hán không?"
+      },
+      {
+        "text": "我会写自己的名字。",
+        "pinyin": "Wǒ huì xiě zìjǐ de míngzi.",
+        "translationVi": "Tôi biết viết tên mình."
+      },
+      {
+        "text": "我会说汉语。",
+        "pinyin": "Wǒ huì shuō Hànyǔ.",
+        "translationVi": "Tôi biết nói tiếng Trung."
+      }
+    ],
+    "tokens": [
+      "我",
+      "会",
+      "说",
+      "汉语"
+    ]
+  },
+  {
+    "slug": "thoi-tiet",
+    "title": "Kế hoạch cuối tuần",
+    "track": "daily",
+    "objective": "Đổi kế hoạch vì thời tiết.",
+    "grammar": "Nếu điều kiện có thể xảy ra, dùng 如果 … 就 … để nói kết quả tương ứng.",
+    "words": [
+      {
+        "simplified": "天气",
+        "traditional": "天氣",
+        "pinyin": "tiān qì",
+        "pinyinNumbered": "tian1 qi4",
+        "meaningVi": "thời tiết",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "热",
+        "traditional": "熱",
+        "pinyin": "rè",
+        "pinyinNumbered": "re4",
+        "meaningVi": "nóng",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "冷",
+        "traditional": "冷",
+        "pinyin": "lěng",
+        "pinyinNumbered": "leng3",
+        "meaningVi": "lạnh",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "下雨",
+        "traditional": "下雨",
+        "pinyin": "xià yǔ",
+        "pinyinNumbered": "xia4 yu3",
+        "meaningVi": "mưa",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "晴",
+        "traditional": "晴",
+        "pinyin": "qíng",
+        "pinyinNumbered": "qing2",
+        "meaningVi": "nắng ráo",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "周末",
+        "traditional": "週末",
+        "pinyin": "zhōu mò",
+        "pinyinNumbered": "zhou1 mo4",
+        "meaningVi": "cuối tuần",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "公园",
+        "traditional": "公園",
+        "pinyin": "gōng yuán",
+        "pinyinNumbered": "gong1 yuan2",
+        "meaningVi": "công viên",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "一起",
+        "traditional": "一起",
+        "pinyin": "yì qǐ",
+        "pinyinNumbered": "yi4 qi3",
+        "meaningVi": "cùng nhau",
+        "pos": "Phó từ"
+      },
+      {
+        "simplified": "如果",
+        "traditional": "如果",
+        "pinyin": "rú guǒ",
+        "pinyinNumbered": "ru2 guo3",
+        "meaningVi": "nếu",
+        "pos": "Liên từ"
+      },
+      {
+        "simplified": "散步",
+        "traditional": "散步",
+        "pinyin": "sàn bù",
+        "pinyinNumbered": "san4 bu4",
+        "meaningVi": "đi dạo",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "周末一起去公园吧？",
+        "pinyin": "Zhōumò yìqǐ qù gōngyuán ba?",
+        "translationVi": "Cuối tuần cùng đi công viên nhé?"
+      },
+      {
+        "text": "好啊，天气怎么样？",
+        "pinyin": "Hǎo a, tiānqì zěnmeyàng?",
+        "translationVi": "Được đấy, thời tiết thế nào?"
+      },
+      {
+        "text": "可能会下雨。",
+        "pinyin": "Kěnéng huì xià yǔ.",
+        "translationVi": "Có thể sẽ mưa."
+      },
+      {
+        "text": "如果下雨，我们就在家看书。",
+        "pinyin": "Rúguǒ xià yǔ, wǒmen jiù zài jiā kàn shū.",
+        "translationVi": "Nếu trời mưa, chúng ta ở nhà đọc sách."
+      },
+      {
+        "text": "今天的天气很好。",
+        "pinyin": "Jīntiān de tiānqì hěn hǎo.",
+        "translationVi": "Thời tiết hôm nay rất đẹp."
+      }
+    ],
+    "tokens": [
+      "今天",
+      "的",
+      "天气",
+      "很好"
+    ]
+  },
+  {
+    "slug": "hoi-duong",
+    "title": "Tìm lối ra",
+    "track": "daily",
+    "objective": "Hỏi vị trí và xác nhận hướng đi.",
+    "grammar": "往 + hướng + 走 chỉ hướng di chuyển. Đặt vị trí sau 在.",
+    "words": [
+      {
+        "simplified": "请问",
+        "traditional": "請問",
+        "pinyin": "qǐng wèn",
+        "pinyinNumbered": "qing3 wen4",
+        "meaningVi": "xin hỏi",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "前面",
+        "traditional": "前面",
+        "pinyin": "qián miàn",
+        "pinyinNumbered": "qian2 mian4",
+        "meaningVi": "phía trước",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "后面",
+        "traditional": "後面",
+        "pinyin": "hòu miàn",
+        "pinyinNumbered": "hou4 mian4",
+        "meaningVi": "phía sau",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "左边",
+        "traditional": "左邊",
+        "pinyin": "zuǒ bian",
+        "pinyinNumbered": "zuo3 bian5",
+        "meaningVi": "bên trái",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "右边",
+        "traditional": "右邊",
+        "pinyin": "yòu bian",
+        "pinyinNumbered": "you4 bian5",
+        "meaningVi": "bên phải",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "出口",
+        "traditional": "出口",
+        "pinyin": "chū kǒu",
+        "pinyinNumbered": "chu1 kou3",
+        "meaningVi": "lối ra",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "入口",
+        "traditional": "入口",
+        "pinyin": "rù kǒu",
+        "pinyinNumbered": "ru4 kou3",
+        "meaningVi": "lối vào",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "地铁",
+        "traditional": "地鐵",
+        "pinyin": "dì tiě",
+        "pinyinNumbered": "di4 tie3",
+        "meaningVi": "tàu điện ngầm",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "站",
+        "traditional": "站",
+        "pinyin": "zhàn",
+        "pinyinNumbered": "zhan4",
+        "meaningVi": "trạm",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "走",
+        "traditional": "走",
+        "pinyin": "zǒu",
+        "pinyinNumbered": "zou3",
+        "meaningVi": "đi bộ",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "请问，出口在哪儿？",
+        "pinyin": "Qǐngwèn, chūkǒu zài nǎr?",
+        "translationVi": "Xin hỏi, lối ra ở đâu?"
+      },
+      {
+        "text": "在前面，请往右走。",
+        "pinyin": "Zài qiánmiàn, qǐng wǎng yòu zǒu.",
+        "translationVi": "Ở phía trước, mời rẽ phải."
+      },
+      {
+        "text": "地铁站也在右边吗？",
+        "pinyin": "Dìtiězhàn yě zài yòubian ma?",
+        "translationVi": "Ga tàu điện ngầm cũng ở bên phải à?"
+      },
+      {
+        "text": "是的，就在出口旁边。",
+        "pinyin": "Shì de, jiù zài chūkǒu pángbiān.",
+        "translationVi": "Đúng vậy, ngay cạnh lối ra."
+      },
+      {
+        "text": "出口在地铁站旁边。",
+        "pinyin": "Chūkǒu zài dìtiězhàn pángbiān.",
+        "translationVi": "Lối ra nằm bên cạnh ga tàu điện ngầm."
+      }
+    ],
+    "tokens": [
+      "出口",
+      "在",
+      "地铁站",
+      "旁边"
+    ]
+  },
+  {
+    "slug": "van-phong",
+    "title": "Ngày đầu đến văn phòng",
+    "track": "office",
+    "objective": "Giới thiệu công việc và đồng nghiệp.",
+    "grammar": "Dùng 在 + nơi chốn + động từ để nói nơi thực hiện công việc.",
+    "words": [
+      {
+        "simplified": "工作",
+        "traditional": "工作",
+        "pinyin": "gōng zuò",
+        "pinyinNumbered": "gong1 zuo4",
+        "meaningVi": "làm việc",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "公司",
+        "traditional": "公司",
+        "pinyin": "gōng sī",
+        "pinyinNumbered": "gong1 si1",
+        "meaningVi": "công ty",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "同事",
+        "traditional": "同事",
+        "pinyin": "tóng shì",
+        "pinyinNumbered": "tong2 shi4",
+        "meaningVi": "đồng nghiệp",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "办公室",
+        "traditional": "辦公室",
+        "pinyin": "bàn gōng shì",
+        "pinyinNumbered": "ban4 gong1 shi4",
+        "meaningVi": "văn phòng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "经理",
+        "traditional": "經理",
+        "pinyin": "jīng lǐ",
+        "pinyinNumbered": "jing1 li3",
+        "meaningVi": "quản lý",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "新",
+        "traditional": "新",
+        "pinyin": "xīn",
+        "pinyinNumbered": "xin1",
+        "meaningVi": "mới",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "欢迎",
+        "traditional": "歡迎",
+        "pinyin": "huān yíng",
+        "pinyinNumbered": "huan1 ying2",
+        "meaningVi": "chào đón",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "介绍",
+        "traditional": "介紹",
+        "pinyin": "jiè shào",
+        "pinyinNumbered": "jie4 shao4",
+        "meaningVi": "giới thiệu",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "负责",
+        "traditional": "負責",
+        "pinyin": "fù zé",
+        "pinyinNumbered": "fu4 ze2",
+        "meaningVi": "phụ trách",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "销售",
+        "traditional": "銷售",
+        "pinyin": "xiāo shòu",
+        "pinyinNumbered": "xiao1 shou4",
+        "meaningVi": "bán hàng",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "欢迎你来我们公司。",
+        "pinyin": "Huānyíng nǐ lái wǒmen gōngsī.",
+        "translationVi": "Chào mừng bạn đến công ty chúng tôi."
+      },
+      {
+        "text": "谢谢，我是新同事。",
+        "pinyin": "Xièxie, wǒ shì xīn tóngshì.",
+        "translationVi": "Cảm ơn, tôi là đồng nghiệp mới."
+      },
+      {
+        "text": "你负责什么工作？",
+        "pinyin": "Nǐ fùzé shénme gōngzuò?",
+        "translationVi": "Bạn phụ trách công việc gì?"
+      },
+      {
+        "text": "我负责销售。",
+        "pinyin": "Wǒ fùzé xiāoshòu.",
+        "translationVi": "Tôi phụ trách bán hàng."
+      },
+      {
+        "text": "我在这家公司工作。",
+        "pinyin": "Wǒ zài zhè jiā gōngsī gōngzuò.",
+        "translationVi": "Tôi làm việc ở công ty này."
+      }
+    ],
+    "tokens": [
+      "我",
+      "在",
+      "这家公司",
+      "工作"
+    ]
+  },
+  {
+    "slug": "cuoc-hop",
+    "title": "Sắp lịch họp",
+    "track": "office",
+    "objective": "Nhờ gửi tài liệu trước cuộc họp.",
+    "grammar": "请帮我 + động từ là cách nhờ vả lịch sự. 以前 sau mốc giờ mang nghĩa trước thời điểm đó.",
+    "words": [
+      {
+        "simplified": "会议",
+        "traditional": "會議",
+        "pinyin": "huì yì",
+        "pinyinNumbered": "hui4 yi4",
+        "meaningVi": "cuộc họp",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "安排",
+        "traditional": "安排",
+        "pinyin": "ān pái",
+        "pinyinNumbered": "an1 pai2",
+        "meaningVi": "sắp xếp",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "文件",
+        "traditional": "文件",
+        "pinyin": "wén jiàn",
+        "pinyinNumbered": "wen2 jian4",
+        "meaningVi": "tài liệu",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "邮件",
+        "traditional": "郵件",
+        "pinyin": "yóu jiàn",
+        "pinyinNumbered": "you2 jian4",
+        "meaningVi": "thư điện tử",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "发送",
+        "traditional": "發送",
+        "pinyin": "fā sòng",
+        "pinyinNumbered": "fa1 song4",
+        "meaningVi": "gửi",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "收到",
+        "traditional": "收到",
+        "pinyin": "shōu dào",
+        "pinyinNumbered": "shou1 dao4",
+        "meaningVi": "nhận được",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "以前",
+        "traditional": "以前",
+        "pinyin": "yǐ qián",
+        "pinyinNumbered": "yi3 qian2",
+        "meaningVi": "trước",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "讨论",
+        "traditional": "討論",
+        "pinyin": "tǎo lùn",
+        "pinyinNumbered": "tao3 lun4",
+        "meaningVi": "thảo luận",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "问题",
+        "traditional": "問題",
+        "pinyin": "wèn tí",
+        "pinyinNumbered": "wen4 ti2",
+        "meaningVi": "vấn đề",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "开始",
+        "traditional": "開始",
+        "pinyin": "kāi shǐ",
+        "pinyinNumbered": "kai1 shi3",
+        "meaningVi": "bắt đầu",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "会议几点开始？",
+        "pinyin": "Huìyì jǐ diǎn kāishǐ?",
+        "translationVi": "Cuộc họp bắt đầu lúc mấy giờ?"
+      },
+      {
+        "text": "下午三点开始。",
+        "pinyin": "Xiàwǔ sān diǎn kāishǐ.",
+        "translationVi": "Bắt đầu lúc ba giờ chiều."
+      },
+      {
+        "text": "请帮我把文件发给大家。",
+        "pinyin": "Qǐng bāng wǒ bǎ wénjiàn fā gěi dàjiā.",
+        "translationVi": "Nhờ bạn gửi tài liệu cho mọi người."
+      },
+      {
+        "text": "好的，我两点以前发。",
+        "pinyin": "Hǎo de, wǒ liǎng diǎn yǐqián fā.",
+        "translationVi": "Vâng, tôi sẽ gửi trước hai giờ."
+      },
+      {
+        "text": "会议下午三点开始。",
+        "pinyin": "Huìyì xiàwǔ sān diǎn kāishǐ.",
+        "translationVi": "Cuộc họp bắt đầu lúc ba giờ chiều."
+      }
+    ],
+    "tokens": [
+      "会议",
+      "下午",
+      "三点",
+      "开始"
+    ]
+  },
+  {
+    "slug": "f01",
+    "title": "F01 · Làm quen tại nhà máy",
+    "track": "factory",
+    "objective": "Giới thiệu chức danh và hỏi phòng ban.",
+    "grammar": "Dùng 哪个 để hỏi chọn một phòng ban trong nhiều phòng. Dùng 您 khi muốn thể hiện sự kính trọng.",
+    "words": [
+      {
+        "simplified": "工厂",
+        "traditional": "工廠",
+        "pinyin": "gōng chǎng",
+        "pinyinNumbered": "gong1 chang3",
+        "meaningVi": "nhà máy",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "招聘",
+        "traditional": "招聘",
+        "pinyin": "zhāo pìn",
+        "pinyinNumbered": "zhao1 pin4",
+        "meaningVi": "tuyển dụng",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "部门",
+        "traditional": "部門",
+        "pinyin": "bù mén",
+        "pinyinNumbered": "bu4 men2",
+        "meaningVi": "bộ phận",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "员工",
+        "traditional": "員工",
+        "pinyin": "yuán gōng",
+        "pinyinNumbered": "yuan2 gong1",
+        "meaningVi": "nhân viên",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "主管",
+        "traditional": "主管",
+        "pinyin": "zhǔ guǎn",
+        "pinyinNumbered": "zhu3 guan3",
+        "meaningVi": "người phụ trách",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "人事",
+        "traditional": "人事",
+        "pinyin": "rén shì",
+        "pinyinNumbered": "ren2 shi4",
+        "meaningVi": "nhân sự",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "工程师",
+        "traditional": "工程師",
+        "pinyin": "gōng chéng shī",
+        "pinyinNumbered": "gong1 cheng2 shi1",
+        "meaningVi": "kỹ sư",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "职位",
+        "traditional": "職位",
+        "pinyin": "zhí wèi",
+        "pinyinNumbered": "zhi2 wei4",
+        "meaningVi": "vị trí công việc",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "入职",
+        "traditional": "入職",
+        "pinyin": "rù zhí",
+        "pinyinNumbered": "ru4 zhi2",
+        "meaningVi": "nhận việc",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "报到",
+        "traditional": "報到",
+        "pinyin": "bào dào",
+        "pinyinNumbered": "bao4 dao4",
+        "meaningVi": "trình diện",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "您好，我今天来报到。",
+        "pinyin": "Nín hǎo, wǒ jīntiān lái bàodào.",
+        "translationVi": "Xin chào, hôm nay tôi đến trình diện."
+      },
+      {
+        "text": "欢迎，您在哪个部门工作？",
+        "pinyin": "Huānyíng, nín zài nǎ ge bùmén gōngzuò?",
+        "translationVi": "Chào mừng anh, anh làm ở bộ phận nào?"
+      },
+      {
+        "text": "我是质量部的新工程师。",
+        "pinyin": "Wǒ shì zhìliàngbù de xīn gōngchéngshī.",
+        "translationVi": "Tôi là kỹ sư mới của bộ phận chất lượng."
+      },
+      {
+        "text": "我带您去见主管。",
+        "pinyin": "Wǒ dài nín qù jiàn zhǔguǎn.",
+        "translationVi": "Tôi đưa anh đi gặp người phụ trách."
+      },
+      {
+        "text": "我是工厂的新员工。",
+        "pinyin": "Wǒ shì gōngchǎng de xīn yuángōng.",
+        "translationVi": "Tôi là nhân viên mới của nhà máy."
+      }
+    ],
+    "tokens": [
+      "我是",
+      "工厂",
+      "的",
+      "新员工"
+    ]
+  },
+  {
+    "slug": "f02",
+    "title": "F02 · Ca làm và nghỉ phép",
+    "track": "factory",
+    "objective": "Hỏi nhân sự về giờ làm và xin nghỉ.",
+    "grammar": "Dùng 可以 … 吗 để xin phép. Hỏi thời điểm với 几点 đặt ngay trước động từ.",
+    "words": [
+      {
+        "simplified": "上班",
+        "traditional": "上班",
+        "pinyin": "shàng bān",
+        "pinyinNumbered": "shang4 ban1",
+        "meaningVi": "đi làm",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "下班",
+        "traditional": "下班",
+        "pinyin": "xià bān",
+        "pinyinNumbered": "xia4 ban1",
+        "meaningVi": "tan ca",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "早班",
+        "traditional": "早班",
+        "pinyin": "zǎo bān",
+        "pinyinNumbered": "zao3 ban1",
+        "meaningVi": "ca sáng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "夜班",
+        "traditional": "夜班",
+        "pinyin": "yè bān",
+        "pinyinNumbered": "ye4 ban1",
+        "meaningVi": "ca đêm",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "打卡",
+        "traditional": "打卡",
+        "pinyin": "dǎ kǎ",
+        "pinyinNumbered": "da3 ka3",
+        "meaningVi": "chấm công",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "加班",
+        "traditional": "加班",
+        "pinyin": "jiā bān",
+        "pinyinNumbered": "jia1 ban1",
+        "meaningVi": "tăng ca",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "请假",
+        "traditional": "請假",
+        "pinyin": "qǐng jià",
+        "pinyinNumbered": "qing3 jia4",
+        "meaningVi": "xin nghỉ",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "休息",
+        "traditional": "休息",
+        "pinyin": "xiū xi",
+        "pinyinNumbered": "xiu1 xi5",
+        "meaningVi": "nghỉ ngơi",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "迟到",
+        "traditional": "遲到",
+        "pinyin": "chí dào",
+        "pinyinNumbered": "chi2 dao4",
+        "meaningVi": "đến muộn",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "排班表",
+        "traditional": "排班表",
+        "pinyin": "pái bān biǎo",
+        "pinyinNumbered": "pai2 ban1 biao3",
+        "meaningVi": "bảng phân ca",
+        "pos": "Danh từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "请问，明天早班几点上班？",
+        "pinyin": "Qǐngwèn, míngtiān zǎobān jǐ diǎn shàngbān?",
+        "translationVi": "Xin hỏi, ca sáng mai bắt đầu lúc mấy giờ?"
+      },
+      {
+        "text": "八点上班，请记得打卡。",
+        "pinyin": "Bā diǎn shàngbān, qǐng jìde dǎkǎ.",
+        "translationVi": "Tám giờ bắt đầu, bạn nhớ chấm công nhé."
+      },
+      {
+        "text": "下午我可以请假吗？",
+        "pinyin": "Xiàwǔ wǒ kěyǐ qǐngjià ma?",
+        "translationVi": "Chiều tôi có thể xin nghỉ không?"
+      },
+      {
+        "text": "请先跟主管说一下。",
+        "pinyin": "Qǐng xiān gēn zhǔguǎn shuō yíxià.",
+        "translationVi": "Bạn vui lòng báo với người phụ trách trước."
+      },
+      {
+        "text": "我今天不加班。",
+        "pinyin": "Wǒ jīntiān bù jiābān.",
+        "translationVi": "Hôm nay tôi không tăng ca."
+      }
+    ],
+    "tokens": [
+      "我",
+      "今天",
+      "不",
+      "加班"
+    ]
+  },
+  {
+    "slug": "f03",
+    "title": "F03 · Khu vực và vật liệu",
+    "track": "factory",
+    "objective": "Hỏi vị trí làm việc và báo thiếu vật liệu.",
+    "grammar": "还缺 + số lượng + danh từ cho biết phần còn thiếu. 请问 mở đầu câu hỏi lịch sự.",
+    "words": [
+      {
+        "simplified": "车间",
+        "traditional": "車間",
+        "pinyin": "chē jiān",
+        "pinyinNumbered": "che1 jian1",
+        "meaningVi": "phân xưởng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "生产线",
+        "traditional": "生產線",
+        "pinyin": "shēng chǎn xiàn",
+        "pinyinNumbered": "sheng1 chan3 xian4",
+        "meaningVi": "dây chuyền sản xuất",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "工序",
+        "traditional": "工序",
+        "pinyin": "gōng xù",
+        "pinyinNumbered": "gong1 xu4",
+        "meaningVi": "công đoạn",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "工具",
+        "traditional": "工具",
+        "pinyin": "gōng jù",
+        "pinyinNumbered": "gong1 ju4",
+        "meaningVi": "dụng cụ",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "材料",
+        "traditional": "材料",
+        "pinyin": "cái liào",
+        "pinyinNumbered": "cai2 liao4",
+        "meaningVi": "vật liệu",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "区域",
+        "traditional": "區域",
+        "pinyin": "qū yù",
+        "pinyinNumbered": "qu1 yu4",
+        "meaningVi": "khu vực",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "位置",
+        "traditional": "位置",
+        "pinyin": "wèi zhì",
+        "pinyinNumbered": "wei4 zhi4",
+        "meaningVi": "vị trí",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "零件",
+        "traditional": "零件",
+        "pinyin": "líng jiàn",
+        "pinyinNumbered": "ling2 jian4",
+        "meaningVi": "linh kiện",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "缺",
+        "traditional": "缺",
+        "pinyin": "quē",
+        "pinyinNumbered": "que1",
+        "meaningVi": "thiếu",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "箱",
+        "traditional": "箱",
+        "pinyin": "xiāng",
+        "pinyinNumbered": "xiang1",
+        "meaningVi": "thùng",
+        "pos": "Lượng từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "请问，我的工作位置在哪儿？",
+        "pinyin": "Qǐngwèn, wǒ de gōngzuò wèizhì zài nǎr?",
+        "translationVi": "Xin hỏi, vị trí làm việc của tôi ở đâu?"
+      },
+      {
+        "text": "在二号车间。",
+        "pinyin": "Zài èr hào chējiān.",
+        "translationVi": "Ở phân xưởng số hai."
+      },
+      {
+        "text": "那边的材料够吗？",
+        "pinyin": "Nàbian de cáiliào gòu ma?",
+        "translationVi": "Vật liệu bên đó đủ không?"
+      },
+      {
+        "text": "还缺两箱零件。",
+        "pinyin": "Hái quē liǎng xiāng língjiàn.",
+        "translationVi": "Còn thiếu hai thùng linh kiện."
+      },
+      {
+        "text": "车间还缺材料。",
+        "pinyin": "Chējiān hái quē cáiliào.",
+        "translationVi": "Phân xưởng vẫn còn thiếu vật liệu."
+      }
+    ],
+    "tokens": [
+      "车间",
+      "还",
+      "缺",
+      "材料"
+    ]
+  },
+  {
+    "slug": "f04",
+    "title": "F04 · Số lượng và tiến độ",
+    "track": "factory",
+    "objective": "Xác nhận kế hoạch và báo chậm tiến độ.",
+    "grammar": "已经 … 了 nhấn mạnh việc đã xảy ra. 比 + mốc so sánh + tính từ mô tả chênh lệch.",
+    "words": [
+      {
+        "simplified": "数量",
+        "traditional": "數量",
+        "pinyin": "shù liàng",
+        "pinyinNumbered": "shu4 liang4",
+        "meaningVi": "số lượng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "单位",
+        "traditional": "單位",
+        "pinyin": "dān wèi",
+        "pinyinNumbered": "dan1 wei4",
+        "meaningVi": "đơn vị",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "计划",
+        "traditional": "計劃",
+        "pinyin": "jì huà",
+        "pinyinNumbered": "ji4 hua4",
+        "meaningVi": "kế hoạch",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "进度",
+        "traditional": "進度",
+        "pinyin": "jìn dù",
+        "pinyinNumbered": "jin4 du4",
+        "meaningVi": "tiến độ",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "订单",
+        "traditional": "訂單",
+        "pinyin": "dìng dān",
+        "pinyinNumbered": "ding4 dan1",
+        "meaningVi": "đơn hàng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "件",
+        "traditional": "件",
+        "pinyin": "jiàn",
+        "pinyinNumbered": "jian4",
+        "meaningVi": "chiếc (lượng từ)",
+        "pos": "Lượng từ"
+      },
+      {
+        "simplified": "完成",
+        "traditional": "完成",
+        "pinyin": "wán chéng",
+        "pinyinNumbered": "wan2 cheng2",
+        "meaningVi": "hoàn thành",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "确认",
+        "traditional": "確認",
+        "pinyin": "què rèn",
+        "pinyinNumbered": "que4 ren4",
+        "meaningVi": "xác nhận",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "推迟",
+        "traditional": "推遲",
+        "pinyin": "tuī chí",
+        "pinyinNumbered": "tui1 chi2",
+        "meaningVi": "lùi thời gian",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "一共",
+        "traditional": "一共",
+        "pinyin": "yí gòng",
+        "pinyinNumbered": "yi2 gong4",
+        "meaningVi": "tổng cộng",
+        "pos": "Phó từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "请确认一下订单数量。",
+        "pinyin": "Qǐng quèrèn yíxià dìngdān shùliàng.",
+        "translationVi": "Vui lòng xác nhận số lượng đơn hàng."
+      },
+      {
+        "text": "一共五百件。",
+        "pinyin": "Yígòng wǔbǎi jiàn.",
+        "translationVi": "Tổng cộng năm trăm chiếc."
+      },
+      {
+        "text": "现在进度怎么样？",
+        "pinyin": "Xiànzài jìndù zěnmeyàng?",
+        "translationVi": "Tiến độ hiện tại thế nào?"
+      },
+      {
+        "text": "已经完成三百件，比计划慢一天。",
+        "pinyin": "Yǐjīng wánchéng sānbǎi jiàn, bǐ jìhuà màn yì tiān.",
+        "translationVi": "Đã hoàn thành ba trăm chiếc, chậm một ngày so với kế hoạch."
+      },
+      {
+        "text": "请确认订单数量。",
+        "pinyin": "Qǐng quèrèn dìngdān shùliàng.",
+        "translationVi": "Vui lòng xác nhận số lượng đơn hàng."
+      }
+    ],
+    "tokens": [
+      "请",
+      "确认",
+      "订单",
+      "数量"
+    ]
+  },
+  {
+    "slug": "f05",
+    "title": "F05 · Báo lỗi chất lượng",
+    "track": "factory",
+    "objective": "Mô tả tình trạng sản phẩm với đồng nghiệp.",
+    "grammar": "有 + tên lỗi mô tả lỗi quan sát được. 对 … 进行检查 là cách diễn đạt trang trọng khi nói về kiểm tra.",
+    "words": [
+      {
+        "simplified": "质量",
+        "traditional": "質量",
+        "pinyin": "zhì liàng",
+        "pinyinNumbered": "zhi4 liang4",
+        "meaningVi": "chất lượng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "检查",
+        "traditional": "檢查",
+        "pinyin": "jiǎn chá",
+        "pinyinNumbered": "jian3 cha2",
+        "meaningVi": "kiểm tra",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "产品",
+        "traditional": "產品",
+        "pinyin": "chǎn pǐn",
+        "pinyinNumbered": "chan3 pin3",
+        "meaningVi": "sản phẩm",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "合格",
+        "traditional": "合格",
+        "pinyin": "hé gé",
+        "pinyinNumbered": "he2 ge2",
+        "meaningVi": "đạt tiêu chuẩn",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "不合格",
+        "traditional": "不合格",
+        "pinyin": "bù hé gé",
+        "pinyinNumbered": "bu4 he2 ge2",
+        "meaningVi": "không đạt tiêu chuẩn",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "缺陷",
+        "traditional": "缺陷",
+        "pinyin": "quē xiàn",
+        "pinyinNumbered": "que1 xian4",
+        "meaningVi": "khuyết tật",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "划痕",
+        "traditional": "劃痕",
+        "pinyin": "huá hén",
+        "pinyinNumbered": "hua2 hen2",
+        "meaningVi": "vết xước",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "尺寸",
+        "traditional": "尺寸",
+        "pinyin": "chǐ cùn",
+        "pinyinNumbered": "chi3 cun4",
+        "meaningVi": "kích thước",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "样品",
+        "traditional": "樣品",
+        "pinyin": "yàng pǐn",
+        "pinyinNumbered": "yang4 pin3",
+        "meaningVi": "mẫu sản phẩm",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "发现",
+        "traditional": "發現",
+        "pinyin": "fā xiàn",
+        "pinyinNumbered": "fa1 xian4",
+        "meaningVi": "phát hiện",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "这批产品合格吗？",
+        "pinyin": "Zhè pī chǎnpǐn hégé ma?",
+        "translationVi": "Lô sản phẩm này đạt tiêu chuẩn không?"
+      },
+      {
+        "text": "有两件不合格。",
+        "pinyin": "Yǒu liǎng jiàn bù hégé.",
+        "translationVi": "Có hai chiếc không đạt."
+      },
+      {
+        "text": "发现了什么问题？",
+        "pinyin": "Fāxiàn le shénme wèntí?",
+        "translationVi": "Đã phát hiện vấn đề gì?"
+      },
+      {
+        "text": "表面有划痕。",
+        "pinyin": "Biǎomiàn yǒu huáhén.",
+        "translationVi": "Bề mặt có vết xước."
+      },
+      {
+        "text": "这个样品有划痕。",
+        "pinyin": "Zhège yàngpǐn yǒu huáhén.",
+        "translationVi": "Mẫu này có vết xước."
+      }
+    ],
+    "tokens": [
+      "这个",
+      "样品",
+      "有",
+      "划痕"
+    ]
+  },
+  {
+    "slug": "f06",
+    "title": "F06 · Biển báo và hỗ trợ",
+    "track": "factory",
+    "objective": "Hỏi ý nghĩa biển báo và nhờ hỗ trợ.",
+    "grammar": "请帮我联系 … dùng để nhờ liên hệ ai đó. 禁止 + động từ thường thấy trên biển báo.",
+    "words": [
+      {
+        "simplified": "安全",
+        "traditional": "安全",
+        "pinyin": "ān quán",
+        "pinyinNumbered": "an1 quan2",
+        "meaningVi": "an toàn",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "危险",
+        "traditional": "危險",
+        "pinyin": "wēi xiǎn",
+        "pinyinNumbered": "wei1 xian3",
+        "meaningVi": "nguy hiểm",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "标志",
+        "traditional": "標誌",
+        "pinyin": "biāo zhì",
+        "pinyinNumbered": "biao1 zhi4",
+        "meaningVi": "biển hiệu",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "禁止",
+        "traditional": "禁止",
+        "pinyin": "jìn zhǐ",
+        "pinyinNumbered": "jin4 zhi3",
+        "meaningVi": "cấm",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "进入",
+        "traditional": "進入",
+        "pinyin": "jìn rù",
+        "pinyinNumbered": "jin4 ru4",
+        "meaningVi": "đi vào",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "安全帽",
+        "traditional": "安全帽",
+        "pinyin": "ān quán mào",
+        "pinyinNumbered": "an1 quan2 mao4",
+        "meaningVi": "mũ bảo hộ",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "手套",
+        "traditional": "手套",
+        "pinyin": "shǒu tào",
+        "pinyinNumbered": "shou3 tao4",
+        "meaningVi": "găng tay",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "帮助",
+        "traditional": "幫助",
+        "pinyin": "bāng zhù",
+        "pinyinNumbered": "bang1 zhu4",
+        "meaningVi": "giúp đỡ",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "联系",
+        "traditional": "聯係",
+        "pinyin": "lián xì",
+        "pinyinNumbered": "lian2 xi4",
+        "meaningVi": "liên hệ",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "紧急",
+        "traditional": "緊急",
+        "pinyin": "jǐn jí",
+        "pinyinNumbered": "jin3 ji2",
+        "meaningVi": "khẩn cấp",
+        "pos": "Tính từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "这个标志是什么意思？",
+        "pinyin": "Zhège biāozhì shì shénme yìsi?",
+        "translationVi": "Biển báo này có nghĩa là gì?"
+      },
+      {
+        "text": "这里很危险，禁止进入。",
+        "pinyin": "Zhèlǐ hěn wēixiǎn, jìnzhǐ jìnrù.",
+        "translationVi": "Ở đây rất nguy hiểm, cấm vào."
+      },
+      {
+        "text": "请帮我联系安全员。",
+        "pinyin": "Qǐng bāng wǒ liánxì ānquányuán.",
+        "translationVi": "Vui lòng giúp tôi liên hệ nhân viên an toàn."
+      },
+      {
+        "text": "好的，我马上联系。",
+        "pinyin": "Hǎo de, wǒ mǎshàng liánxì.",
+        "translationVi": "Vâng, tôi sẽ liên hệ ngay."
+      },
+      {
+        "text": "这里禁止车辆进入。",
+        "pinyin": "Zhèlǐ jìnzhǐ chēliàng jìnrù.",
+        "translationVi": "Cấm xe cộ đi vào đây."
+      }
+    ],
+    "tokens": [
+      "这里",
+      "禁止",
+      "车辆",
+      "进入"
+    ]
+  },
+  {
+    "slug": "f07",
+    "title": "F07 · Kho và bàn giao ca",
+    "track": "factory",
+    "objective": "Trao đổi tình hình giao nhận khi đổi ca.",
+    "grammar": "还没 + động từ diễn tả việc chưa xảy ra tính tới hiện tại. Dùng 了 sau động từ để báo việc đã xong.",
+    "words": [
+      {
+        "simplified": "交班",
+        "traditional": "交班",
+        "pinyin": "jiāo bān",
+        "pinyinNumbered": "jiao1 ban1",
+        "meaningVi": "bàn giao ca",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "接班",
+        "traditional": "接班",
+        "pinyin": "jiē bān",
+        "pinyinNumbered": "jie1 ban1",
+        "meaningVi": "nhận ca",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "仓库",
+        "traditional": "倉庫",
+        "pinyin": "cāng kù",
+        "pinyinNumbered": "cang1 ku4",
+        "meaningVi": "kho",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "报告",
+        "traditional": "報告",
+        "pinyin": "bào gào",
+        "pinyinNumbered": "bao4 gao4",
+        "meaningVi": "báo cáo",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "记录",
+        "traditional": "記錄",
+        "pinyin": "jì lù",
+        "pinyinNumbered": "ji4 lu4",
+        "meaningVi": "ghi lại",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "发货",
+        "traditional": "發貨",
+        "pinyin": "fā huò",
+        "pinyinNumbered": "fa1 huo4",
+        "meaningVi": "gửi hàng",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "收货",
+        "traditional": "收貨",
+        "pinyin": "shōu huò",
+        "pinyinNumbered": "shou1 huo4",
+        "meaningVi": "nhận hàng",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "库存",
+        "traditional": "庫存",
+        "pinyin": "kù cún",
+        "pinyinNumbered": "ku4 cun2",
+        "meaningVi": "hàng tồn kho",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "运输",
+        "traditional": "運輸",
+        "pinyin": "yùn shū",
+        "pinyinNumbered": "yun4 shu1",
+        "meaningVi": "vận chuyển",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "交接",
+        "traditional": "交接",
+        "pinyin": "jiāo jiē",
+        "pinyinNumbered": "jiao1 jie1",
+        "meaningVi": "bàn giao",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "交班前还有什么事？",
+        "pinyin": "Jiāobān qián hái yǒu shénme shì?",
+        "translationVi": "Trước khi giao ca còn việc gì không?"
+      },
+      {
+        "text": "仓库还没收到货。",
+        "pinyin": "Cāngkù hái méi shōudào huò.",
+        "translationVi": "Kho vẫn chưa nhận được hàng."
+      },
+      {
+        "text": "报告写好了吗？",
+        "pinyin": "Bàogào xiě hǎo le ma?",
+        "translationVi": "Báo cáo đã viết xong chưa?"
+      },
+      {
+        "text": "写好了，请您看一下。",
+        "pinyin": "Xiě hǎo le, qǐng nín kàn yíxià.",
+        "translationVi": "Viết xong rồi, mời anh xem qua."
+      },
+      {
+        "text": "仓库已经发货了。",
+        "pinyin": "Cāngkù yǐjīng fā huò le.",
+        "translationVi": "Kho đã gửi hàng rồi."
+      }
+    ],
+    "tokens": [
+      "仓库",
+      "已经",
+      "发",
+      "货了"
+    ]
+  },
+  {
+    "slug": "f08",
+    "title": "F08 · Phỏng vấn và trao đổi",
+    "track": "factory",
+    "objective": "Nói về kinh nghiệm và xin nhắc lại.",
+    "grammar": "Dùng 过 để nói trải nghiệm từng có. 再 + động từ + 一遍 đề nghị lặp lại trọn vẹn.",
+    "words": [
+      {
+        "simplified": "面试",
+        "traditional": "面試",
+        "pinyin": "miàn shì",
+        "pinyinNumbered": "mian4 shi4",
+        "meaningVi": "phỏng vấn",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "经验",
+        "traditional": "經驗",
+        "pinyin": "jīng yàn",
+        "pinyinNumbered": "jing1 yan4",
+        "meaningVi": "kinh nghiệm",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "应聘",
+        "traditional": "應聘",
+        "pinyin": "yìng pìn",
+        "pinyinNumbered": "ying4 pin4",
+        "meaningVi": "ứng tuyển",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "简历",
+        "traditional": "簡歷",
+        "pinyin": "jiǎn lì",
+        "pinyinNumbered": "jian3 li4",
+        "meaningVi": "hồ sơ xin việc",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "沟通",
+        "traditional": "溝通",
+        "pinyin": "gōu tōng",
+        "pinyinNumbered": "gou1 tong1",
+        "meaningVi": "trao đổi",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "要求",
+        "traditional": "要求",
+        "pinyin": "yāo qiú",
+        "pinyinNumbered": "yao1 qiu2",
+        "meaningVi": "yêu cầu",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "同意",
+        "traditional": "同意",
+        "pinyin": "tóng yì",
+        "pinyinNumbered": "tong2 yi4",
+        "meaningVi": "đồng ý",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "明白",
+        "traditional": "明白",
+        "pinyin": "míng bai",
+        "pinyinNumbered": "ming2 bai5",
+        "meaningVi": "hiểu",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "重复",
+        "traditional": "重複",
+        "pinyin": "chóng fù",
+        "pinyinNumbered": "chong2 fu4",
+        "meaningVi": "lặp lại",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "遍",
+        "traditional": "徧",
+        "pinyin": "biàn",
+        "pinyinNumbered": "bian4",
+        "meaningVi": "lượt (từ đầu đến cuối)",
+        "pos": "Lượng từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "您以前在工厂工作过吗？",
+        "pinyin": "Nín yǐqián zài gōngchǎng gōngzuò guo ma?",
+        "translationVi": "Anh từng làm ở nhà máy chưa?"
+      },
+      {
+        "text": "工作过，我有三年经验。",
+        "pinyin": "Gōngzuò guo, wǒ yǒu sān nián jīngyàn.",
+        "translationVi": "Tôi từng làm rồi, tôi có ba năm kinh nghiệm."
+      },
+      {
+        "text": "您明白这个职位的要求吗？",
+        "pinyin": "Nín míngbai zhège zhíwèi de yāoqiú ma?",
+        "translationVi": "Anh hiểu yêu cầu của vị trí này chứ?"
+      },
+      {
+        "text": "能请您再说一遍吗？",
+        "pinyin": "Néng qǐng nín zài shuō yí biàn ma?",
+        "translationVi": "Anh có thể vui lòng nói lại một lần không?"
+      },
+      {
+        "text": "请您再说一遍。",
+        "pinyin": "Qǐng nín zài shuō yí biàn.",
+        "translationVi": "Xin anh nói lại một lần."
+      }
+    ],
+    "tokens": [
+      "请",
+      "您",
+      "再说",
+      "一遍"
+    ]
+  },
+  {
+    "slug": "chon-noi-o",
+    "title": "Chọn nơi ở",
+    "track": "hsk",
+    "objective": "So sánh hai nơi ở và giải thích lựa chọn.",
+    "grammar": "Với A 比 B + tính từ, A có mức độ cao hơn B. Không thêm 很 ngay trước tính từ trong mẫu so sánh này.",
+    "words": [
+      {
+        "simplified": "城市",
+        "traditional": "城市",
+        "pinyin": "chéng shì",
+        "pinyinNumbered": "cheng2 shi4",
+        "meaningVi": "thành phố",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "生活",
+        "traditional": "生活",
+        "pinyin": "shēng huó",
+        "pinyinNumbered": "sheng1 huo2",
+        "meaningVi": "cuộc sống",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "安静",
+        "traditional": "安靜",
+        "pinyin": "ān jìng",
+        "pinyinNumbered": "an1 jing4",
+        "meaningVi": "yên tĩnh",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "环境",
+        "traditional": "環境",
+        "pinyin": "huán jìng",
+        "pinyinNumbered": "huan2 jing4",
+        "meaningVi": "môi trường",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "方便",
+        "traditional": "方便",
+        "pinyin": "fāng biàn",
+        "pinyinNumbered": "fang1 bian4",
+        "meaningVi": "thuận tiện",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "习惯",
+        "traditional": "習慣",
+        "pinyin": "xí guàn",
+        "pinyinNumbered": "xi2 guan4",
+        "meaningVi": "quen với",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "选择",
+        "traditional": "選擇",
+        "pinyin": "xuǎn zé",
+        "pinyinNumbered": "xuan3 ze2",
+        "meaningVi": "lựa chọn",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "比",
+        "traditional": "比",
+        "pinyin": "bǐ",
+        "pinyinNumbered": "bi3",
+        "meaningVi": "so với",
+        "pos": "Giới từ"
+      },
+      {
+        "simplified": "更",
+        "traditional": "更",
+        "pinyin": "gèng",
+        "pinyinNumbered": "geng4",
+        "meaningVi": "hơn nữa",
+        "pos": "Phó từ"
+      },
+      {
+        "simplified": "因为",
+        "traditional": "因為",
+        "pinyin": "yīn wèi",
+        "pinyinNumbered": "yin1 wei4",
+        "meaningVi": "bởi vì",
+        "pos": "Liên từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "你习惯这里的生活吗？",
+        "pinyin": "Nǐ xíguàn zhèlǐ de shēnghuó ma?",
+        "translationVi": "Bạn đã quen cuộc sống ở đây chưa?"
+      },
+      {
+        "text": "习惯了。这里比以前住的地方安静。",
+        "pinyin": "Xíguàn le. Zhèlǐ bǐ yǐqián zhù de dìfang ānjìng.",
+        "translationVi": "Quen rồi. Ở đây yên tĩnh hơn nơi tôi từng sống."
+      },
+      {
+        "text": "你为什么选择这个城市？",
+        "pinyin": "Nǐ wèishénme xuǎnzé zhège chéngshì?",
+        "translationVi": "Vì sao bạn chọn thành phố này?"
+      },
+      {
+        "text": "因为环境好，生活也很方便。",
+        "pinyin": "Yīnwèi huánjìng hǎo, shēnghuó yě hěn fāngbiàn.",
+        "translationVi": "Vì môi trường tốt, cuộc sống cũng rất thuận tiện."
+      },
+      {
+        "text": "这里比那里安静。",
+        "pinyin": "Zhèlǐ bǐ nàlǐ ānjìng.",
+        "translationVi": "Ở đây yên tĩnh hơn ở đó."
+      }
+    ],
+    "tokens": [
+      "这里",
+      "比",
+      "那里",
+      "安静"
+    ]
+  },
+  {
+    "slug": "bao-cao",
+    "title": "Báo cáo và đề xuất",
+    "track": "hsk",
+    "objective": "Trình bày nguyên nhân, kết quả và đề xuất cải thiện.",
+    "grammar": "根据 đặt trước căn cứ của nhận định. 因此 nối kết quả với điều vừa nêu. Sau 建议 có thể đặt một cụm động từ.",
+    "words": [
+      {
+        "simplified": "根据",
+        "traditional": "根據",
+        "pinyin": "gēn jù",
+        "pinyinNumbered": "gen1 ju4",
+        "meaningVi": "căn cứ vào",
+        "pos": "Giới từ"
+      },
+      {
+        "simplified": "调查",
+        "traditional": "調查",
+        "pinyin": "diào chá",
+        "pinyinNumbered": "diao4 cha2",
+        "meaningVi": "khảo sát",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "情况",
+        "traditional": "情況",
+        "pinyin": "qíng kuàng",
+        "pinyinNumbered": "qing2 kuang4",
+        "meaningVi": "tình hình",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "实际",
+        "traditional": "實際",
+        "pinyin": "shí jì",
+        "pinyinNumbered": "shi2 ji4",
+        "meaningVi": "thực tế",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "原因",
+        "traditional": "原因",
+        "pinyin": "yuán yīn",
+        "pinyinNumbered": "yuan2 yin1",
+        "meaningVi": "nguyên nhân",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "影响",
+        "traditional": "影響",
+        "pinyin": "yǐng xiǎng",
+        "pinyinNumbered": "ying3 xiang3",
+        "meaningVi": "ảnh hưởng",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "减少",
+        "traditional": "減少",
+        "pinyin": "jiǎn shǎo",
+        "pinyinNumbered": "jian3 shao3",
+        "meaningVi": "giảm bớt",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "增加",
+        "traditional": "增加",
+        "pinyin": "zēng jiā",
+        "pinyinNumbered": "zeng1 jia1",
+        "meaningVi": "tăng thêm",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "因此",
+        "traditional": "因此",
+        "pinyin": "yīn cǐ",
+        "pinyinNumbered": "yin1 ci3",
+        "meaningVi": "do đó",
+        "pos": "Liên từ"
+      },
+      {
+        "simplified": "建议",
+        "traditional": "建議",
+        "pinyin": "jiàn yì",
+        "pinyinNumbered": "jian4 yi4",
+        "meaningVi": "đề xuất",
+        "pos": "Động từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "根据调查，大家每天要开三次会。",
+        "pinyin": "Gēnjù diàochá, dàjiā měitiān yào kāi sān cì huì.",
+        "translationVi": "Theo khảo sát, mỗi ngày mọi người phải họp ba lần."
+      },
+      {
+        "text": "这会影响工作吗？",
+        "pinyin": "Zhè huì yǐngxiǎng gōngzuò ma?",
+        "translationVi": "Điều này có ảnh hưởng đến công việc không?"
+      },
+      {
+        "text": "会，因此我建议减少会议次数。",
+        "pinyin": "Huì, yīncǐ wǒ jiànyì jiǎnshǎo huìyì cìshù.",
+        "translationVi": "Có, vì vậy tôi đề nghị giảm số lần họp."
+      },
+      {
+        "text": "我们先了解一下实际情况吧。",
+        "pinyin": "Wǒmen xiān liǎojiě yíxià shíjì qíngkuàng ba.",
+        "translationVi": "Chúng ta hãy tìm hiểu tình hình thực tế trước nhé."
+      },
+      {
+        "text": "我建议减少会议次数。",
+        "pinyin": "Wǒ jiànyì jiǎnshǎo huìyì cìshù.",
+        "translationVi": "Tôi đề nghị giảm số lần họp."
+      }
+    ],
+    "tokens": [
+      "我",
+      "建议",
+      "减少",
+      "会议次数"
+    ]
+  },
+  {
+    "slug": "phan-tich",
+    "title": "Đọc và phân tích dữ liệu",
+    "track": "hsk",
+    "objective": "Tóm tắt phát hiện, nêu giới hạn của một nhận định.",
+    "grammar": "虽然 … 但是 … nêu sự nhượng bộ. Chỉ dùng 表明 khi có căn cứ, thêm 可能 nếu đang nêu khả năng.",
+    "words": [
+      {
+        "simplified": "数据",
+        "traditional": "數據",
+        "pinyin": "shù jù",
+        "pinyinNumbered": "shu4 ju4",
+        "meaningVi": "dữ liệu",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "分析",
+        "traditional": "分析",
+        "pinyin": "fēn xī",
+        "pinyinNumbered": "fen1 xi1",
+        "meaningVi": "phân tích",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "表明",
+        "traditional": "表明",
+        "pinyin": "biǎo míng",
+        "pinyinNumbered": "biao3 ming2",
+        "meaningVi": "cho thấy",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "现象",
+        "traditional": "現象",
+        "pinyin": "xiàn xiàng",
+        "pinyinNumbered": "xian4 xiang4",
+        "meaningVi": "hiện tượng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "因素",
+        "traditional": "因素",
+        "pinyin": "yīn sù",
+        "pinyinNumbered": "yin1 su4",
+        "meaningVi": "yếu tố",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "结论",
+        "traditional": "結論",
+        "pinyin": "jié lùn",
+        "pinyinNumbered": "jie2 lun4",
+        "meaningVi": "kết luận",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "可靠",
+        "traditional": "可靠",
+        "pinyin": "kě kào",
+        "pinyinNumbered": "ke3 kao4",
+        "meaningVi": "đáng tin cậy",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "证据",
+        "traditional": "證據",
+        "pinyin": "zhèng jù",
+        "pinyinNumbered": "zheng4 ju4",
+        "meaningVi": "bằng chứng",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "充分",
+        "traditional": "充分",
+        "pinyin": "chōng fèn",
+        "pinyinNumbered": "chong1 fen4",
+        "meaningVi": "đầy đủ",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "趋势",
+        "traditional": "趨勢",
+        "pinyin": "qū shì",
+        "pinyinNumbered": "qu1 shi4",
+        "meaningVi": "xu hướng",
+        "pos": "Danh từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "这些数据表明了什么？",
+        "pinyin": "Zhèxiē shùjù biǎomíng le shénme?",
+        "translationVi": "Những dữ liệu này cho thấy điều gì?"
+      },
+      {
+        "text": "虽然订单数量有所增加，但是还看不出长期趋势。",
+        "pinyin": "Suīrán dìngdān shùliàng yǒusuǒ zēngjiā, dànshì hái kàn bu chū chángqī qūshì.",
+        "translationVi": "Dù số đơn hàng có tăng, vẫn chưa thấy được xu hướng dài hạn."
+      },
+      {
+        "text": "你的意思是，目前的证据还不够充分？",
+        "pinyin": "Nǐ de yìsi shì, mùqián de zhèngjù hái bú gòu chōngfèn?",
+        "translationVi": "Ý bạn là bằng chứng hiện tại chưa đủ thuyết phục?"
+      },
+      {
+        "text": "对，还需要分析其他因素。",
+        "pinyin": "Duì, hái xūyào fēnxī qítā yīnsù.",
+        "translationVi": "Đúng, còn cần phân tích những yếu tố khác."
+      },
+      {
+        "text": "这个结论并不可靠。",
+        "pinyin": "Zhège jiélùn bìng bù kěkào.",
+        "translationVi": "Kết luận này không đáng tin cậy."
+      }
+    ],
+    "tokens": [
+      "这个",
+      "结论",
+      "并不",
+      "可靠"
+    ]
+  },
+  {
+    "slug": "bien-tap",
+    "title": "Biên tập một bản dịch",
+    "track": "hsk",
+    "objective": "Nhận xét cách diễn đạt và so sánh các bản dịch.",
+    "grammar": "与 … 相比 đặt đối tượng so sánh lên đầu câu. 既 … 又 … kết hợp hai đặc điểm đồng thời có mặt.",
+    "words": [
+      {
+        "simplified": "编辑",
+        "traditional": "編輯",
+        "pinyin": "biān jí",
+        "pinyinNumbered": "bian1 ji2",
+        "meaningVi": "biên tập viên",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "版本",
+        "traditional": "版本",
+        "pinyin": "bǎn běn",
+        "pinyinNumbered": "ban3 ben3",
+        "meaningVi": "phiên bản",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "翻译",
+        "traditional": "翻譯",
+        "pinyin": "fān yì",
+        "pinyinNumbered": "fan1 yi4",
+        "meaningVi": "dịch",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "表达",
+        "traditional": "表達",
+        "pinyin": "biǎo dá",
+        "pinyinNumbered": "biao3 da2",
+        "meaningVi": "diễn đạt",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "差异",
+        "traditional": "差異",
+        "pinyin": "chā yì",
+        "pinyinNumbered": "cha1 yi4",
+        "meaningVi": "sự khác biệt",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "抽象",
+        "traditional": "抽象",
+        "pinyin": "chōu xiàng",
+        "pinyinNumbered": "chou1 xiang4",
+        "meaningVi": "trừu tượng",
+        "pos": "Tính từ"
+      },
+      {
+        "simplified": "概念",
+        "traditional": "概念",
+        "pinyin": "gài niàn",
+        "pinyinNumbered": "gai4 nian4",
+        "meaningVi": "khái niệm",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "读者",
+        "traditional": "讀者",
+        "pinyin": "dú zhě",
+        "pinyinNumbered": "du2 zhe3",
+        "meaningVi": "độc giả",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "作者",
+        "traditional": "作者",
+        "pinyin": "zuò zhě",
+        "pinyinNumbered": "zuo4 zhe3",
+        "meaningVi": "tác giả",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "背景",
+        "traditional": "背景",
+        "pinyin": "bèi jǐng",
+        "pinyinNumbered": "bei4 jing3",
+        "meaningVi": "bối cảnh",
+        "pos": "Danh từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "与上一个版本相比，这一版有什么变化？",
+        "pinyin": "Yǔ shàng yí ge bǎnběn xiāngbǐ, zhè yí bǎn yǒu shénme biànhuà?",
+        "translationVi": "So với phiên bản trước, bản này có thay đổi gì?"
+      },
+      {
+        "text": "编辑在开头介绍了作者的文化背景。",
+        "pinyin": "Biānjí zài kāitóu jièshào le zuòzhě de wénhuà bèijǐng.",
+        "translationVi": "Biên tập viên đã giới thiệu bối cảnh văn hóa của tác giả ở phần đầu."
+      },
+      {
+        "text": "这样能帮助读者理解那些抽象的概念吗？",
+        "pinyin": "Zhèyàng néng bāngzhù dúzhě lǐjiě nàxiē chōuxiàng de gàiniàn ma?",
+        "translationVi": "Làm vậy có giúp độc giả hiểu những khái niệm trừu tượng đó không?"
+      },
+      {
+        "text": "能。新的表达方式既自然又准确。",
+        "pinyin": "Néng. Xīn de biǎodá fāngshì jì zìrán yòu zhǔnquè.",
+        "translationVi": "Có. Cách diễn đạt mới vừa tự nhiên vừa chính xác."
+      },
+      {
+        "text": "请介绍作者的文化背景。",
+        "pinyin": "Qǐng jièshào zuòzhě de wénhuà bèijǐng.",
+        "translationVi": "Hãy giới thiệu bối cảnh văn hóa của tác giả."
+      }
+    ],
+    "tokens": [
+      "请",
+      "介绍",
+      "作者的",
+      "文化背景"
+    ]
+  },
+  {
+    "slug": "lap-luan",
+    "title": "Thảo luận học thuật",
+    "track": "hsk",
+    "objective": "Trình bày luận điểm, so sánh bằng chứng và giới hạn phạm vi kết luận.",
+    "grammar": "并非 … 而是 … dùng trong văn viết để bác bỏ một cách diễn giải rồi nêu cách hiểu phù hợp hơn. Thử tóm tắt lập luận bằng hai câu rồi dịch sang tiếng Việt.",
+    "words": [
+      {
+        "simplified": "阐述",
+        "traditional": "闡述",
+        "pinyin": "chǎn shù",
+        "pinyinNumbered": "chan3 shu4",
+        "meaningVi": "trình bày cặn kẽ",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "辩论",
+        "traditional": "辯論",
+        "pinyin": "biàn lùn",
+        "pinyinNumbered": "bian4 lun4",
+        "meaningVi": "tranh luận",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "参照",
+        "traditional": "參照",
+        "pinyin": "cān zhào",
+        "pinyinNumbered": "can1 zhao4",
+        "meaningVi": "tham chiếu",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "观点",
+        "traditional": "觀點",
+        "pinyin": "guān diǎn",
+        "pinyinNumbered": "guan1 dian3",
+        "meaningVi": "quan điểm",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "逻辑",
+        "traditional": "邏輯",
+        "pinyin": "luó jí",
+        "pinyinNumbered": "luo2 ji2",
+        "meaningVi": "lô-gích",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "理论",
+        "traditional": "理論",
+        "pinyin": "lǐ lùn",
+        "pinyinNumbered": "li3 lun4",
+        "meaningVi": "lý thuyết",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "研究",
+        "traditional": "研究",
+        "pinyin": "yán jiū",
+        "pinyinNumbered": "yan2 jiu1",
+        "meaningVi": "nghiên cứu",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "范围",
+        "traditional": "範圍",
+        "pinyin": "fàn wéi",
+        "pinyinNumbered": "fan4 wei2",
+        "meaningVi": "phạm vi",
+        "pos": "Danh từ"
+      },
+      {
+        "simplified": "概括",
+        "traditional": "概括",
+        "pinyin": "gài kuò",
+        "pinyinNumbered": "gai4 kuo4",
+        "meaningVi": "khái quát",
+        "pos": "Động từ"
+      },
+      {
+        "simplified": "学术",
+        "traditional": "學術",
+        "pinyin": "xué shù",
+        "pinyinNumbered": "xue2 shu4",
+        "meaningVi": "học thuật",
+        "pos": "Danh từ"
+      }
+    ],
+    "examples": [
+      {
+        "text": "请先用两句话概括你的观点。",
+        "pinyin": "Qǐng xiān yòng liǎng jù huà gàikuò nǐ de guāndiǎn.",
+        "translationVi": "Trước tiên, hãy dùng hai câu để khái quát quan điểm của bạn."
+      },
+      {
+        "text": "我的研究并非要否定这一理论，而是要说明它的适用范围。",
+        "pinyin": "Wǒ de yánjiū bìngfēi yào fǒudìng zhè yī lǐlùn, érshì yào shuōmíng tā de shìyòng fànwéi.",
+        "translationVi": "Nghiên cứu của tôi không nhằm phủ nhận lý thuyết này mà nhằm làm rõ phạm vi áp dụng của nó."
+      },
+      {
+        "text": "能否参照其他研究，进一步阐述你的理由？",
+        "pinyin": "Néngfǒu cānzhào qítā yánjiū, jìnyíbù chǎnshù nǐ de lǐyóu?",
+        "translationVi": "Bạn có thể tham chiếu các nghiên cứu khác để trình bày rõ hơn lý do của mình không?"
+      },
+      {
+        "text": "可以。我会先比较两项研究的对象，再讨论结论之间的差异。",
+        "pinyin": "Kěyǐ. Wǒ huì xiān bǐjiào liǎng xiàng yánjiū de duìxiàng, zài tǎolùn jiélùn zhījiān de chāyì.",
+        "translationVi": "Được. Tôi sẽ so sánh đối tượng của hai nghiên cứu trước, sau đó thảo luận điểm khác biệt giữa các kết luận."
+      },
+      {
+        "text": "请阐述你的观点。",
+        "pinyin": "Qǐng chǎnshù nǐ de guāndiǎn.",
+        "translationVi": "Hãy trình bày cặn kẽ quan điểm của bạn."
+      }
+    ],
+    "tokens": [
+      "请",
+      "阐述",
+      "你的",
+      "观点"
+    ]
+  }
+]

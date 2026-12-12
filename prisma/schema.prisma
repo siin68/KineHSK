@@ -1,0 +1,496 @@
+generator client {
+  provider     = "prisma-client"
+  moduleFormat = "cjs"
+  output       = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  LEARNER
+  EDITOR
+  REVIEWER
+  ADMIN
+}
+
+enum Status {
+  DRAFT
+  PENDING
+  APPROVED
+  PUBLISHED
+  ARCHIVED
+}
+
+model User {
+  id            String           @id @default(cuid())
+  email         String           @unique
+  name          String?
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  recovery      String?
+  role          Role             @default(LEARNER)
+  guest         Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  settings      UserSettings?
+  accounts      Account[]
+  sessions      Session[]
+  attempts      Attempt[]
+  progress      LessonProgress[]
+  cards         ReviewCard[]
+  saved         SavedWord[]
+  notes         Notebook[]
+  events        ActivityEvent[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model UserSettings {
+  userId           String  @id
+  user             User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  timezone         String  @default("Asia/Ho_Chi_Minh")
+  dailyGoalMinutes Int     @default(15)
+  newLimit         Int     @default(10)
+  theme            String  @default("system")
+  audioRate        Float   @default(0.9)
+  voice            String  @default("")
+  fontSize         Int     @default(56)
+  showPinyin       Boolean @default(true)
+  track            String  @default("daily")
+  goal             String  @default("Giao tiếp")
+  knownPinyin      Boolean @default(false)
+  onboarding       Int     @default(0)
+}
+
+model Course {
+  id              String @id @default(cuid())
+  slug            String @unique
+  title           String
+  standardVersion String
+  level           String
+  track           String
+  status          Status @default(DRAFT)
+  units           Unit[]
+
+  @@index([status, level])
+}
+
+model Unit {
+  id       String   @id @default(cuid())
+  courseId String
+  course   Course   @relation(fields: [courseId], references: [id])
+  title    String
+  position Int
+  status   Status   @default(DRAFT)
+  lessons  Lesson[]
+
+  @@unique([courseId, position])
+}
+
+model Lesson {
+  id               String           @id @default(cuid())
+  unitId           String
+  unit             Unit             @relation(fields: [unitId], references: [id])
+  slug             String           @unique
+  position         Int
+  title            String
+  status           Status           @default(DRAFT)
+  currentVersionId String?          @unique
+  current          LessonVersion?   @relation("active", fields: [currentVersionId], references: [id], onDelete: Restrict)
+  versions         LessonVersion[]  @relation("history")
+  progress         LessonProgress[]
+
+  @@unique([unitId, position])
+}
+
+model LessonVersion {
+  id          String        @id @default(cuid())
+  lessonId    String
+  lesson      Lesson        @relation("history", fields: [lessonId], references: [id], onDelete: Restrict)
+  activeFor   Lesson?       @relation("active")
+  version     Int
+  title       String
+  objectives  String
+  sourceId    String
+  source      ContentSource @relation(fields: [sourceId], references: [id])
+  publishedAt DateTime?
+  steps       Step[]
+  words       LessonWord[]
+  exercises   Exercise[]
+  attempts    Attempt[]
+
+  @@unique([lessonId, version])
+}
+
+model Step {
+  id               String        @id @default(cuid())
+  lessonVersionId  String
+  version          LessonVersion @relation(fields: [lessonVersionId], references: [id])
+  kind             String
+  estimatedSeconds Int           @default(45)
+  position         Int
+  payloadJson      Json
+
+  @@unique([lessonVersionId, position])
+}
+
+model Word {
+  id               String          @id @default(cuid())
+  simplified       String
+  traditional      String
+  normalizedSearch String
+  senses           WordSense[]
+  characters       WordCharacter[]
+
+  @@unique([simplified, traditional])
+  @@index([normalizedSearch])
+}
+
+model WordSense {
+  id               String         @id @default(cuid())
+  wordId           String
+  word             Word           @relation(fields: [wordId], references: [id])
+  pinyin           String
+  pinyinNumbered   String
+  normalizedPinyin String
+  meaningVi        String
+  normalizedVi     String
+  meaningEn        String?
+  pos              String
+  tag              String
+  level            String?
+  usageNote        String?
+  sourceId         String
+  source           ContentSource  @relation(fields: [sourceId], references: [id])
+  batchId          String?
+  reviewStatus     Status         @default(DRAFT)
+  examples         Example[]
+  lessons          LessonWord[]
+  cards            ReviewCard[]
+  saved            SavedWord[]
+  items            NotebookItem[]
+
+  @@unique([wordId, pinyin, meaningVi])
+  @@index([normalizedPinyin])
+  @@index([reviewStatus, level])
+}
+
+model Character {
+  id            String          @id @default(cuid())
+  hanzi         String          @unique
+  radical       String?
+  strokeCount   Int?
+  strokeDataRef String?
+  decomposition String?
+  words         WordCharacter[]
+}
+
+model WordCharacter {
+  wordId      String
+  word        Word      @relation(fields: [wordId], references: [id])
+  characterId String
+  character   Character @relation(fields: [characterId], references: [id])
+  position    Int
+
+  @@id([wordId, position])
+}
+
+model Example {
+  id            String      @id @default(cuid())
+  senseId       String
+  sense         WordSense   @relation(fields: [senseId], references: [id])
+  text          String
+  pinyin        String
+  translationVi String
+  audioAssetId  String?
+  audio         AudioAsset? @relation(fields: [audioAssetId], references: [id])
+
+  @@unique([senseId, text])
+}
+
+model LessonWord {
+  lessonVersionId String
+  version         LessonVersion @relation(fields: [lessonVersionId], references: [id])
+  senseId         String
+  sense           WordSense     @relation(fields: [senseId], references: [id])
+  position        Int
+
+  @@id([lessonVersionId, position])
+  @@unique([lessonVersionId, senseId])
+}
+
+model ContentSource {
+  id          String          @id @default(cuid())
+  url         String
+  revision    String
+  license     String
+  checksum    String          @unique
+  attribution String
+  reviewer    String?
+  createdAt   DateTime        @default(now())
+  senses      WordSense[]
+  versions    LessonVersion[]
+  audio       AudioAsset[]
+  batches     ImportBatch[]
+}
+
+model AudioAsset {
+  id       String        @id @default(cuid())
+  sourceId String
+  source   ContentSource @relation(fields: [sourceId], references: [id])
+  path     String
+  mime     String
+  checksum String        @unique
+  duration Float
+  examples Example[]
+}
+
+model ImportBatch {
+  id        String           @id @default(cuid())
+  sourceId  String
+  source    ContentSource    @relation(fields: [sourceId], references: [id])
+  checksum  String           @unique
+  status    String
+  createdAt DateTime         @default(now())
+  records   Json
+  errors    ImportRowError[]
+}
+
+model ImportRowError {
+  id      String      @id @default(cuid())
+  batchId String
+  batch   ImportBatch @relation(fields: [batchId], references: [id])
+  row     Int
+  message String
+}
+
+model Exercise {
+  id              String          @id @default(cuid())
+  lessonVersionId String
+  lesson          LessonVersion   @relation(fields: [lessonVersionId], references: [id])
+  position        Int
+  type            String
+  promptJson      Json
+  answerJson      Json
+  explanation     String
+  weight          Int             @default(1)
+  version         Int             @default(1)
+  items           ExamItem[]
+  answers         AttemptAnswer[]
+
+  @@unique([lessonVersionId, position])
+}
+
+model Exam {
+  id              String     @id @default(cuid())
+  title           String
+  standardVersion String
+  level           String
+  version         Int        @default(1)
+  durationSeconds Int
+  status          Status     @default(DRAFT)
+  items           ExamItem[]
+  attempts        Attempt[]
+}
+
+model ExamItem {
+  examId     String
+  exam       Exam     @relation(fields: [examId], references: [id])
+  exerciseId String
+  exercise   Exercise @relation(fields: [exerciseId], references: [id])
+  position   Int
+
+  @@id([examId, position])
+  @@unique([examId, exerciseId])
+}
+
+model Attempt {
+  id              String          @id @default(cuid())
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonVersionId String?
+  lesson          LessonVersion?  @relation(fields: [lessonVersionId], references: [id], onDelete: Restrict)
+  examId          String?
+  exam            Exam?           @relation(fields: [examId], references: [id], onDelete: Restrict)
+  mode            String
+  status          String          @default("OPEN")
+  startedAt       DateTime        @default(now())
+  touchedAt       DateTime        @default(now())
+  deadline        DateTime?
+  submittedAt     DateTime?
+  score           Int?
+  cursor          Int             @default(0)
+  flags           String[]        @default([])
+  retryIds        String[]        @default([])
+  submitKey       String?
+  answers         AttemptAnswer[]
+
+  @@index([userId, status])
+}
+
+model AttemptAnswer {
+  id          String   @id @default(cuid())
+  attemptId   String
+  attempt     Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  exerciseId  String
+  exercise    Exercise @relation(fields: [exerciseId], references: [id])
+  answerJson  Json
+  correct     Boolean?
+  requestId   String
+  submittedAt DateTime @default(now())
+
+  @@unique([attemptId, requestId])
+  @@index([attemptId, exerciseId])
+}
+
+model LessonProgress {
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lessonId    String
+  lesson      Lesson    @relation(fields: [lessonId], references: [id])
+  status      String
+  lastStep    Int
+  completedAt DateTime?
+
+  @@id([userId, lessonId])
+}
+
+model ReviewCard {
+  id               String      @id @default(cuid())
+  userId           String
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  senseId          String
+  sense            WordSense   @relation(fields: [senseId], references: [id])
+  direction        String
+  dueAt            DateTime    @default(now())
+  stateJson        Json
+  version          Int         @default(0)
+  schedulerVersion String
+  logs             ReviewLog[]
+
+  @@unique([userId, senseId, direction])
+  @@index([userId, dueAt])
+}
+
+model ReviewLog {
+  id            String     @id @default(cuid())
+  cardId        String
+  card          ReviewCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  rating        Int
+  reviewedAt    DateTime   @default(now())
+  previousState Json
+  nextState     Json
+  requestId     String
+  version       Int
+
+  @@unique([cardId, requestId])
+  @@unique([cardId, version])
+}
+
+model SavedWord {
+  userId  String
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  senseId String
+  sense   WordSense @relation(fields: [senseId], references: [id])
+  note    String    @default("")
+  tag     String    @default("")
+
+  @@id([userId, senseId])
+}
+
+model Notebook {
+  id     String         @id @default(cuid())
+  userId String
+  user   User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title  String
+  items  NotebookItem[]
+
+  @@unique([userId, title])
+}
+
+model NotebookItem {
+  notebookId String
+  notebook   Notebook  @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  senseId    String
+  sense      WordSense @relation(fields: [senseId], references: [id])
+
+  @@id([notebookId, senseId])
+}
+
+model ActivityEvent {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type       String
+  subject    String
+  detail     Json?
+  seconds    Int      @default(0)
+  occurredAt DateTime @default(now())
+  requestId  String
+
+  @@unique([userId, requestId])
+  @@index([userId, occurredAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  target    String
+  createdAt DateTime @default(now())
+  diff      Json
+}
+
+model Revision {
+  id        String   @id @default(cuid())
+  entity    String
+  target    String?
+  data      Json
+  version   Int      @default(1)
+  status    Status   @default(DRAFT)
+  author    String
+  reviewer  String?
+  updatedAt DateTime @updatedAt
+
+  @@index([entity, status])
+}
+
+model Throttle {
+  key   String   @id
+  count Int
+  until DateTime
+}

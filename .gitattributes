@@ -1,0 +1,12 @@
+*.css text eol=lf
+*.json text eol=lf
+*.sql text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.png binary
+*.pdf binary
+*.jpg binary
+# Preserve the upstream license byte for byte, including its spacing.
+public/ARPHICPL.TXT -text -whitespace
+public/UNICODE.txt -text

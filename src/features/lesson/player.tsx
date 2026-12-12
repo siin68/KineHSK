@@ -1,0 +1,538 @@
+"use client";
+import { useState, useRef, useEffect, useCallback } from "react";
+import { create } from "zustand";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import { CheckCircle2, Flag, Info, X, XCircle } from "lucide-react";
+import { api, ApiError, message } from "@/lib/client";
+import { AudioButton } from "./audio";
+import { Progress } from "@/components/ui/progress";
+import { local } from "./local";
+import { Ordering } from "./sort";
+import { Save } from "./actions";
+import { labels, type Prompt, type Feedback, type Answer } from "./model";
+import type { SessionView } from "@/server/services/attempts";
+
+const useTemporary = create<{ busy: boolean; set: (busy: boolean) => void }>(
+  (set) => ({ busy: false, set: (busy) => set({ busy }) }),
+);
+function Input({
+  q,
+  value,
+  change,
+}: {
+  q: Prompt;
+  value: string | string[];
+  change: (a: string | string[]) => void;
+}) {
+  const list = Array.isArray(value) ? value : [];
+  if (q.type === "typing")
+    return (
+      <input
+        placeholder="Nhập chữ Hán"
+        aria-label="Câu trả lời"
+        value={value}
+        onChange={(e) => change(e.target.value)}
+      />
+    );
+  if (q.type === "order")
+    return <Ordering options={q.options} value={list} change={change} />;
+  if (q.type === "match")
+    return (
+      <div className="stack">
+        {q.left.map((left, i) => (
+          <label className="between" key={left.id}>
+            {left.label}
+            <select
+              value={list[i] ?? ""}
+              onChange={(e) => {
+                const a = [...list];
+                a[i] = e.target.value;
+                change(a);
+              }}
+            >
+              <option value="">Chọn nghĩa</option>
+              {q.options.map((o) => (
+                <option
+                  key={o.id}
+                  value={o.id}
+                  disabled={list.includes(o.id) && list[i] !== o.id}
+                >
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        ))}
+      </div>
+    );
+  const choices =
+    "options" in q
+      ? q.options
+      : [
+          { id: "ok", label: "Tự làm được" },
+          { id: "again", label: "Cần luyện thêm" },
+        ];
+  return (
+    <div className="answers">
+      {choices.map((o, i) => (
+        <button
+          key={o.id}
+          className="option"
+          aria-pressed={o.id === value}
+          onClick={() => change(o.id)}
+        >
+          <span className="number">{String.fromCharCode(65 + i)}</span>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+export function Player({
+  data,
+  userId,
+}: {
+  data: SessionView;
+  userId: string;
+}) {
+  const [items, update] = useState(data.items),
+    [cursor, move] = useState(data.cursor),
+    [flags, mark] = useState(data.flags);
+  const item = items[cursor],
+    q = item.prompt,
+    exam = data.mode === "exam";
+  const selected = item.selected;
+  const [value, choose] = useState<string | string[]>(
+    selected && "value" in selected ? selected.value : "",
+  );
+  const [failed, fail] = useState(""),
+    [retrying, retry] = useState(false),
+    [noAudio, setAudio] = useState(false),
+    [conflict, setConflict] = useState(false);
+  const [remaining, time] = useState(
+    Math.max(0, Math.ceil(((data.deadline ?? data.now) - data.now) / 1000)),
+  );
+  const { busy, set } = useTemporary(),
+    router = useRouter(),
+    heading = useRef<HTMLHeadingElement>(null);
+  const base = "attempts/" + data.id;
+  const deadline = useRef<number | null>(null);
+  const requestId = useRef(""),
+    finishId = useRef(""),
+    sent = useRef(false);
+  const feedback = retrying ? undefined : item.feedback;
+  const valid =
+    q.type === "match" || q.type === "order"
+      ? Array.isArray(value) &&
+        value.filter(Boolean).length === q.options.length
+      : typeof value === "string" && !!value.trim();
+  const draftKey = "kine-draft-" + userId + "-" + data.id + "-" + item.id;
+  const saved =
+    !!selected &&
+    ("value" in selected
+      ? JSON.stringify(selected.value) === JSON.stringify(value)
+      : !value);
+  const exit =
+    data.examId === "placement"
+      ? "/onboarding"
+      : data.examId
+        ? "/exams"
+        : "/learn/" + data.slug;
+  const finish = useCallback(
+    async (auto = false) => {
+      if (sent.current) return;
+      if (
+        !auto &&
+        exam &&
+        items.some((i) => !i.answered) &&
+        !confirm("Bạn còn câu chưa trả lời. Nộp bài ngay?")
+      )
+        return;
+      sent.current = true;
+      set(true);
+      fail("");
+      try {
+        finishId.current ||= crypto.randomUUID();
+        await api(base + "/submit", { requestId: finishId.current });
+        try {
+          for (const i of items)
+            sessionStorage.removeItem(
+              "kine-draft-" + userId + "-" + data.id + "-" + i.id,
+            );
+        } catch {}
+        router.replace("/session/" + data.id + "/result");
+      } catch (e) {
+        sent.current = false;
+        fail(message(e));
+      } finally {
+        set(false);
+      }
+    },
+    [base, data.id, exam, items, router, set, userId],
+  );
+  useEffect(() => {
+    if (!data.deadline) return;
+    const end = (deadline.current ??= Date.now() + data.deadline - data.now);
+    const timer = setInterval(() => {
+      const left = Math.ceil((end - Date.now()) / 1000);
+      time(Math.max(left, 0));
+      if (left <= 0) {
+        clearInterval(timer);
+        void finish(true);
+      }
+    }, 500);
+    return () => clearInterval(timer);
+  }, [data.deadline, data.now, finish]);
+  useEffect(() => {
+    heading.current?.focus();
+    try {
+      const text = sessionStorage.getItem(draftKey);
+      if (text !== null) {
+        const v = JSON.parse(text);
+        if (
+          typeof v === "string" ||
+          (Array.isArray(v) &&
+            "options" in q &&
+            v.every((id) => id === null || q.options.some((x) => x.id === id)))
+        )
+          queueMicrotask(() => choose(v));
+      }
+    } catch {}
+  }, [draftKey, q]);
+  const save = useCallback(
+    async (payload: {
+      exerciseId: string;
+      requestId: string;
+      answer: unknown;
+    }) => {
+      const response = await api<Feedback>(base + "/answers", payload);
+      update((rows) =>
+        rows.map((i) =>
+          i.id === payload.exerciseId
+            ? {
+                ...i,
+                selected: payload.answer as Answer,
+                answered: true,
+                feedback: exam ? undefined : response,
+              }
+            : i,
+        ),
+      );
+      await local.pending.delete(payload.requestId).catch(() => {});
+      try {
+        sessionStorage.removeItem(
+          "kine-draft-" + userId + "-" + data.id + "-" + payload.exerciseId,
+        );
+      } catch {}
+      requestId.current = "";
+      retry(false);
+      fail("");
+    },
+    [base, exam, data.id, userId],
+  );
+  useEffect(() => {
+    let live = true,
+      delay = 1200,
+      timer: ReturnType<typeof setTimeout>;
+    async function restore() {
+      const pending = await local.pending
+        .where("attemptId")
+        .equals(data.id)
+        .toArray()
+        .catch(() => []);
+      for (const p of pending.filter((x) => x.userId === userId)) {
+        if (!live) return;
+        try {
+          await save(p);
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 409) {
+            setConflict(true);
+            break;
+          }
+          if (navigator.onLine) {
+            delay = Math.min(30000, delay * 2);
+            timer = setTimeout(restore, delay);
+          }
+          break;
+        }
+      }
+    }
+    void restore();
+    window.addEventListener("online", restore);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      window.removeEventListener("online", restore);
+    };
+  }, [userId, data.id, save]);
+  async function submit(answer: unknown) {
+    if (busy) return;
+    set(true);
+    fail("");
+    requestId.current ||= crypto.randomUUID();
+    const pending = {
+      userId,
+      attemptId: data.id,
+      exerciseId: item.id,
+      requestId: requestId.current,
+      answer,
+    };
+    try {
+      await local.pending.put(pending).catch(() => {});
+      await save(pending);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) setConflict(true);
+      fail(message(e));
+    } finally {
+      set(false);
+    }
+  }
+  function change(next: string | string[]) {
+    if (busy) return;
+    choose(next);
+    try {
+      sessionStorage.setItem(draftKey, JSON.stringify(next));
+    } catch {}
+    if (!exam || q.type === "typing") return;
+    if (
+      Array.isArray(next) &&
+      "options" in q &&
+      next.filter(Boolean).length !== q.options.length
+    )
+      return;
+    void submit({ type: q.type, value: next });
+  }
+  async function step(index: number, nextFlags = flags) {
+    set(true);
+    fail("");
+    try {
+      await api(base + "/progress", { cursor: index, flags: nextFlags }, "PUT");
+      mark(nextFlags);
+      if (index !== cursor) {
+        move(index);
+        const a = items[index].selected;
+        choose(a && "value" in a ? a.value : "");
+        retry(false);
+        setAudio(false);
+        requestId.current = "";
+      }
+    } catch (e) {
+      fail(message(e));
+    } finally {
+      set(false);
+    }
+  }
+  const answered = items.filter((x) => x.answered).length;
+  return (
+    <main className="focus">
+      <header>
+        <button
+          className="icon"
+          aria-label="Thoát và lưu"
+          disabled={busy}
+          onClick={() => router.push(exit)}
+        >
+          <X />
+        </button>
+        <div className="grow">
+          <small>
+            {data.title} · {cursor + 1}/{items.length}
+          </small>
+          <Progress
+            value={(answered / items.length) * 100}
+            aria-label="Tiến độ làm bài"
+          />
+        </div>
+        {data.deadline && (
+          <strong>
+            {Math.floor(remaining / 60)}:
+            {String(remaining % 60).padStart(2, "0")}
+          </strong>
+        )}
+      </header>
+      {exam && (
+        <div className="rail">
+          {items.map((i, n) => (
+            <button
+              aria-label={"Câu " + (n + 1)}
+              className={cursor === n ? "active" : ""}
+              key={i.id}
+              disabled={busy}
+              onClick={() => step(n)}
+            >
+              {n + 1}
+              {i.answered ? " ✓" : ""}
+              {flags.includes(i.id) ? " ⚑" : ""}
+            </button>
+          ))}
+          <button
+            disabled={busy}
+            onClick={() =>
+              step(
+                cursor,
+                flags.includes(item.id)
+                  ? flags.filter((id) => id !== item.id)
+                  : [...flags, item.id],
+              )
+            }
+          >
+            <Flag size={16} />
+            Đánh dấu
+          </button>
+        </div>
+      )}
+      <motion.section
+        key={item.id}
+        className="stack"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.18 }}
+      >
+        <div className="panel task stack">
+          <div className="eyebrow">{labels[q.type]}</div>
+          <h1 tabIndex={-1} ref={heading}>
+            {q.question}
+          </h1>
+          {q.type === "audio" ? (
+            <AudioButton
+              full
+              text={q.audio}
+              onUnavailable={() => setAudio(true)}
+              subject={item.id}
+            />
+          ) : (
+            q.cue && (
+              <div className={q.cue.length < 6 ? "han" : "text-xl"}>
+                {q.cue}
+              </div>
+            )
+          )}
+        </div>
+        {!feedback && (
+          <fieldset className="min-w-0" disabled={busy}>
+            <Input q={q} value={value} change={change} />
+          </fieldset>
+        )}
+        {exam && (
+          <small role="status">
+            {busy
+              ? "Đang lưu…"
+              : saved
+                ? "Đã lưu đáp án"
+                : valid
+                  ? "Chưa lưu"
+                  : "Chọn đủ đáp án để tự động lưu"}
+          </small>
+        )}
+        {feedback && (
+          <div
+            className={"stack " + (feedback.correct === false ? "bad" : "good")}
+            role="status"
+          >
+            <div className="between">
+              <h2 className="row">
+                {feedback.correct === true ? (
+                  <>
+                    <CheckCircle2 />
+                    Chính xác!
+                  </>
+                ) : feedback.correct === null ? (
+                  <>
+                    <Info />
+                    Không tính điểm
+                  </>
+                ) : (
+                  <>
+                    <XCircle />
+                    Cùng xem lại
+                  </>
+                )}
+              </h2>
+              {feedback.senseId && <Save id={feedback.senseId} />}
+            </div>
+            <h3>{feedback.solution}</h3>
+            <div>{feedback.explanation}</div>
+            {feedback.example && <p>{feedback.example}</p>}
+            {q.type === "audio" && <div lang="zh">{q.audio}</div>}
+            {feedback.correct === false && (
+              <button
+                className="btn outline"
+                onClick={() => {
+                  retry(true);
+                  choose("");
+                }}
+              >
+                Thử lại
+              </button>
+            )}
+          </div>
+        )}
+      </motion.section>
+      {failed && <p role="alert">{failed} Nhấn lại để thử.</p>}
+      {conflict && (
+        <div className="panel stack">
+          <p>
+            Máy chủ có trạng thái khác. Bạn có thể gửi lại hoặc dùng bản trên
+            máy chủ.
+          </p>
+          <button
+            className="btn"
+            onClick={async () => {
+              await local.pending.where("attemptId").equals(data.id).delete();
+              location.reload();
+            }}
+          >
+            Dùng bản trên máy chủ
+          </button>
+        </div>
+      )}
+      <footer className="between">
+        {!feedback && !exam && (
+          <button
+            className="textlink"
+            disabled={busy}
+            onClick={() => submit({ type: noAudio ? "unavailable" : "skip" })}
+          >
+            {noAudio ? "Đổi câu, không tính điểm" : "Bỏ qua"}
+          </button>
+        )}
+        {exam && (
+          <button className="textlink" disabled={busy} onClick={() => finish()}>
+            Nộp bài
+          </button>
+        )}
+        {noAudio && exam && !item.answered && (
+          <button
+            className="textlink"
+            disabled={busy}
+            onClick={() => submit({ type: "unavailable" })}
+          >
+            Không có giọng đọc
+          </button>
+        )}
+        {!feedback &&
+          (!exam || (!saved && (q.type === "typing" || !!failed))) && (
+            <button
+              className="btn ml-auto"
+              disabled={busy || !valid}
+              onClick={() => submit({ type: q.type, value })}
+            >
+              {busy ? "Đang lưu…" : exam ? "Lưu đáp án" : "Kiểm tra"}
+            </button>
+          )}
+        {(feedback || (exam && saved)) && (
+          <button
+            className="btn ml-auto"
+            disabled={busy}
+            onClick={() =>
+              cursor === items.length - 1 ? finish() : step(cursor + 1)
+            }
+          >
+            {cursor === items.length - 1 ? "Hoàn thành" : "Tiếp tục"}
+          </button>
+        )}
+      </footer>
+    </main>
+  );
+}

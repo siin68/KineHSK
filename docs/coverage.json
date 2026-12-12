@@ -1,0 +1,193 @@
+{
+  "byLevel": [
+    {
+      "_count": 103,
+      "level": "1"
+    },
+    {
+      "_count": 14,
+      "level": "2"
+    },
+    {
+      "_count": 36,
+      "level": "3"
+    },
+    {
+      "_count": 39,
+      "level": "4"
+    },
+    {
+      "_count": 38,
+      "level": "5"
+    },
+    {
+      "_count": 14,
+      "level": "6"
+    },
+    {
+      "_count": 5,
+      "level": "7–9"
+    },
+    {
+      "_count": 21,
+      "level": null
+    }
+  ],
+  "lessons": 27,
+  "questions": 324,
+  "examples": 195,
+  "dialogues": 27,
+  "chars": 343,
+  "audio": 0,
+  "words": 270,
+  "needsReview": 0,
+  "tracks": {
+    "hsk": {
+      "senses": 120,
+      "withExamples": 120,
+      "allCharactersWritable": 120,
+      "withAudioFiles": 0,
+      "lessons": 12
+    },
+    "factory": {
+      "senses": 80,
+      "withExamples": 80,
+      "allCharactersWritable": 80,
+      "withAudioFiles": 0,
+      "lessons": 8
+    },
+    "pinyin": {
+      "senses": 10,
+      "withExamples": 10,
+      "allCharactersWritable": 10,
+      "withAudioFiles": 0,
+      "lessons": 1
+    },
+    "daily": {
+      "senses": 30,
+      "withExamples": 30,
+      "allCharactersWritable": 30,
+      "withAudioFiles": 0,
+      "lessons": 3
+    },
+    "hanzi": {
+      "senses": 10,
+      "withExamples": 10,
+      "allCharactersWritable": 10,
+      "withAudioFiles": 0,
+      "lessons": 1
+    },
+    "office": {
+      "senses": 20,
+      "withExamples": 20,
+      "allCharactersWritable": 20,
+      "withAudioFiles": 0,
+      "lessons": 2
+    }
+  },
+  "standards": [
+    {
+      "standard": "HSK 3.0 · 2025-11",
+      "levels": [
+        {
+          "level": "1",
+          "senses": 103,
+          "withExample": 103,
+          "withAllStrokes": 103,
+          "withAudioFile": 0
+        },
+        {
+          "level": "2",
+          "senses": 14,
+          "withExample": 14,
+          "withAllStrokes": 14,
+          "withAudioFile": 0
+        },
+        {
+          "level": "3",
+          "senses": 36,
+          "withExample": 36,
+          "withAllStrokes": 36,
+          "withAudioFile": 0
+        },
+        {
+          "level": "4",
+          "senses": 39,
+          "withExample": 39,
+          "withAllStrokes": 39,
+          "withAudioFile": 0
+        },
+        {
+          "level": "5",
+          "senses": 38,
+          "withExample": 38,
+          "withAllStrokes": 38,
+          "withAudioFile": 0
+        },
+        {
+          "level": "6",
+          "senses": 14,
+          "withExample": 14,
+          "withAllStrokes": 14,
+          "withAudioFile": 0
+        },
+        {
+          "level": "7–9",
+          "senses": 5,
+          "withExample": 5,
+          "withAllStrokes": 5,
+          "withAudioFile": 0
+        }
+      ]
+    },
+    {
+      "standard": "HSK 2.0",
+      "levels": [
+        {
+          "level": "1",
+          "senses": 86,
+          "withExample": 86,
+          "withAllStrokes": 86,
+          "withAudioFile": 0
+        },
+        {
+          "level": "2",
+          "senses": 23,
+          "withExample": 23,
+          "withAllStrokes": 23,
+          "withAudioFile": 0
+        },
+        {
+          "level": "3",
+          "senses": 32,
+          "withExample": 32,
+          "withAllStrokes": 32,
+          "withAudioFile": 0
+        },
+        {
+          "level": "4",
+          "senses": 32,
+          "withExample": 32,
+          "withAllStrokes": 32,
+          "withAudioFile": 0
+        },
+        {
+          "level": "5",
+          "senses": 47,
+          "withExample": 47,
+          "withAllStrokes": 47,
+          "withAudioFile": 0
+        },
+        {
+          "level": "6",
+          "senses": 9,
+          "withExample": 9,
+          "withAllStrokes": 9,
+          "withAudioFile": 0
+        }
+      ]
+    }
+  ],
+  "completeHSK": false,
+  "independentReview": false
+}

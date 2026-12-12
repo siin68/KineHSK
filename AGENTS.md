@@ -36,3 +36,11 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## KineHSK
+
+- Đọc docs/PLAN.md, docs/TASKS.md, docs/ARCHITECTURE.md, docs/DATA_SOURCES.md và quyết định trong docs/adr trước khi sửa. Đặc tả 80 trang trong docs, ưu tiên yêu cầu trực tiếp của chủ dự án, tiếp đến kỹ thuật V3, nghiệp vụ V2 và phụ lục V1.
+- Giao diện tiếng Việt, Quan thoại giản thể. Bắt đầu từ phát âm hoặc bỏ qua sau đánh giá. Tách chuẩn HSK, giao tiếp, văn phòng, nhà máy. Chỉ dạy ngôn ngữ. Không xây MES, không tự mua API, triển khai production hoặc xóa dữ liệu.
+- Dùng pnpm theo packageManager, Node theo engines, App Router và TypeScript strict. Kiểm tra engines, peer, giấy phép trước khi thêm package, pin lockfile. Đọc hướng dẫn Next cài trong repo. Không để khóa, đáp án hoặc dữ liệu cá nhân trong cache chung hay client bundle.
+- Server Component và API v1 gọi cùng service. Parse Zod, kiểm tra role, chủ sở hữu, phiên bản và requestId ở server. Dùng PostgreSQL, migration và seed lặp an toàn. Chỉ dùng DB riêng cho test.
+- Mỗi đợt ghi bằng chứng lint, typecheck, unit, integration, E2E, build, ảnh và giới hạn vào docs. Không đánh dấu đạt nếu thiếu kiểm thử. Không tạo điểm, học liệu, nhãn duyệt hoặc số liệu giả. Báo nguồn, giấy phép, revision, người kiểm tra và độ phủ.

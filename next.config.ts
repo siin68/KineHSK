@@ -1,12 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  poweredByHeader: false,
   experimental: {
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
+  devIndicators: false,
+  serverExternalPackages: ["@node-rs/argon2", "pino", "pg"],
   turbopack: {
     rules: {
       "*.css": {

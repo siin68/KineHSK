@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Ngoại tuyến · KineHSK</title
+  ><style>
+    body {
+      font: 17px/1.7 system-ui;
+      max-width: 720px;
+      margin: auto;
+      padding: 24px;
+      color: #173239;
+      background: #f6faf9;
+    }
+    h1,
+    a,
+    summary {
+      color: #086960;
+    }
+    summary {
+      cursor: pointer;
+    }
+    details {
+      padding: 16px;
+      background: white;
+      border-radius: 16px;
+      margin: 16px 0;
+    }
+    p {
+      white-space: pre-wrap;
+    }
+    button {
+      min-height: 44px;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      margin: 4px;
+      color: white;
+      background: #086960;
+      font: inherit;
+      cursor: pointer;
+    }
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: #0b1420;
+        color: #f1f5f9;
+      }
+      details {
+        background: #162632;
+      }
+      a,
+      h1,
+      summary {
+        color: #5eead4;
+      }
+    }
+  </style>
+  <main>
+    <h1>KineHSK</h1>
+    <p>
+      Bạn đang ngoại tuyến. Mở các bài đã tải trên thiết bị này. Kết nối lại để
+      chấm bài và đồng bộ.
+    </p>
+    <a href="">Thử kết nối lại</a>
+    <section id="review" aria-live="polite"></section>
+    <div id="saved"></div>
+  </main>
+  <script src="/offline.js"></script>
+</html>
