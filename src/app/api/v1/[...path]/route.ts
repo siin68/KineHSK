@@ -31,6 +31,7 @@ import {
 } from "@/server/services/personal";
 import { rate, due } from "@/server/services/reviews";
 import { stats } from "@/server/services/stats";
+import { gameLobby, getRound, play, starter } from "@/server/services/pinyin";
 import { check, Problem, permit, throttle } from "@/server/services/security";
 const logger = pino({ redact: ["password", "token", "audio", "answer"] });
 const noStore = { "Cache-Control": "private, no-store" };
@@ -106,6 +107,11 @@ async function execute(req: NextRequest, path: string[]) {
   const user = await current();
   check(user, 401, "Phiên đã hết hạn. Hãy đăng nhập lại.");
   const uid = user.id;
+  if (route === "GET me/pinyin") return gameLobby(uid);
+  if (route === "GET me/pinyin/starter") return starter();
+  if (route === "POST me/pinyin") return play(uid, body);
+  if (method === "GET" && root === "me" && key === "pinyin" && op && !extra)
+    return getRound(uid, op);
   if (route === "POST tutor") {
     check(!user.guest, 403);
     return (await import("@/server/services/tutor")).tutor(uid, body);

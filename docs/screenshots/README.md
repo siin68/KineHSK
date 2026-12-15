@@ -29,10 +29,15 @@ Các hàng khớp mã màn hình trong [TASKS](../TASKS.md). Bộ ảnh chụp C
 |23|Cài đặt|[Xem](ui-23-1440-light.jpg)|[Xem](ui-23-1440-dark.jpg)|[Xem](ui-23-390-light.jpg)|[Xem](ui-23-390-dark.jpg)|
 |24|Quản trị|[Xem](ui-24-1440-light.jpg)|[Xem](ui-24-1440-dark.jpg)|[Xem](ui-24-390-light.jpg)|[Xem](ui-24-390-dark.jpg)|
 |25|Nhập học liệu|[Xem](ui-25-1440-light.jpg)|[Xem](ui-25-1440-dark.jpg)|[Xem](ui-25-390-light.jpg)|[Xem](ui-25-390-dark.jpg)|
+|26|Thắp đèn Pinyin|[Xem](ui-26-1440-light.jpg)|[Xem](ui-26-1440-dark.jpg)|[Xem](ui-26-390-light.jpg)|[Xem](ui-26-390-dark.jpg)|
 
 ## Trạng thái bổ sung
 
+- [Menu cảm ứng ở Phòng học](mobile-menu.jpg) và [bàn phím không dấu](game-pad-latin.jpg). Bàn phím thêm số thanh trên [điện thoại nhỏ](game-pad-320.jpg), [điện thoại nền tối](game-pad-390.jpg), [điện thoại ngang](game-pad-667.jpg) và [máy tính bảng](game-pad-768.jpg).
+- [Đang nghe 我 ở thẻ 2/5](game-audio.jpg) khi trình duyệt không có Web Speech.
+- [Thắp đèn Pinyin](../GAME.md) gồm [người mới](game-empty.jpg), [học nhanh](game-study.jpg), [đang chơi](game-play.jpg), [màn hình hẹp](game-mobile.jpg), [gõ Latin ở 360 × 420](game-touch.jpg) và [kết quả](game-result.jpg).
 - [Đang xử lý](state-login-pending.jpg) và [đăng nhập sai](state-login-invalid.jpg).
+- [Google chưa cấu hình](state-google-off.jpg) chụp trên localhost khi chưa có khóa. Các ảnh đăng nhập ở bảng trên dùng OAuth client trong môi trường thử nghiệm.
 - [Sổ tay trống](state-empty-notebook.jpg) và [chưa có thẻ](state-empty-review.jpg).
 - [Từ chối micro](state-microphone-denied.jpg) và [tín hiệu thử 200 Hz](state-pitch.jpg).
 - [Gửi đáp án khi mất mạng](state-sync-offline.jpg) và [đọc bài ngoại tuyến](state-offline-library.jpg).

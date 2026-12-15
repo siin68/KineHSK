@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { labels } from "@/features/lesson/model";
 import { Begin, Enroll } from "@/features/lesson/actions";
 import { catalog } from "@/server/services/catalog";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Gamepad2 } from "lucide-react";
 export default async function Result({
   params,
 }: {
@@ -109,6 +109,11 @@ export default async function Result({
         <Link className="textlink" href="/review">
           Ôn thẻ
         </Link>
+        {data.slug && (
+          <Link className="btn alt" href="/games/pinyin">
+            <Gamepad2 /> Thắp đèn Pinyin
+          </Link>
+        )}
         <Link className="textlink" href="/dashboard">
           Hôm nay
         </Link>

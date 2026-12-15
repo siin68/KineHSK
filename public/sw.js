@@ -1,4 +1,4 @@
-const key = "kine-public-v2";
+const key = "kine-public-v3";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches

@@ -1,3 +1,4 @@
+import { BookOpenText } from "lucide-react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { lesson } from "@/server/services/catalog";
@@ -68,7 +69,10 @@ export default async function Detail({
             </div>
           )}
           <div className="panel">
-            <h2>Từ mới · {item.senses.length}</h2>
+            <h2 className="row">
+              <BookOpenText size={22} className="text-primary" />
+              Từ mới <span className="chip">{item.senses.length}</span>
+            </h2>
             {item.senses.map((w) => (
               <WordLine
                 key={w.id}

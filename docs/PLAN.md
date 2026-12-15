@@ -15,6 +15,7 @@ Nhánh main ban đầu có Create Next App, chưa có API, DB, auth, test hay h�
 |M2|M1|Từ điển, Hanzi, audio, FSRS, sổ tay. Kiểm dấu, đồng âm, timezone, đổi chữ, thiếu voice, undo, xung đột.|
 |M3|M1–2|Bộ câu hỏi, chuyên đề kỹ năng, hội thoại, thi, thống kê, quản trị nhập và duyệt. Kiểm deadline, rollback, version, RBAC, XSS và độ phủ.|
 |M4|M1–3|Manifest từng chuẩn HSK, văn phòng, F01–08, PWA, a11y, hiệu năng, backup và restore DB mới. Chạy lại suite, chụp ảnh, ghi giới hạn, không gắn nhãn hoàn chỉnh khi còn thiếu.|
+|UI26|M1–2|Yêu cầu bổ sung ngày 15/12/2026. Chọn từ theo lịch sử cá nhân, kiểm tra cách gõ Latin, lưu và chấm lượt có thời hạn trên máy chủ, nối vào phòng học. Thử học nhanh, tải lại, hết giờ, từ sai, giao diện và bàn phím.|
 
 Xem trạng thái, ma trận nghiệm thu ở [TASKS](TASKS.md), kết quả ở [TEST_REPORT](TEST_REPORT.md). Mỗi lần tích hợp kiểm tra lỗi và cập nhật bằng chứng. Chỉ đánh dấu đạt khi đã có kiểm chứng. Không dùng số trên mockup làm số liệu.
 
@@ -32,5 +33,9 @@ Phân biệt kiểm tra biên soạn kỹ thuật và thẩm định sư phạm 
 | M3 | Hai đề, thống kê, nhập, quyền, lịch sử duyệt và phiên bản. Kiểm tra chống gửi trùng, giữ đề đang mở, khôi phục, cờ và thời hạn. | Thử với tệp lớn thực tế sau khi có nguồn được phép. |
 | M4 | Đối chiếu hai chuẩn, tăng từ 22 lên 27 bài, thêm 60 ví dụ, kiểm tra 25 màn sáng tối. Đã sửa lỗi axe, phục hồi DB, thử hàng đợi mất mạng. | Mở rộng nội dung theo từng cấp, kiểm định sư phạm, kiểm tra trên thiết bị thật và đo sau triển khai. |
 | P2 | Tự so sánh cao độ, dịch hai chiều, ba đoạn đọc dài, tải và đồng bộ lượt ôn thẻ chữ, adapter AI mặc định tắt. | Chưa có chấm phát âm theo chuẩn giáo viên, đồng bộ tất cả các thao tác khi ngoại tuyến hoặc kiểm thử model thật. |
+| UI và Google | Làm mới trang chủ, nhận diện, xác thực, thiết lập, phòng học và giao diện sáng tối. Auth.js nhận cấu hình tại localhost. Đã kiểm tra chuyển hướng đến trang đăng nhập Google thật. | Xác minh phiên sau khi người dùng chọn tài khoản. Vercel để giai đoạn sau. Xem [cấu hình](UI_REFRESH.md). |
+| Thắp đèn Pinyin | Thêm [trò chơi](GAME.md) cho phiên khách và người đã đăng ký. Mặc định gõ chữ Latin không dấu, có thể luyện thanh bằng số. | Trò chơi cần kết nối. Cần kiểm tra thêm bàn phím ảo trên điện thoại thật. |
+| Phát âm | Bổ sung [MP3 cục bộ](AUDIO.md) và chuyển nguồn khi trình duyệt không có giọng Quan thoại. Kiểm tra thẻ 我 và toàn bộ tệp của bộ bài. | Thẩm định thanh điệu và ngắt câu với giáo viên. |
+| Giao diện cảm ứng | Đưa trò chơi lên gần đầu Phòng học, mở menu từ cạnh dưới, làm rõ thẻ học nhanh và điều khiển nghe. Bổ sung [bàn phím Latin](GAME.md) và bố cục theo hướng cầm máy. | Kiểm tra bàn phím hệ thống và thao tác chạm trực tiếp trên iOS, Android. |
 
 Kết quả chi tiết và các điều kiện chưa đạt được duy trì trong [báo cáo](TEST_REPORT.md).

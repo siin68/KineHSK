@@ -1,11 +1,9 @@
 import Link from "next/link";
-import { BookOpen, ChevronLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 export function Brand() {
   return (
     <Link href="/" className="brand" aria-label="KineHSK trang chủ">
-      <span>
-        <BookOpen size={23} strokeWidth={2.25} />
-      </span>
+      <span aria-hidden="true" />
       Kine<b>HSK</b>
     </Link>
   );

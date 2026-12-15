@@ -43,6 +43,25 @@ model User {
   saved         SavedWord[]
   notes         Notebook[]
   events        ActivityEvent[]
+  pinyinRounds  PinyinRound[]
+}
+
+model PinyinRound {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  requestId String
+  startedAt DateTime
+  deadline  DateTime
+  seconds   Int
+  tones     Boolean
+  score     Int      @default(0)
+  deck      Json
+  turns     Json
+
+  @@unique([userId, requestId])
+  @@index([userId, startedAt])
+  @@index([userId, seconds, tones, score])
 }
 
 model Account {

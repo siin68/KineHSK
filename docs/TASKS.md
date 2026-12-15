@@ -29,6 +29,7 @@ Các mã UI tương ứng trang 30–54. Mọi màn cần trạng thái chờ, r
 |23|/settings|settings · UserSettings|giao diện, cỡ chữ, giọng, mục tiêu, múi giờ, riêng tư, xuất/nhập, xóa|
 |24|/admin|publishing · LessonVersion AuditLog|bảng, CRUD draft, preview, review, publish, archive, xung đột|
 |25|/admin/imports|imports · ImportBatch ImportRowError|CSV/JSON, mapping, dry-run, diff, commit, rollback, checksum|
+|26|/games/pinyin|pinyin · PinyinRound ActivityEvent WordSense|học nhanh, gõ Latin, giới hạn thời gian, tiếp tục lượt, kỷ lục, xem từ sai|
 
 - [x] A00 Đọc toàn bộ V3/V2/V1, kiểm kê, giữ mã người dùng, AGENTS và kế hoạch.
 - [x] A01 M0 đã cài frozen strict, kiểm tra engine, migration, seed hai lần, auth và cấu hình CI.
@@ -45,8 +46,28 @@ Các mã UI tương ứng trang 30–54. Mọi màn cần trạng thái chờ, r
 - [ ] A09b Giáo viên đánh giá phát âm chuyên sâu, xác minh chất lượng AI với mô hình cục bộ được chọn, đồng bộ đầy đủ khi ngoại tuyến kể cả nghiệp vụ sổ tay và cài đặt.
 - [x] A10 README, .env.example, migration, script, notices, báo cáo, ảnh và giới hạn.
 
+## Yêu cầu bổ sung về giao diện và Google
+
+- [x] Đưa nhận diện mới vào trang chủ, biểu mẫu tài khoản, trang học, lộ trình, điều hướng theo kích thước màn hình và trang ngoại tuyến.
+- [x] Dùng từ thật và các lộ trình đã xuất bản, giữ lối học thử. Kiểm tra giao diện sáng tối ở năm chiều rộng.
+- [x] Thêm Google qua Auth.js, ngăn ghép theo email đơn thuần, hỗ trợ giữ tài khoản khách và liên kết tài khoản đã có mật khẩu. Cập nhật [tài liệu cấu hình](UI_REFRESH.md).
+- [x] Xác nhận Auth.js nhận OAuth client trên localhost, nút Google hoạt động và trình duyệt mở trang đăng nhập Google thật.
+- [ ] Kiểm tra Google chuyển về ứng dụng và cấp phiên KineHSK sau khi người dùng xác thực trên Google.
+
+## Trò chơi bổ sung ngày 15/12/2026
+
+- [x] Chỉ dùng từ đã học. Xác minh thẻ đã lưu, đã ôn, hoàn tác, học nhanh và cách ly tài khoản.
+- [x] Gõ không dấu bằng bàn phím Latin cho toàn bộ 270 mục, hỗ trợ phím v và số thanh tùy chọn.
+- [x] Giới hạn 30, 60, 120 giây, kiểm tra quyền, phiên bản, nộp lặp, bỏ qua, từ chưa kịp gõ và hạn máy chủ.
+- [x] Thử [luồng chơi trên Chrome](../tests/e2e/pinyin.spec.ts), kiểm tra sáng tối và năm chiều rộng. Mô phỏng chạm ở 360 × 420 và mất phản hồi sau khi chấm.
+- [ ] Kiểm tra trực tiếp với bàn phím ảo iOS và Android, bộ gõ tiếng Việt và trình đọc màn hình.
+- [x] Phát được thẻ 我 trong trình duyệt tích hợp, giữ nguyên thẻ 2/5. Phân biệt nút nghe từ với âm hiệu trò chơi.
+- [x] [Tắt Web Speech trên Chrome](../tests/e2e/mandarin.spec.ts), nghe 5 thẻ và kiểm tra tín hiệu của 496 tệp. Kiểm tra thông báo khi cả tệp và giọng thiết bị đều không khả dụng.
+- [x] [Menu cảm ứng](../tests/e2e/mobile-menu.spec.ts) mở từ dưới, đóng và chuyển vào trò chơi, kiểm tra quyền của khách. Giữ năm lối tắt của phòng học.
+- [x] [Gõ trực tiếp trong trò chơi](../tests/e2e/pinyin.spec.ts), đổi bàn phím, thay thế vùng chọn, xóa chữ, gõ số thanh và xoay ngang khi đang chơi. Kiểm tra hiển thị đồng hồ và nút gửi, bỏ qua ở 320 × 568.
+
 ## Bằng chứng theo nhóm
 
 - [UI01–23](../tests/e2e/learning.spec.ts) gồm học trọn bài, đăng nhập, trạng thái chờ và lỗi, quyền, ôn, offline, micro, dịch, tra cứu, theme và thi. [UI24–25](../tests/e2e/admin.spec.ts) có ba tài khoản tách biệt.
-- [Tập ảnh UI01–25](screenshots) theo chỉ số trong bảng, tên tệp ui-NN-WIDTH-THEME.jpg. [Mã đo](../tests/e2e/visual.spec.ts) kiểm tra năm chiều rộng và quét axe khi bật KINE_AXE. [Nhật ký](TEST_REPORT.md) ghi rõ phạm vi tự động và phần còn lại.
+- [Tập ảnh UI01–26](screenshots) theo chỉ số trong bảng, tên tệp ui-NN-WIDTH-THEME.jpg. [Mã đo](../tests/e2e/visual.spec.ts) kiểm tra năm chiều rộng và quét axe khi bật KINE_AXE. [Nhật ký](TEST_REPORT.md) ghi rõ phạm vi tự động và phần còn lại.
 - [Kiểm thử DB](../tests/integration/server.test.ts), [kiểm thử đơn vị](../tests/unit), [hợp đồng API và mô hình](ARCHITECTURE.md), [bảng đối chiếu nguồn](DATA_SOURCES.md). Cùng một thay đổi git bao gồm mã, tài liệu và ảnh.

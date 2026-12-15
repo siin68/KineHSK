@@ -3,6 +3,18 @@ import type { UserSettings } from "@/generated/prisma/client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import {
+  Check,
+  School,
+  Building2,
+  Factory,
+  Languages,
+  BookOpen,
+  AudioLines,
+  MessagesSquare,
+  Sprout,
+} from "lucide-react";
+import { ThemeToggle } from "@/components/providers";
 import { Brand } from "@/components/common";
 import { Progress } from "@/components/ui/progress";
 import { Begin } from "@/features/lesson/actions";
@@ -45,15 +57,20 @@ export function Setup({
         ? ["Bắt đầu từ số 0", "Đã biết Pinyin"]
         : Object.values(tracks);
   return (
-    <main className="focus">
+    <main className="focus setup">
       <div className="between">
         <Brand />
-        <Link href="/dashboard" className="textlink">
-          Lưu và thoát
-        </Link>
+        <div className="row">
+          <ThemeToggle />
+          <Link href="/dashboard" className="textlink">
+            Lưu và thoát
+          </Link>
+        </div>
       </div>
       <div className="panel stack">
-        <small>Bước {step + 1} / 4</small>
+        <div className="eyebrow">
+          <span /> Bước {step + 1} / 4
+        </div>
         <Progress value={25 * (step + 1)} aria-label="Thiết lập" />
         <h1>
           {
@@ -76,6 +93,20 @@ export function Setup({
         ) : (
           <div className="answers">
             {options.map((o, i) => {
+              const Icon = (
+                step === 0
+                  ? [MessagesSquare, School, Building2, Factory]
+                  : step === 1
+                    ? [Sprout, AudioLines]
+                    : [
+                        AudioLines,
+                        BookOpen,
+                        MessagesSquare,
+                        Languages,
+                        Building2,
+                        Factory,
+                      ]
+              )[i];
               const key = Object.keys(tracks)[i],
                 picked =
                   step === 0
@@ -102,7 +133,9 @@ export function Setup({
                     )
                   }
                 >
-                  {o}
+                  <Icon />
+                  <span className="grow">{o}</span>
+                  {picked && <Check size={18} />}
                 </button>
               );
             })}

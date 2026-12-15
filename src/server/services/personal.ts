@@ -106,16 +106,35 @@ export async function notebook(userId: string, body: unknown) {
 }
 export async function exportData(userId: string) {
   const where = { userId };
-  const [prefs, words, notebooks, cards, progress, attempts, events] =
-    await Promise.all([
-      db.userSettings.findUniqueOrThrow({ where }),
-      saved(userId),
-      books(userId),
-      db.reviewCard.findMany({ where, include: { logs: true } }),
-      db.lessonProgress.findMany({ where }),
-      db.attempt.findMany({ where, include: { answers: true } }),
-      db.activityEvent.findMany({ where }),
-    ]);
+  const [
+    prefs,
+    words,
+    notebooks,
+    cards,
+    progress,
+    attempts,
+    events,
+    pinyinRounds,
+  ] = await Promise.all([
+    db.userSettings.findUniqueOrThrow({ where }),
+    saved(userId),
+    books(userId),
+    db.reviewCard.findMany({ where, include: { logs: true } }),
+    db.lessonProgress.findMany({ where }),
+    db.attempt.findMany({ where, include: { answers: true } }),
+    db.activityEvent.findMany({ where }),
+    db.pinyinRound.findMany({
+      where,
+      select: {
+        startedAt: true,
+        deadline: true,
+        seconds: true,
+        tones: true,
+        score: true,
+        turns: true,
+      },
+    }),
+  ]);
   return {
     version: 1,
     settings: settings.parse(
@@ -125,6 +144,7 @@ export async function exportData(userId: string) {
     notebooks,
     cards,
     progress,
+    pinyinRounds,
     attempts: attempts.map((a) =>
       a.mode === "exam" && a.status === "OPEN"
         ? { ...a, answers: a.answers.map((x) => ({ ...x, correct: null })) }

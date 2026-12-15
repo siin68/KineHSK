@@ -2,13 +2,32 @@ import mapping from "../../../../content/manifests/legacy.json";
 import { Enroll } from "@/features/lesson/actions";
 import { WordLine } from "@/features/dictionary/words";
 import Link from "next/link";
-import { Check, ChevronDown, ArrowRight, Factory } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  ArrowRight,
+  Factory,
+  School,
+  MessagesSquare,
+  Building2,
+  AudioLines,
+  Languages,
+  Route,
+} from "lucide-react";
 import { learner } from "@/server/auth";
 import { catalog } from "@/server/services/catalog";
 import { db } from "@/server/repositories/db";
 import { tracks } from "@/lib/validation";
 import { Heading, Empty } from "@/components/common";
 import { Progress } from "@/components/ui/progress";
+const symbols = {
+  pinyin: AudioLines,
+  hsk: School,
+  daily: MessagesSquare,
+  office: Building2,
+  factory: Factory,
+  hanzi: Languages,
+};
 async function Legacy({
   userId,
   level,
@@ -90,17 +109,22 @@ export default async function Learn({
         </Link>
       </Heading>
       <div className="stack">
-        <div className="rail">
-          {Object.entries(tracks).map(([key, title]) => (
-            <Link
-              key={key}
-              className={track === key ? "active" : ""}
-              href={"/learn?track=" + key}
-            >
-              {title}
-            </Link>
-          ))}
-        </div>
+        <nav className="rail track-list" aria-label="Chủ đề học">
+          {Object.entries(tracks).map(([key, title]) => {
+            const Icon = symbols[key as keyof typeof symbols];
+            return (
+              <Link
+                key={key}
+                aria-current={track === key ? "page" : undefined}
+                className={track === key ? "active" : ""}
+                href={"/learn?track=" + key}
+              >
+                <Icon size={20} />
+                {title}
+              </Link>
+            );
+          })}
+        </nav>
         {isHSK && (
           <div className="stack panel">
             <div className="row">
@@ -150,9 +174,12 @@ export default async function Learn({
             show={u.settings.showPinyin}
           />
         ) : items.length ? (
-          <div className="panel">
+          <div className="panel lessons">
             <div className="between mb-4">
-              <h2>{tracks[track as keyof typeof tracks]}</h2>
+              <h2 className="row">
+                <Route size={22} />
+                {tracks[track as keyof typeof tracks]}
+              </h2>
               <strong>
                 {completed} / {items.length} bài
               </strong>
@@ -166,7 +193,9 @@ export default async function Learn({
               return (
                 <details key={l.id} open={i === 0 || (!!p && !p.completedAt)}>
                   <summary>
-                    <span className="number">
+                    <span
+                      className={p?.completedAt ? "number completed" : "number"}
+                    >
                       {p?.completedAt ? <Check /> : i + 1}
                     </span>
                     <span className="grow">

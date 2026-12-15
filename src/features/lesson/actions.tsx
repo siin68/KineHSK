@@ -1,21 +1,33 @@
 "use client";
 import { signIn, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { api, message, notify } from "@/lib/client";
 import { ArrowRight, Bookmark, Check, LogOut, Play, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { purge } from "./local";
+const noSubscription = () => () => {};
+
 export function Trial({
   next,
   children,
   primary = false,
+  card = false,
+  link = false,
 }: {
   next: string;
   children: React.ReactNode;
   primary?: boolean;
+  card?: boolean;
+  link?: boolean;
 }) {
+  // The server-rendered button cannot open a guest session until signIn is ready.
+  const ready = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
   const [pending, set] = useState(false),
     [error, err] = useState("");
   async function go() {
@@ -23,6 +35,7 @@ export function Trial({
     try {
       const result = await signIn("credentials", {
         guest: "true",
+        redirectTo: next,
         redirect: false,
       });
       if (!result?.ok || result.error) throw Error();
@@ -35,11 +48,13 @@ export function Trial({
   return (
     <div>
       <button
-        className={primary ? "btn" : "btn outline"}
-        disabled={pending}
+        className={
+          link ? "textlink" : card ? "topic" : primary ? "btn" : "btn outline"
+        }
+        disabled={!ready || pending}
         onClick={go}
       >
-        {!primary && <Play size={17} fill="currentColor" />}
+        {!primary && !link && !card && <Play size={17} fill="currentColor" />}
         {pending ? "Đang mở…" : children}
         {primary && <ArrowRight size={19} />}
       </button>

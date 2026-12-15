@@ -58,6 +58,7 @@ test("Đăng ký, mục tiêu, lưu, quyền và đăng xuất", async ({ page }
   await page.getByText("30 phút", { exact: true }).click();
   await page.getByText("Đã biết Pinyin", { exact: true }).click();
   await page.getByText("Tiếp tục", { exact: true }).click();
+  await expect(page.getByText("Bỏ qua", { exact: true })).toBeVisible();
   await page.reload();
   await page.getByText("Bỏ qua", { exact: true }).click();
   await page.getByText("Bắt đầu học", { exact: true }).click();
@@ -110,8 +111,11 @@ test("360px, sáng tối, nét viết, không có mic hoặc giọng đọc", as
   await page.getByRole("button", { name: "Ghi âm" }).click();
   await expect(page.getByText(/Chưa dùng được micro/)).toBeVisible();
   await capture(page, "microphone-denied");
+  // Even the bundled clip is unavailable here. Keep the fallback usable.
+  await page.route("**/audio/zh-v1/*.mp3", (route) => route.abort());
   await page.getByLabel("Nghe phát âm").first().click();
-  await expect(page.getByText(/Thiết bị chưa phát/)).toBeVisible();
+  await expect(page.getByText(/Chưa phát được âm thanh/)).toBeVisible();
+  await page.unroute("**/audio/zh-v1/*.mp3");
   for (const path of [
     "/dashboard",
     "/learn",

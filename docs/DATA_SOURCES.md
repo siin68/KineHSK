@@ -2,6 +2,8 @@
 
 ## Phạm vi sử dụng
 
+Đợt bổ sung 15/12/2026 có [tệp phát âm tổng hợp](AUDIO.md) cho bộ bài có sẵn. MP3 từ cedict-tts theo CC0 1.0 và các mẫu tổng hợp cục bộ bằng Kokoro v1.1-zh. Không thay đổi trạng thái thẩm định của học liệu.
+
 Nghĩa tiếng Việt, mục tiêu, ngữ pháp, hội thoại, câu hỏi và đáp án là nội dung tự biên soạn cho KineHSK với hỗ trợ AI. Reviewer kỹ thuật là Codex. Chưa có xác nhận sư phạm của giáo viên độc lập. Trạng thái PUBLISHED trong DB biểu thị nội dung có thể học trên bản cục bộ. Đây không phải chứng nhận chuẩn HSK hoặc phê duyệt phát hành thương mại. Không thu thập từ khóa học trả phí. Không dùng bài thi thật, dịch tự động hàng loạt hoặc corpus chưa rõ giấy phép.
 
 | Thành phần | Bản và nguồn | SHA-256 của đầu vào |

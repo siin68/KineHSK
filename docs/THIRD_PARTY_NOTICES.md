@@ -1,5 +1,8 @@
 # Nguồn và thông báo giấy phép
 
+- [cedict-tts của Christopher J. Howard](https://github.com/cjhoward/cedict-tts/tree/0155512096a645dd0cfbd88f8d135648c7beb286) cung cấp 263 tệp MP3 tổng hợp dưới [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Chỉ dùng các MP3. Không kèm từ điển, SDK hay chương trình của dự án.
+- Các mẫu khác do KineHSK tạo cục bộ từ văn bản có sẵn với [Kokoro v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh), mô hình Apache-2.0. Ứng dụng chỉ phân phối đầu ra âm thanh, không phân phối mô hình. [Nguồn, phiên bản và cách tái tạo](AUDIO.md).
+
 - [Danh mục dependency](adr/002-dependencies.md) ghi phiên bản và giấy phép khai báo của các gói trực tiếp. Các bản phân phối phải giữ thông báo đi kèm tương ứng, bao gồm phụ thuộc bắc cầu. Xem giấy phép của từng gói đã khóa trong node_modules.
 - Các thành phần từ [shadcn/ui](https://ui.shadcn.com/) được tùy chỉnh, [MIT](licenses/shadcn-ui.txt).
 - [Be Vietnam Pro](licenses/Be-Vietnam-Pro.txt) và [Noto Sans SC](licenses/Noto-Sans-SC.txt) được phân phối cục bộ qua Fontsource theo SIL OFL 1.1.

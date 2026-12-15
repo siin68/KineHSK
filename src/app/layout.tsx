@@ -6,6 +6,7 @@ import "@fontsource/be-vietnam-pro/600.css";
 import "@fontsource/be-vietnam-pro/700.css";
 import "@fontsource-variable/noto-sans-sc";
 import "./globals.css";
+import "./welcome.css";
 export const metadata: Metadata = {
   title: {
     default: "KineHSK · Tiếng Trung cho người Việt",

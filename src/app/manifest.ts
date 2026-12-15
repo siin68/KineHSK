@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     lang: "vi",
     start_url: "/",
     display: "standalone",
-    theme_color: "#0f766e",
-    background_color: "#f8fafc",
+    theme_color: "#c43826",
+    background_color: "#faf9f6",
     icons: [{ src: "/kine.svg", sizes: "any", type: "image/svg+xml" }],
   };
 }

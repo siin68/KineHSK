@@ -65,8 +65,23 @@ export default async function Sources() {
           .
         </p>
         <p>
-          Giọng tổng hợp phụ thuộc thiết bị, có thể đọc sai chữ đa âm. KineHSK
-          không tải bản ghi âm của bạn lên máy chủ.
+          Các mẫu phát âm tổng hợp có sẵn dùng{" "}
+          <a
+            className="textlink"
+            href="https://github.com/cjhoward/cedict-tts/tree/0155512096a645dd0cfbd88f8d135648c7beb286"
+          >
+            cedict-tts của Christopher J. Howard
+          </a>{" "}
+          (MP3 theo CC0 1.0) và{" "}
+          <a
+            className="textlink"
+            href="https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh"
+          >
+            Kokoro v1.1-zh
+          </a>{" "}
+          (mô hình Apache 2.0). Bạn có thể chọn giọng của thiết bị trong Cài
+          đặt. Giọng tổng hợp có thể đọc sai chữ đa âm. KineHSK không tải bản
+          ghi âm của bạn lên máy chủ.
         </p>
       </div>
     </main>

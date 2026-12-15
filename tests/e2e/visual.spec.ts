@@ -90,6 +90,7 @@ test("Giao diện desktop và mobile, sáng và tối", async ({ page }) => {
     "/settings",
     "/admin",
     "/admin/imports",
+    "/games/pinyin",
   ];
   const sizes = [
     { width: 1440, height: 960 },
@@ -110,6 +111,12 @@ test("Giao diện desktop và mobile, sáng và tối", async ({ page }) => {
     await page.goto(path);
     await expect(page.locator("h1:visible").first(), path).toBeVisible();
     await expect(page.getByText("Chưa thể tải nội dung")).toHaveCount(0);
+    if (path === "/games/pinyin") {
+      await expect(page.getByText("10 từ đã học")).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Bắt đầu chơi" }),
+      ).toBeVisible();
+    }
     if (i === 11 || i === 12)
       await expect(page.locator(".writer svg path").first()).toBeAttached();
     for (const sz of sizes) {

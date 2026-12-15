@@ -1,0 +1,55 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test.use({
+  hasTouch: true,
+  isMobile: true,
+  viewport: { width: 390, height: 844 },
+});
+
+test("Menu cảm ứng, lối tắt Pinyin và đường về phòng học", async ({ page }) => {
+  const menu = page.getByRole("button", { name: "Mở menu" });
+  const dialog = page.getByRole("dialog", { name: "Menu KineHSK" });
+  const bottom = page.getByRole("navigation", { name: "Lối tắt" });
+  await page.goto("/games/pinyin");
+  await page.getByRole("button", { name: "Học với tư cách khách" }).tap();
+  await page.getByRole("link", { name: "Phòng học" }).tap();
+  await expect(bottom.getByRole("link")).toHaveCount(5);
+  await expect(page.locator(".lantern-link")).toBeInViewport({ ratio: 1 });
+  await menu.tap();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Quản trị" })).toHaveCount(0);
+  const game = dialog.getByRole("link", { name: "Thắp đèn Pinyin" });
+  await expect(game).toBeInViewport({ ratio: 1 });
+  if (process.env.KINE_SCREENSHOTS === "1") {
+    await page.screenshot({
+      path: "docs/screenshots/mobile-menu.jpg",
+      quality: 85,
+      animations: "disabled",
+    });
+  }
+  if (process.env.KINE_AXE === "1") {
+    const report = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(
+      report.violations.map((v) => [
+        v.id,
+        v.nodes.map((n) => n.failureSummary),
+      ]),
+    ).toEqual([]);
+  }
+  await dialog.getByRole("button", { name: "Đóng" }).tap();
+  await expect(dialog).not.toBeVisible();
+  await page.setViewportSize({ width: 320, height: 568 });
+  await menu.tap();
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+    320,
+  );
+  await game.tap();
+  await expect(page).toHaveURL(/games\/pinyin$/);
+  await expect(
+    page.getByRole("button", { name: "Học nhanh 5 từ" }),
+  ).toBeInViewport({ ratio: 1 });
+});

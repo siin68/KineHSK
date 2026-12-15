@@ -39,6 +39,7 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ## KineHSK
 
+- Theo yêu cầu trực tiếp của chủ dự án, giữ thay đổi trong working tree. Không tự commit hoặc push.
 - Đọc docs/PLAN.md, docs/TASKS.md, docs/ARCHITECTURE.md, docs/DATA_SOURCES.md và quyết định trong docs/adr trước khi sửa. Đặc tả 80 trang trong docs, ưu tiên yêu cầu trực tiếp của chủ dự án, tiếp đến kỹ thuật V3, nghiệp vụ V2 và phụ lục V1.
 - Giao diện tiếng Việt, Quan thoại giản thể. Bắt đầu từ phát âm hoặc bỏ qua sau đánh giá. Tách chuẩn HSK, giao tiếp, văn phòng, nhà máy. Chỉ dạy ngôn ngữ. Không xây MES, không tự mua API, triển khai production hoặc xóa dữ liệu.
 - Dùng pnpm theo packageManager, Node theo engines, App Router và TypeScript strict. Kiểm tra engines, peer, giấy phép trước khi thêm package, pin lockfile. Đọc hướng dẫn Next cài trong repo. Không để khóa, đáp án hoặc dữ liệu cá nhân trong cache chung hay client bundle.

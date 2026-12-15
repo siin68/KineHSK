@@ -14,8 +14,12 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
+    env: {
+      AUTH_GOOGLE_ID: "kine-e2e.invalid",
+      AUTH_GOOGLE_SECRET: crypto.randomUUID(),
+    },
     command:
-      "node node_modules/next/dist/bin/next start --hostname localhost -p 3100",
+      "node --import ./tests/e2e/oidc-server.mjs node_modules/next/dist/bin/next start --hostname localhost -p 3100",
     url: "http://localhost:3100/api/v1/health",
     timeout: 45000,
     reuseExistingServer: false,

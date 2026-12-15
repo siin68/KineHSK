@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import {
   BookOpen,
   BookMarked,
   CalendarDays,
   ChartNoAxesColumn,
   Compass,
+  Gamepad2,
   Headphones,
   Languages,
   Layers,
@@ -25,7 +26,13 @@ import {
 } from "lucide-react";
 import { Brand } from "./common";
 import { ThemeToggle } from "./providers";
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "./ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+  SheetDescription,
+} from "./ui/sheet";
 import { Logout } from "@/features/lesson/actions";
 import { MediaSettings } from "@/features/lesson/audio";
 import type { UserSettings } from "@/generated/prisma/client";
@@ -40,6 +47,7 @@ const nav = [
   ["/hanzi", "Chữ Hán", Languages],
   ["/dictionary", "Từ điển", BookOpen],
   ["/notebook", "Sổ tay", NotebookPen],
+  ["/games/pinyin", "Thắp đèn Pinyin", Gamepad2],
   ["/practice/writing", "Luyện viết", PenTool],
   ["/practice/listening", "Luyện nghe", Headphones],
   ["/practice/speaking", "Luyện nói", Mic],
@@ -72,15 +80,32 @@ export function Shell({
       );
     else localStorage.setItem("kine-user", prefs.userId);
   }, [prefs.userId]);
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function focusSearch(e: KeyboardEvent) {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        e.key.toLowerCase() === "k" &&
+        field.current?.offsetWidth
+      ) {
+        e.preventDefault();
+        field.current.focus();
+        field.current.select();
+      }
+    }
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
   const list = (
-    <div className="navgroup">
-      {nav.map(([href, label, Icon], i) =>
+    <nav className="navgroup" aria-label="Phòng học">
+      {nav.map(([href, label, Icon]) =>
         !admin && href === "/admin" ? null : (
           <div key={href} className="contents">
-            {i === 4 && <small>Thư viện</small>}
-            {i === 8 && <small>Thực hành</small>}
-            {i === 14 && <small>Tài khoản</small>}
+            {href === "/vocabulary" && <small>Thư viện</small>}
+            {href === "/games/pinyin" && <small>Thực hành</small>}
+            {href === "/settings" && <small>Tài khoản</small>}
             <Link
+              aria-current={path.startsWith(href) ? "page" : undefined}
               onClick={() => set(false)}
               className={"navlink " + (path.startsWith(href) ? "active" : "")}
               href={href}
@@ -92,7 +117,7 @@ export function Shell({
         ),
       )}
       <Logout />
-    </div>
+    </nav>
   );
   return (
     <MediaSettings.Provider value={prefs}>
@@ -108,24 +133,30 @@ export function Shell({
                 <SheetTrigger className="icon" aria-label="Mở menu">
                   <Menu />
                 </SheetTrigger>
-                <SheetContent side="left" className="overflow-y-auto p-5">
+                <SheetContent side="bottom" className="learning-menu">
                   <SheetTitle>Menu KineHSK</SheetTitle>
+                  <SheetDescription className="sr-only">
+                    Chọn trang học, thư viện, thực hành hoặc tài khoản.
+                  </SheetDescription>
                   {list}
                 </SheetContent>
               </Sheet>
-              <Link className="font-bold" href="/dashboard">
-                KineHSK
+              <Link className="mobile-brand" href="/dashboard">
+                Kine<b>HSK</b>
               </Link>
             </div>
-            <form action="/dictionary" className="search row">
+            <form role="search" action="/dictionary" className="search row">
               <button className="icon" aria-label="Tìm từ">
                 <Search />
               </button>
               <input
+                ref={field}
                 name="q"
+                maxLength={100}
                 placeholder="Tìm chữ Hán, Pinyin, nghĩa Việt…"
                 aria-label="Tra từ nhanh"
               />
+              <kbd aria-hidden="true">Ctrl K</kbd>
             </form>
             <div className="row">
               <ThemeToggle />
@@ -146,20 +177,30 @@ export function Shell({
             {children}
           </main>
         </div>
-        <nav className="bottom">
-          {[0, 1, 2, 6, 14].map((i) => {
-            const [href, label, Icon] = nav[i];
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={path.startsWith(href) ? "active" : ""}
-              >
-                {i === 14 ? <UserRound /> : <Icon />}
-                {i === 14 ? "Hồ sơ" : label}
-              </Link>
-            );
-          })}
+        <nav className="bottom" aria-label="Lối tắt">
+          {nav
+            .filter(([href]) =>
+              [
+                "/dashboard",
+                "/learn",
+                "/review",
+                "/dictionary",
+                "/settings",
+              ].includes(href),
+            )
+            .map(([href, label, Icon]) => {
+              return (
+                <Link
+                  key={href}
+                  aria-current={path.startsWith(href) ? "page" : undefined}
+                  href={href}
+                  className={path.startsWith(href) ? "active" : ""}
+                >
+                  {href === "/settings" ? <UserRound /> : <Icon />}
+                  {href === "/settings" ? "Hồ sơ" : label}
+                </Link>
+              );
+            })}
         </nav>
       </div>
     </MediaSettings.Provider>

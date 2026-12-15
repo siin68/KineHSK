@@ -7,8 +7,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { signOut } from "next-auth/react";
 import { toast } from "sonner";
 import { api, download, message } from "@/lib/client";
+import { GoogleButton } from "./google";
 import { Heading } from "@/components/common";
-import { voices } from "@/features/lesson/audio";
+import { voices } from "@/features/lesson/mandarin";
 import { Logout } from "@/features/lesson/actions";
 import { purge } from "@/features/lesson/local";
 import type { UserSettings } from "@/generated/prisma/client";
@@ -17,7 +18,9 @@ export function Settings({
   prefs,
   name,
   guest,
+  google,
 }: {
+  google: "linked" | "available" | null;
   prefs: UserSettings;
   name: string;
   guest: boolean;
@@ -63,6 +66,21 @@ export function Settings({
           <Link href="/register" className="btn">
             Tạo tài khoản
           </Link>
+        )}
+        {google && (
+          <section className="panel between">
+            <div className="grow">
+              <h2>Đăng nhập Google</h2>
+              <p>
+                {google === "linked"
+                  ? "Đã liên kết với tài khoản của bạn."
+                  : "Chọn tài khoản Google có cùng email để liên kết."}
+              </p>
+            </div>
+            {google === "available" && (
+              <GoogleButton enabled next="/settings" />
+            )}
+          </section>
         )}
         <form
           className="panel stack"
@@ -166,7 +184,7 @@ export function Settings({
                 value={v.voice}
                 onChange={(e) => set({ ...v, voice: e.target.value })}
               >
-                <option value="">Tự chọn trên thiết bị</option>
+                <option value="">Ưu tiên giọng có sẵn của KineHSK</option>
                 {list.map((t) => (
                   <option key={t}>{t}</option>
                 ))}

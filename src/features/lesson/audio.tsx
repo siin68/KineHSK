@@ -2,30 +2,23 @@
 import { useEffect, useRef, useState, createContext, useContext } from "react";
 import { Volume2, Square } from "lucide-react";
 import { api } from "@/lib/client";
+import { playMandarin } from "./mandarin";
 export const MediaSettings = createContext({
   audioRate: 0.9,
   voice: "",
   showPinyin: true,
 });
-export function voices() {
-  if (typeof window === "undefined" || !window.speechSynthesis) return [];
-  return window.speechSynthesis
-    .getVoices()
-    .filter((v) => /^zh|^cmn/i.test(v.lang) && !/^zh[-_]HK/i.test(v.lang))
-    .sort(
-      (a, b) =>
-        Number(!/^zh[-_]cn/i.test(a.lang)) - Number(!/^zh[-_]cn/i.test(b.lang)),
-    );
-}
 export function AudioButton({
   text,
   full = false,
+  label,
   src,
   onUnavailable,
   subject,
 }: {
   text: string;
   full?: boolean;
+  label?: string;
   src?: string;
   onUnavailable?: () => void;
   subject?: string;
@@ -34,83 +27,47 @@ export function AudioButton({
   const [speed, setSpeed] = useState(prefs.audioRate),
     [playing, setPlaying] = useState(false),
     [error, setError] = useState("");
-  const audio = useRef<HTMLAudioElement | null>(null),
-    speech = useRef<SpeechSynthesisUtterance | null>(null),
-    played = useRef(false);
-  const [available, setAvailable] = useState<SpeechSynthesisVoice[]>([]);
+  const stopRef = useRef<(() => void) | null>(null);
+  const played = useRef(false);
   useEffect(() => {
-    const synth = window.speechSynthesis;
-    const refresh = () => setAvailable(voices());
-    refresh();
-    synth?.addEventListener?.("voiceschanged", refresh);
     return () => {
-      synth?.removeEventListener?.("voiceschanged", refresh);
-      audio.current?.pause();
-      if (speech.current) {
-        speech.current.onend = null;
-        speech.current.onerror = null;
-        synth?.cancel();
-        speech.current = null;
-      }
+      stopRef.current?.();
+      stopRef.current = null;
+      played.current = false;
     };
-  }, [text]);
+  }, [text, src]);
   function stop() {
-    window.speechSynthesis?.cancel();
-    audio.current?.pause();
-    setPlaying(false);
+    stopRef.current?.();
   }
   function play() {
-    if (playing) {
-      stop();
-      return;
-    }
+    if (playing) return stop();
     setError("");
-    function failed() {
-      setPlaying(false);
-      setError(
-        "Thiết bị chưa phát được tiếng Trung. Thử cài giọng Quan thoại hoặc đọc phần chữ.",
-      );
-      onUnavailable?.();
-    }
-    function tts() {
-      const list = available.length ? available : voices();
-      const voice = list.find((v) => v.name === prefs.voice) ?? list[0];
-      if (!voice) return failed();
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = voice.lang;
-      u.voice = voice;
-      u.rate = speed;
-      u.onend = () => {
-        setPlaying(false);
-        speech.current = null;
-      };
-      u.onerror = (e) => {
-        setPlaying(false);
-        if (!["interrupted", "canceled"].includes(e.error)) failed();
-      };
-      speech.current = u;
-      setPlaying(true);
-      window.speechSynthesis.speak(u);
-    }
-    if (played.current && subject)
-      void api("me/events", {
-        type: "replay",
-        subject,
-        detail: "",
-        requestId: crypto.randomUUID(),
-      }).catch(() => {});
-    played.current = true;
-    if (!src) {
-      tts();
-      return;
-    }
-    const el = new Audio(src);
-    audio.current = el;
-    el.playbackRate = speed;
-    el.onended = () => setPlaying(false);
     setPlaying(true);
-    el.play().catch(tts);
+    stopRef.current = playMandarin({
+      text,
+      src,
+      speed,
+      voice: prefs.voice,
+      onStarted() {
+        if (played.current && subject)
+          void api("me/events", {
+            type: "replay",
+            subject,
+            detail: "",
+            requestId: crypto.randomUUID(),
+          }).catch(() => {});
+        played.current = true;
+      },
+      onFinish(failed) {
+        setPlaying(false);
+        if (failed) {
+          setError(
+            "Chưa phát được âm thanh. Hãy kiểm tra kết nối và thử lại hoặc chọn giọng Quan thoại trong Cài đặt.",
+          );
+          onUnavailable?.();
+        }
+      },
+    });
   }
   return (
     <span className="audio">
@@ -121,13 +78,13 @@ export function AudioButton({
             ? "Dừng nghe"
             : full
               ? "Nghe mẫu · Nghe phát âm"
-              : "Nghe phát âm"
+              : (label ?? "Nghe phát âm")
         }
-        className={full ? "btn alt" : "icon tint"}
+        className={full || label ? "btn alt" : "icon tint"}
         onClick={play}
       >
         {playing ? <Square size={18} /> : <Volume2 size={20} />}
-        {full && (playing ? "Dừng" : "Nghe mẫu")}
+        {(full || label) && (playing ? "Dừng nghe" : (label ?? "Nghe mẫu"))}
       </button>
       {full && (
         <select

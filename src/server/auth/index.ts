@@ -1,23 +1,58 @@
 import "server-only";
 import NextAuth from "next-auth";
+import Google from "next-auth/providers/google";
+import { acceptGoogle, googleCredentials } from "./google";
 import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { db } from "@/server/repositories/db";
 import { authorize } from "./accounts";
 import { cache } from "react";
 import { redirect } from "next/navigation";
+const google = googleCredentials();
 const lifetime = 30 * 86400;
 export const { handlers, auth } = NextAuth({
-  adapter: PrismaAdapter(db),
+  // Google identities are provisioned atomically in signIn, never by implicit linking.
+  adapter: {
+    ...PrismaAdapter(db),
+    async linkAccount() {
+      throw Error("Unexpected implicit account link");
+    },
+  },
   session: { strategy: "jwt", maxAge: lifetime },
-  pages: { signIn: "/login" },
+  pages: { signIn: "/login", error: "/login" },
   providers: [
+    ...(google
+      ? [
+          Google({
+            ...google,
+            checks: ["pkce", "state", "nonce"],
+            authorization: {
+              url: "https://accounts.google.com/o/oauth2/v2/auth",
+              params: {
+                scope: "openid email profile",
+                prompt: "select_account",
+              },
+            },
+            account: () => ({}),
+          }),
+        ]
+      : []),
     Credentials({
       credentials: { email: {}, password: { type: "password" }, guest: {} },
       authorize,
     }),
   ],
   callbacks: {
+    async signIn({ account, profile }): Promise<boolean | string> {
+      if (account?.provider !== "google")
+        return account?.provider === "credentials";
+      const session = await auth();
+      return acceptGoogle(
+        profile,
+        account.providerAccountId,
+        session?.user?.id,
+      );
+    },
     async jwt({ token, user }) {
       if (user?.id) {
         const session = await db.session.create({

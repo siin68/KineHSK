@@ -51,8 +51,8 @@ export async function Skills({
           {kind === "listening" ? (
             <section className="panel stack">
               <p>
-                Nghe rồi chọn nghĩa. Có thể phát lại nhiều lần. Nếu máy thiếu
-                giọng tiếng Trung, hãy chọn đổi câu để không bị tính sai.
+                Nghe rồi chọn nghĩa. Có thể phát lại nhiều lần. Nếu âm thanh
+                không phát được, bạn có thể đổi câu để không bị tính sai.
               </p>
               <Begin
                 lessonId={item.lessonId}

@@ -7,6 +7,7 @@ import { CheckCircle2, Flag, Info, X, XCircle } from "lucide-react";
 import { api, ApiError, message } from "@/lib/client";
 import { AudioButton } from "./audio";
 import { Progress } from "@/components/ui/progress";
+import { ThemeToggle } from "@/components/providers";
 import { local } from "./local";
 import { Ordering } from "./sort";
 import { Save } from "./actions";
@@ -350,6 +351,7 @@ export function Player({
             {String(remaining % 60).padStart(2, "0")}
           </strong>
         )}
+        <ThemeToggle />
       </header>
       {exam && (
         <div className="rail">
@@ -508,7 +510,7 @@ export function Player({
             disabled={busy}
             onClick={() => submit({ type: "unavailable" })}
           >
-            Không có giọng đọc
+            Không phát được âm thanh
           </button>
         )}
         {!feedback &&
