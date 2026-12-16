@@ -2,6 +2,13 @@
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng. Ứng dụng chạy production cục bộ, chưa phát hành ra ngoài.
 
+## Lật chữ Hán để xem Pinyin ở câu chọn nghĩa · 16/12/2026
+
+- Codex kiểm tra kỹ thuật với [học liệu KineHSK 2026.12.2 và nguồn cách đọc](DATA_SOURCES.md). Dịch vụ lấy Pinyin theo mã nghĩa đã xuất bản và đối chiếu chữ giản thể với đề. Học vượt dùng cách đọc trong bộ đề đã lưu. Không sửa học liệu, tạo migration hay thay đổi cách chấm.
+- Lint, typecheck, build, Prettier và kiểm tra khoảng trắng đạt. Unit **64/64**, integration **24/24** trên PostgreSQL riêng. Kiểm tra ba câu nhận diện của đề đầu vào, giữ kín mã nghĩa và không cung cấp gợi ý cho câu hỏi Pinyin, thanh điệu hay nghe.
+- Chạy **3/3** kịch bản Chrome liên quan trong [bài học](../tests/e2e/learning.spec.ts) và [học vượt](../tests/e2e/advance.spec.ts). Thẻ ban đầu hiện 你好. Bấm chữ hoặc dùng Enter, Space để lật qua nǐ hǎo và lật lại. Vị trí đáp án không thay đổi. Kiểm tra khi giảm chuyển động, đổi câu, trở lại câu trước, tải lại, thử lại, xem kết quả và học vượt. Không có nút lật ở câu hỏi cách đọc.
+- Ảnh trước và sau khi lật ở 1440 px [chữ](screenshots/state-placement-1440.jpg) / [Pinyin](screenshots/state-placement-pinyin-1440.jpg), 390 px [chữ](screenshots/state-placement-390.jpg) / [Pinyin](screenshots/state-placement-pinyin-390.jpg) và 320 px [chữ](screenshots/state-placement-320.jpg) / [Pinyin](screenshots/state-placement-pinyin-320.jpg). Ở 320 × 660 cần cuộn để xem hết lựa chọn. Chưa chạy lại toàn bộ E2E, thử điện thoại thật hay triển khai Vercel.
+
 ## Gõ lại từ sai trong Sổ tay · 16/12/2026
 
 - Codex kiểm tra kỹ thuật với [học liệu, nguồn và giấy phép hiện có](DATA_SOURCES.md). Không thêm gói, dịch vụ ngoài hay nội dung mới cho bộ bài. Đã áp dụng [migration](../prisma/migrations/202612160004_pinyin_mistakes/migration.sql) trên PostgreSQL `_test`, sau đó ở môi trường phát triển localhost. `prisma validate` và `prisma migrate status` xác nhận schema hợp lệ và sáu migration đã được áp dụng cục bộ. Chưa tác động môi trường sản xuất.

@@ -7,7 +7,8 @@ import { CheckCircle2, ChevronsUp, Flag, Info, X, XCircle } from "lucide-react";
 import type { advanceLink } from "@/lib/stages";
 import { api, ApiError, message } from "@/lib/client";
 import { AudioButton } from "./audio";
-import { AnswerReview } from "./answer-review";
+import { WordCue } from "./word-cue";
+import { AnswerReview, Explanation } from "./answer-review";
 import { Progress } from "@/components/ui/progress";
 import { ThemeToggle } from "@/components/providers";
 import { local } from "./local";
@@ -417,6 +418,12 @@ export function Player({
               onUnavailable={() => setAudio(true)}
               subject={item.id}
             />
+          ) : q.type === "meaning" && item.cuePinyin ? (
+            <WordCue
+              key={retrying ? "retry" : "prompt"}
+              word={q.cue}
+              pinyin={item.cuePinyin}
+            />
           ) : (
             q.cue && (
               <div className={q.cue.length < 6 ? "han" : "text-xl"}>
@@ -469,7 +476,7 @@ export function Player({
             </div>
             {feedback.correct === false && <AnswerReview item={item} />}
             <h3>{feedback.solution}</h3>
-            <div>{feedback.explanation}</div>
+            <Explanation item={item} />
             {feedback.example && <p>{feedback.example}</p>}
             {q.type === "audio" && <div lang="zh">{q.audio}</div>}
             {feedback.correct === false && (

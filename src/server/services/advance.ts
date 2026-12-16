@@ -146,6 +146,7 @@ function view(row: AdvanceRound) {
     current: current
       ? {
           cue: current.kind === "hanzi" ? current.meaning : current.hanzi,
+          ...(current.kind === "meaning" ? { cuePinyin: current.pinyin } : {}),
           kind: current.kind,
           choices: current.choices,
         }

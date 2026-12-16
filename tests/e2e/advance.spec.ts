@@ -80,7 +80,8 @@ test("Học vượt từ bài dở, lưu sau khi tải lại, dừng ở lần s
     }
     const h1 = page.getByRole("heading", { level: 1 });
     const title = await h1.innerText();
-    const cue = await h1.locator("span").innerText();
+    const task = page.locator(".task");
+    const cue = await task.locator('[lang="zh-Hans"], [lang="vi"]').innerText();
     const w = lessons[0].words.find(
       (w) => w.simplified === cue || w.meaningVi === cue,
     )!;
@@ -89,6 +90,13 @@ test("Học vượt từ bài dở, lưu sau khi tải lại, dừng ở lần s
       : title.includes("Chọn chữ Hán")
         ? w.simplified
         : w.meaningVi;
+    const reading = task.locator('[lang="zh-Latn"]');
+    if (title.includes("Chọn nghĩa")) {
+      await expect(reading).toBeHidden();
+      await task.getByRole("button", { name: /Lật xem Pinyin/ }).click();
+      await expect(reading).toHaveText(w.pinyin);
+      await expect(reading).toBeVisible();
+    } else await expect(reading).toHaveCount(0);
     await page
       .getByRole("group", { name: "Chọn đáp án" })
       .getByText(choice, { exact: true })

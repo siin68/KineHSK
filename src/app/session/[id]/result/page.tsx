@@ -7,8 +7,9 @@ import { Begin, Enroll } from "@/features/lesson/actions";
 import { catalog } from "@/server/services/catalog";
 import { ChevronDown, Gamepad2, ArrowRight } from "lucide-react";
 import { Speech } from "lucide-react";
-import { AnswerReview } from "@/features/lesson/answer-review";
+import { AnswerReview, Explanation } from "@/features/lesson/answer-review";
 import { AudioButton } from "@/features/lesson/audio";
+import { WordCue } from "@/features/lesson/word-cue";
 import styles from "./result.module.css";
 export default async function Result({
   params,
@@ -196,12 +197,14 @@ export default async function Result({
                   <b lang="zh">{q.prompt.audio}</b>
                   <AudioButton text={q.prompt.audio} />
                 </div>
+              ) : q.cuePinyin ? (
+                <WordCue word={q.prompt.cue} pinyin={q.cuePinyin} compact />
               ) : (
                 q.prompt.cue && <b>{q.prompt.cue}</b>
               )}
               {q.feedback?.correct === false && <AnswerReview item={q} />}
               <div className={styles.solution}>{q.feedback?.solution}</div>
-              <p>{q.feedback?.explanation}</p>
+              <Explanation item={q} />
               {q.feedback?.example && <p>{q.feedback.example}</p>}
             </details>
           ))}

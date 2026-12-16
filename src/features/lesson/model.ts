@@ -72,6 +72,7 @@ export type Feedback = {
 export type Question = {
   id: string;
   prompt: Prompt;
+  cuePinyin?: string;
   answered: boolean;
   feedback?: Feedback;
   selected?: Answer;

@@ -170,14 +170,36 @@ export async function attempt(
     await submit(userId, attemptId, { requestId: crypto.randomUUID() });
     return attempt(userId, attemptId) as Promise<SessionView>;
   }
-  const items: Question[] = questions.map((q) => {
+  const prompts = questions.map((q) => publicPrompt(q.promptJson, a.id + q.id));
+  const ids = prompts.flatMap((p) =>
+    p.type === "meaning" && p.senseId ? [p.senseId] : [],
+  );
+  const readings = ids.length
+    ? await db.wordSense.findMany({
+        where: { id: { in: ids }, reviewStatus: "PUBLISHED" },
+        select: {
+          id: true,
+          pinyin: true,
+          word: { select: { simplified: true } },
+        },
+      })
+    : [];
+  const bySense = new Map(readings.map((s) => [s.id, s]));
+  const items: Question[] = questions.map((q, index) => {
     const saved = last(a.answers, q);
     const visible = !!a.submittedAt || (!!saved && a.mode !== "exam");
-    const publicQuestion = publicPrompt(q.promptJson, a.id + q.id);
+    const publicQuestion = prompts[index];
+    const sense =
+      publicQuestion.type === "meaning" && publicQuestion.senseId
+        ? bySense.get(publicQuestion.senseId)
+        : undefined;
     if (!visible) delete publicQuestion.senseId;
     return {
       id: q.id,
       prompt: publicQuestion,
+      ...(sense && sense.word.simplified === publicQuestion.cue
+        ? { cuePinyin: sense.pinyin }
+        : {}),
       answered: !!saved,
       selected: saved ? answer.parse(saved.answerJson) : undefined,
       feedback: visible ? feedback(q, value(q, a.answers)) : undefined,

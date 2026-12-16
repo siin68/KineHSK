@@ -184,6 +184,23 @@ it("dry-run, checksum, lỗi dòng và rollback batch", async () => {
     }),
   ).toBe(1);
 });
+it("đề đầu vào chỉ kèm cách đọc cho câu nhận diện nghĩa", async () => {
+  const { id } = await begin(b, { examId: "placement" });
+  const { items } = await attempt(b, id);
+  const readings = new Map([
+    ["你好", "nǐ hǎo"],
+    ["家", "jiā"],
+    ["妈", "mā"],
+  ]);
+  expect(items.filter((item) => item.cuePinyin)).toHaveLength(3);
+  for (const item of items) {
+    expect(item.prompt).not.toHaveProperty("senseId");
+    expect(item.feedback).toBeUndefined();
+    if (item.prompt.type === "meaning")
+      expect(item.cuePinyin).toBe(readings.get(item.prompt.cue));
+    else expect(item).not.toHaveProperty("cuePinyin");
+  }
+});
 it("không lộ kết quả trong lúc thi, kể cả bản xuất dữ liệu", async () => {
   const { id } = await begin(b, { examId: "basic" });
   const q = (await attempt(b, id)).items[0];

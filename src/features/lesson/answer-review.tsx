@@ -1,5 +1,18 @@
 import type { Question } from "./model";
 
+export function Explanation({ item }: { item: Question }) {
+  const { feedback, prompt, cuePinyin } = item;
+  if (!feedback) return null;
+  // The generated vocabulary gloss repeats the card and reveals its reverse.
+  if (
+    cuePinyin &&
+    feedback.explanation ===
+      [prompt.cue, cuePinyin, feedback.solution].join(" · ")
+  )
+    return null;
+  return <p>{feedback.explanation}</p>;
+}
+
 export function AnswerReview({ item }: { item: Question }) {
   const { selected, prompt } = item;
   if (!selected || !("value" in selected)) {

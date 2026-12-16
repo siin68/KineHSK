@@ -40,6 +40,8 @@ function pick(round: AdvanceView, correct: boolean) {
     pinyin: word.pinyin,
   }[q.kind];
   expect(q.choices).toContain(expected);
+  if (q.kind === "meaning") expect(q.cuePinyin).toBe(word.pinyin);
+  else expect(q).not.toHaveProperty("cuePinyin");
   expect(new Set(q.choices).size).toBe(4);
   return {
     action: "answer",
@@ -112,6 +114,7 @@ it("lượt học vượt chỉ nhận một đáp án mỗi câu, không lộ �
   expect(Object.keys(initial.current!).sort()).toEqual([
     "choices",
     "cue",
+    "cuePinyin",
     "kind",
   ]);
   const cmd = pick(initial, false);

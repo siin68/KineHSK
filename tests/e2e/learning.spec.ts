@@ -25,15 +25,96 @@ export async function register(page: Page) {
   await expect(page).toHaveURL(/\/onboarding$/);
   return email;
 }
+test("Lật chữ xem Pinyin trong bài đầu vào và ẩn khi hỏi cách đọc", async ({
+  page,
+}) => {
+  await register(page);
+  const forward = page.getByRole("button", { name: "Tiếp tục", exact: true });
+  await forward.click();
+  await page.getByText("Đã biết Pinyin", { exact: true }).click();
+  await forward.click();
+  await page.getByRole("button", { name: "Làm bài kiểm tra" }).click();
+  const task = page.locator(".task");
+  const go = (n: number) =>
+    page.getByRole("button", { name: "Câu " + n, exact: true }).click();
+  await expect(task.getByText("Chọn nghĩa phù hợp")).toBeVisible();
+  let index = 1;
+  while (index < 3 && (await task.locator(".han").innerText()) !== "你好") {
+    await go(++index);
+    await expect(page.getByText("· " + index + "/12")).toBeVisible();
+  }
+  const word = task.getByText("你好", { exact: true });
+  const reading = task.locator('[lang="zh-Latn"]');
+  const flip = task.getByRole("button");
+  await expect(word).toBeVisible();
+  await expect(reading).toBeHidden();
+  await flip.press("Enter");
+  await expect(reading).toBeVisible();
+  await expect(flip).toHaveAccessibleName(/nǐ hǎo.*Lật về chữ Hán/);
+  await flip.press("Space");
+  await expect(word).toBeVisible();
+  await flip.click();
+  await expect(reading).toBeVisible();
+  await page.reload();
+  await expect(word).toBeVisible();
+  await expect(reading).toBeHidden();
+  for (const [width, height, theme] of [
+    [1440, 960, "dark"],
+    [390, 844, "light"],
+    [320, 660, "dark"],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ colorScheme: theme });
+    await expect(page.locator("html")).toHaveClass(new RegExp(theme));
+    await page.evaluate(() => document.fonts.ready);
+    await expect(flip).toHaveAccessibleName(/你好.*Lật xem Pinyin/);
+    const top = (await page.locator(".answers").boundingBox())!.y;
+    await capture(page, "placement-" + width);
+    await word.click();
+    await expect(word).toBeHidden();
+    await expect(reading).toHaveText("nǐ hǎo");
+    await expect(reading).toBeVisible();
+    await capture(page, "placement-pinyin-" + width);
+    expect((await page.locator(".answers").boundingBox())!.y).toBeCloseTo(top);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await reading.click();
+    await expect(word).toBeVisible();
+    await expect(reading).toBeHidden();
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await flip.click();
+  await expect(reading).toBeVisible();
+  await go(index === 1 ? 2 : 1);
+  await expect(word).toHaveCount(0);
+  await expect(reading).toBeHidden();
+  await go(index);
+  await expect(word).toBeVisible();
+  await expect(reading).toBeHidden();
+  await expect(page.locator(".option[aria-pressed=true]")).toHaveCount(0);
+  await go(4);
+  await expect(task.getByText("Chọn cách đọc đúng")).toBeVisible();
+  await expect(flip).toHaveCount(0);
+  await expect(reading).toHaveCount(0);
+});
 test("Khách học, tải lại, ôn và hoàn tác", async ({ page }) => {
   await guest(page);
   await page.getByRole("button", { name: "Làm bài tập" }).click();
   await expect(page).toHaveURL(/session/);
+  const reading = page.locator('.task [lang="zh-Latn"]');
+  await expect(reading).toBeHidden();
+  await page.locator(".task button").click();
+  await expect(reading).toBeVisible();
   await page.locator("button.option").filter({ hasText: "tôi" }).click();
   await page.getByRole("button", { name: "Kiểm tra" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: "Bạn đã trả lời tôi" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Thử lại", exact: true }).click();
+  await expect(reading).toBeHidden();
+  await page.locator("button.option").filter({ hasText: "tôi" }).click();
+  await page.getByRole("button", { name: "Kiểm tra" }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByText(/· 2\/12/)).toBeVisible();
   await page.reload();
@@ -45,6 +126,12 @@ test("Khách học, tải lại, ôn và hoàn tác", async ({ page }) => {
       .click();
   }
   await expect(page).toHaveURL(/result/);
+  const review = page
+    .locator("details")
+    .filter({ hasText: "Bạn đã trả lời tôi" });
+  await expect(review.getByText(/nǐ hǎo/)).toBeHidden();
+  await review.getByRole("button", { name: /Lật xem Pinyin/ }).click();
+  await expect(review.getByText("nǐ hǎo", { exact: true })).toBeVisible();
   await expect(page.getByText("Bạn đã trả lời tôi")).toBeVisible();
   await expect(page.getByRole("button", { name: "Ôn câu sai" })).toBeVisible();
   if (process.env.KINE_PLAN_IMAGES === "1") {

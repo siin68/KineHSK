@@ -19,6 +19,7 @@ import { ThemeToggle } from "@/components/providers";
 import { Progress } from "@/components/ui/progress";
 import { api, message } from "@/lib/client";
 import { missLimit } from "@/lib/stages";
+import { WordCue } from "./word-cue";
 import type {
   AdvanceCommand,
   AdvancePage,
@@ -196,15 +197,22 @@ export function Challenge({ data }: { data: AdvancePage }) {
                   pinyin: "Chọn cách đọc đúng",
                 }[question.kind]
               }
-              <span
-                className={
-                  question.kind === "hanzi" ? styles.vietnamese : "han"
-                }
-                lang={question.kind === "hanzi" ? "vi" : "zh"}
-              >
+            </h1>
+            {question.cuePinyin ? (
+              <WordCue
+                key={round.count}
+                word={question.cue}
+                pinyin={question.cuePinyin}
+              />
+            ) : question.kind === "hanzi" ? (
+              <span className={styles.vietnamese} lang="vi">
                 {question.cue}
               </span>
-            </h1>
+            ) : (
+              <span className="han" lang="zh-Hans">
+                {question.cue}
+              </span>
+            )}
           </div>
           <fieldset
             className={"answers " + styles.options}

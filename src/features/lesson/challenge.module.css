@@ -111,13 +111,9 @@
 .task h1 {
   font-size: clamp(1.18rem, 3vw, 1.6rem);
 }
-.task h1 span {
-  display: block;
-  margin-top: 12px;
-  font-weight: 500;
-}
 .vietnamese {
   font-size: 1.7rem;
+  font-weight: 500;
 }
 .options {
   min-width: 0;
@@ -233,9 +229,6 @@
   }
   .task .eyebrow {
     font-size: 0.7rem;
-  }
-  .task h1 span {
-    margin-top: 6px;
   }
   .result.result {
     gap: 14px;
