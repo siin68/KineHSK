@@ -41,7 +41,28 @@ test("Menu cảm ứng, lối tắt Pinyin và đường về phòng học", asy
   }
   await dialog.getByRole("button", { name: "Đóng" }).tap();
   await expect(dialog).not.toBeVisible();
+  await menu.tap();
+  await dialog.getByRole("button", { name: "Ẩn lối tắt" }).tap();
+  await expect(dialog).toBeHidden();
+  await expect(bottom).toBeHidden();
+  await page.reload();
+  await expect(menu).toBeVisible();
+  await expect(bottom).toBeHidden();
+  if (process.env.KINE_SCREENSHOTS === "1")
+    await page.screenshot({
+      path: "docs/screenshots/mobile-shortcuts-hidden.jpg",
+      quality: 85,
+      animations: "disabled",
+    });
   await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await menu.tap();
+  const restore = dialog.getByRole("button", { name: "Hiện lối tắt" });
+  await expect(restore).toBeInViewport({ ratio: 1 });
+  await restore.tap();
+  await expect(bottom.getByRole("link")).toHaveCount(5);
+  await page.reload();
+  await expect(bottom).toBeVisible();
   await menu.tap();
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(

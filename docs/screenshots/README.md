@@ -1,5 +1,9 @@
 # Ảnh nghiệm thu
 
+## Ẩn và hiện điều hướng · 16/12/2026
+
+Ở 1440 px, so sánh [menu mở](sidebar-open.jpg) và [menu ẩn](sidebar-hidden.jpg) trên cùng trang Lộ trình. [Màn hình 1024 px](sidebar-tablet.jpg) dùng nền sáng. Ở 390 px, mở [menu ☰](mobile-menu.jpg) để ẩn hay hiện lối tắt. [Phòng học khi ẩn lối tắt](mobile-shortcuts-hidden.jpg) vẫn có nút ☰ ở góc trên trái.
+
 ## Gõ lại từ sai · 16/12/2026
 
 [Kết quả ván](pinyin-set-result.jpg) và [Sổ tay nền tối](pinyin-set-mistakes.jpg) ở 390 px. [Ba loại lỗi trên desktop](pinyin-set-mistakes-wide.jpg) ở 1280 px và [chọn riêng một lỗi thanh](pinyin-set-mistakes-pick.jpg) ở 320 px. Dữ liệu từ [kịch bản chơi trên Chrome](../../tests/e2e/notebook-game.spec.ts) với phiên học thử riêng.

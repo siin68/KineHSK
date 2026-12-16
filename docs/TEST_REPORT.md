@@ -2,6 +2,13 @@
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng. Ứng dụng chạy production cục bộ, chưa phát hành ra ngoài.
 
+## Ẩn và hiện điều hướng · 16/12/2026
+
+- [Menu trái](../tests/e2e/sidebar.spec.ts) có nút cạnh ô tra từ. [Menu cảm ứng](../tests/e2e/mobile-menu.spec.ts) cho phép ẩn và mở lại thanh năm lối tắt từ nút ☰. Hai tùy chọn được lưu độc lập trên trình duyệt bằng cookie giao diện, không chứa thông tin người học. Không thay đổi dữ liệu học tập hay cấu trúc DB.
+- Codex kiểm tra kỹ thuật trên Chrome với PostgreSQL riêng. Build, lint, typecheck, unit **64/64**, integration **24/24** đạt. Hai kịch bản menu đạt với KINE_AXE=1, gồm bàn phím, mô phỏng chạm, tải lại, đổi chiều rộng khi menu mở và kiểm tra vùng lọc từ điển. Không ghi nhận vi phạm axe tại các trạng thái đã quét. [Ảnh đối chiếu](screenshots/README.md). Chưa thử thiết bị vật lý hoặc Vercel.
+
+- [Kiểm tra giao diện](../tests/e2e/visual.spec.ts) đạt trên 26 màn hình, hai giao diện sáng tối và năm chiều rộng 360, 390, 768, 1024, 1440 px. Không phát hiện tràn ngang hoặc lỗi JavaScript chưa xử lý. Đợt này chạy ba kịch bản E2E liên quan, chưa chạy lại cả bộ.
+
 ## Lật chữ Hán để xem Pinyin ở câu chọn nghĩa · 16/12/2026
 
 - Codex kiểm tra kỹ thuật với [học liệu KineHSK 2026.12.2 và nguồn cách đọc](DATA_SOURCES.md). Dịch vụ lấy Pinyin theo mã nghĩa đã xuất bản và đối chiếu chữ giản thể với đề. Học vượt dùng cách đọc trong bộ đề đã lưu. Không sửa học liệu, tạo migration hay thay đổi cách chấm.

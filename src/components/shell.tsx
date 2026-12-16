@@ -17,6 +17,10 @@ import {
   MessagesSquare,
   Mic,
   NotebookPen,
+  PanelBottomClose,
+  PanelBottomOpen,
+  PanelLeftClose,
+  PanelLeftOpen,
   PenTool,
   Search,
   Settings2,
@@ -57,13 +61,22 @@ const nav = [
   ["/settings", "Cài đặt", Settings2],
   ["/admin", "Quản trị", Shield],
 ] as const;
+
+function rememberMenu(name: "sidebar" | "shortcuts", visible: boolean) {
+  document.cookie = `kine-${name}=hidden; Path=/; Max-Age=${visible ? 0 : 31536000}; SameSite=Lax`;
+}
+
 export function Shell({
+  initialSidebar,
+  initialShortcuts,
   name,
   admin,
   guest,
   prefs,
   children,
 }: {
+  initialSidebar: boolean;
+  initialShortcuts: boolean;
   name: string;
   admin: boolean;
   guest: boolean;
@@ -72,6 +85,17 @@ export function Shell({
 }) {
   const path = usePathname();
   const [opened, set] = useState(false);
+  const [sidebar, showSidebar] = useState(initialSidebar);
+  const [shortcuts, showShortcuts] = useState(initialShortcuts);
+  const sidebarLabel = sidebar ? "Ẩn menu bên trái" : "Hiện menu bên trái";
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    function closeMobileMenu() {
+      if (desktop.matches) set(false);
+    }
+    desktop.addEventListener("change", closeMobileMenu);
+    return () => desktop.removeEventListener("change", closeMobileMenu);
+  }, []);
   useEffect(() => {
     const prev = localStorage.getItem("kine-user");
     if (prev !== prefs.userId && prev)
@@ -121,20 +145,61 @@ export function Shell({
   );
   return (
     <MediaSettings.Provider value={prefs}>
-      <div style={{ "--zh": prefs.fontSize + "px" } as React.CSSProperties}>
-        <aside className="sidebar">
+      <div
+        data-sidebar={sidebar}
+        data-shortcuts={shortcuts}
+        style={{ "--zh": prefs.fontSize + "px" } as React.CSSProperties}
+      >
+        <aside className="sidebar" id="learning-sidebar" inert={!sidebar}>
           <Brand />
           {list}
         </aside>
         <div className="stage">
           <header className="top between">
+            <div className="desktop menu-tools">
+              <button
+                type="button"
+                className="icon"
+                aria-controls="learning-sidebar"
+                aria-expanded={sidebar}
+                aria-label={sidebarLabel}
+                title={sidebarLabel}
+                onClick={() => {
+                  showSidebar(!sidebar);
+                  rememberMenu("sidebar", !sidebar);
+                }}
+              >
+                {sidebar ? <PanelLeftClose /> : <PanelLeftOpen />}
+              </button>
+              {!sidebar && (
+                <Link className="mobile-brand" href="/dashboard">
+                  Kine<b>HSK</b>
+                </Link>
+              )}
+            </div>
             <div className="mobile">
               <Sheet open={opened} onOpenChange={set}>
                 <SheetTrigger className="icon" aria-label="Mở menu">
                   <Menu />
                 </SheetTrigger>
                 <SheetContent side="bottom" className="learning-menu">
-                  <SheetTitle>Menu KineHSK</SheetTitle>
+                  <div className="menu-heading">
+                    <SheetTitle>Menu KineHSK</SheetTitle>
+                    <button
+                      type="button"
+                      className="shortcut-toggle"
+                      aria-controls="learning-shortcuts"
+                      aria-expanded={shortcuts}
+                      onClick={() => {
+                        showShortcuts(!shortcuts);
+                        rememberMenu("shortcuts", !shortcuts);
+                        set(false);
+                      }}
+                    >
+                      {shortcuts ? <PanelBottomClose /> : <PanelBottomOpen />}
+                      {shortcuts ? "Ẩn lối tắt" : "Hiện lối tắt"}
+                    </button>
+                  </div>
                   <SheetDescription className="sr-only">
                     Chọn trang học, thư viện, thực hành hoặc tài khoản.
                   </SheetDescription>
@@ -177,7 +242,12 @@ export function Shell({
             {children}
           </main>
         </div>
-        <nav className="bottom" aria-label="Lối tắt">
+        <nav
+          className="bottom"
+          id="learning-shortcuts"
+          aria-label="Lối tắt"
+          hidden={!shortcuts}
+        >
           {nav
             .filter(([href]) =>
               [
