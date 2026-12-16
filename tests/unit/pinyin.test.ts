@@ -1,8 +1,35 @@
 import { expect, it } from "vitest";
-import { judge, latinKeys, points } from "@/features/pinyin/rules";
+import {
+  judge,
+  latinKeys,
+  points,
+  picks,
+  maxPicks,
+  typingKeys,
+} from "@/features/pinyin/rules";
 import lessons from "../../content/lessons.json";
 
 const hello = { pinyin: "nǐ hǎo", pinyinNumbered: "ni3 hao3" };
+
+it("bộ Sổ tay chỉ nhận tham chiếu nguồn hợp lệ, từ chối đáp án đi kèm", () => {
+  const word = { source: "favorite", id: "hello" };
+  expect(
+    picks.parse([
+      word,
+      { source: "speech", id: "revision" },
+      { source: "typing", id: "wrong" },
+    ]),
+  ).toHaveLength(3);
+  for (const wrong of [
+    [],
+    [{ ...word, pinyin: "nihao" }],
+    [{ source: "fixed", id: "hello" }],
+    [{ ...word, id: " " }],
+    Array(maxPicks + 1).fill(word),
+  ]) {
+    expect(picks.safeParse(wrong).success).toBe(false);
+  }
+});
 
 it("gõ được mọi từ đã biên soạn bằng bàn phím Latin", () => {
   for (const w of lessons.flatMap((l) => l.words)) {
@@ -13,6 +40,8 @@ it("gõ được mọi từ đã biên soạn bằng bàn phím Latin", () => {
     const plain = numbered.replace(/[1-5]/g, "");
     expect(plain, w.pinyin).toMatch(/^[a-z]+$/);
     expect(latinKeys(w.pinyin), w.pinyin).toBe(plain);
+    expect(typingKeys(w, false), w.pinyin).toBe(plain);
+    expect(typingKeys(w, true), w.pinyin).toBe(numbered);
     expect(judge(plain, w, false), w.pinyin).toBe("correct");
     expect(judge(numbered, w, true), w.pinyin).toBe("correct");
     expect(judge(w.pinyin, w, true), w.pinyin).toBe("correct");

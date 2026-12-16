@@ -17,7 +17,22 @@ export async function save(
   remove = false,
 ) {
   const where = { userId, senseId };
-  if (remove) return db.savedWord.deleteMany({ where });
+  if (remove) {
+    const { confirm } = z
+      .object({ confirm: z.boolean().optional() })
+      .parse(body);
+    if (confirm) return db.savedWord.deleteMany({ where });
+    const removed = await db.savedWord.deleteMany({
+      where: { ...where, note: "", tag: "" },
+    });
+    if (!removed.count)
+      check(
+        !(await db.savedWord.count({ where })),
+        409,
+        "Bỏ thích sẽ xóa cả ghi chú và nhãn của từ này. Bạn vẫn muốn bỏ thích?",
+      );
+    return removed;
+  }
   const input = z
     .object({
       note: z.string().max(800).optional(),
@@ -115,6 +130,9 @@ export async function exportData(userId: string) {
     attempts,
     events,
     pinyinRounds,
+    advances,
+    pronunciation,
+    typingMistakes,
   ] = await Promise.all([
     db.userSettings.findUniqueOrThrow({ where }),
     saved(userId),
@@ -134,6 +152,20 @@ export async function exportData(userId: string) {
         turns: true,
       },
     }),
+    db.advanceRound.findMany({
+      where,
+      select: {
+        stage: true,
+        slug: true,
+        target: true,
+        status: true,
+        turns: true,
+        startedAt: true,
+        updatedAt: true,
+      },
+    }),
+    db.pronunciationItem.findMany({ where }),
+    db.pinyinMistake.findMany({ where }),
   ]);
   return {
     version: 1,
@@ -145,6 +177,9 @@ export async function exportData(userId: string) {
     cards,
     progress,
     pinyinRounds,
+    advances,
+    pronunciation,
+    typingMistakes,
     attempts: attempts.map((a) =>
       a.mode === "exam" && a.status === "OPEN"
         ? { ...a, answers: a.answers.map((x) => ({ ...x, correct: null })) }

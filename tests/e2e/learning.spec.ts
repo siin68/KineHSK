@@ -29,8 +29,11 @@ test("Khách học, tải lại, ôn và hoàn tác", async ({ page }) => {
   await guest(page);
   await page.getByRole("button", { name: "Làm bài tập" }).click();
   await expect(page).toHaveURL(/session/);
-  await page.locator("button.option").first().click();
+  await page.locator("button.option").filter({ hasText: "tôi" }).click();
   await page.getByRole("button", { name: "Kiểm tra" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Bạn đã trả lời tôi" }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByText(/· 2\/12/)).toBeVisible();
   await page.reload();
@@ -42,6 +45,16 @@ test("Khách học, tải lại, ôn và hoàn tác", async ({ page }) => {
       .click();
   }
   await expect(page).toHaveURL(/result/);
+  await expect(page.getByText("Bạn đã trả lời tôi")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Ôn câu sai" })).toBeVisible();
+  if (process.env.KINE_PLAN_IMAGES === "1") {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({
+      path: "docs/screenshots/plan-result-mobile.jpg",
+      animations: "disabled",
+      quality: 86,
+    });
+  }
   await page.getByText("Ôn thẻ", { exact: true }).click();
   await expect(page.getByText(/Lật thẻ/)).toBeVisible();
   await page.keyboard.press("Space");

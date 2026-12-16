@@ -16,6 +16,7 @@ import {
   Route,
   LibraryBig,
   Gamepad2,
+  ChevronsUp,
 } from "lucide-react";
 import { learner } from "@/server/auth";
 import { stats } from "@/server/services/stats";
@@ -23,6 +24,10 @@ import { catalog } from "@/server/services/catalog";
 import { Progress } from "@/components/ui/progress";
 import { Empty, Heading } from "@/components/common";
 import { tracks } from "@/lib/validation";
+import { learningPlan } from "@/lib/learning-plan";
+import { TopicArt } from "@/components/goal-picker";
+import styles from "./dashboard.module.css";
+import { pronunciationCount } from "@/server/services/pronunciation";
 
 const skills = [
   [PenTool, "Viết chữ", "/practice/writing"],
@@ -34,12 +39,19 @@ const skills = [
 
 export default async function Dashboard() {
   const user = await learner();
-  const [s, lessons] = await Promise.all([stats(user.id), catalog()]);
-  const track = user.settings.track,
-    plan = lessons.filter((l) => l.unit.course.track === track);
-  const next =
-    plan.find((l) => !s.done.includes(l.slug)) ?? plan[0] ?? lessons[0];
-  const completed = plan.filter((l) => s.done.includes(l.slug)).length;
+  const [s, lessons, pending] = await Promise.all([
+    stats(user.id),
+    catalog(),
+    pronunciationCount(user.id),
+  ]);
+  const { paths, next } = learningPlan(
+    lessons,
+    user.settings,
+    s.done,
+    s.open?.lesson?.lessonId,
+    s.advanced,
+    s.advance?.status === "PASSED" ? s.advance.target : undefined,
+  );
   const day = s.calendar.at(-1)!;
   const today = Math.floor(day.seconds / 60),
     goal = user.settings.dailyGoalMinutes;
@@ -57,7 +69,9 @@ export default async function Dashboard() {
         sub={
           user.guest
             ? "Đăng ký để lưu tiến độ học thử và tiếp tục trên mọi thiết bị."
-            : "Hôm nay bạn muốn luyện kỹ năng nào?"
+            : percent === 100
+              ? "Bạn đã đạt mục tiêu hôm nay. Hãy dành chút thời gian ôn lại từ khó."
+              : "Còn " + (goal - today) + " phút nữa để đạt mục tiêu hôm nay."
         }
       >
         <time className="today" dateTime={day.date}>
@@ -67,32 +81,39 @@ export default async function Dashboard() {
       </Heading>
       <div className="split dashboard">
         <div className="stack">
-          {next ? (
-            <div className="banner stack">
+          {next || s.open ? (
+            <div className={"banner stack " + styles.hero}>
               <div className="eyebrow">
                 <span />
                 {s.open
                   ? "Đang học"
-                  : tracks[next.unit.course.track as keyof typeof tracks]}
+                  : "Bài tiếp theo · " + next?.unit.course.title}
               </div>
-              <h2>{s.open?.lesson?.title ?? next.title}</h2>
+              <h2>{s.open?.lesson?.title ?? next?.title}</h2>
               <p>
                 {s.open
                   ? "Tiếp tục từ câu " + (s.open.cursor + 1)
-                  : next.current?._count.words +
+                  : next?.current?._count.words +
                     " từ mới · " +
-                    next.current?._count.exercises +
+                    next?.current?._count.exercises +
                     " câu hỏi"}
               </p>
               <Link
                 className="btn"
-                href={s.open ? "/session/" + s.open.id : "/learn/" + next.slug}
+                href={s.open ? "/session/" + s.open.id : "/learn/" + next?.slug}
               >
                 {s.open ? "Tiếp tục học" : "Vào bài học"} <ArrowRight />
               </Link>
             </div>
           ) : (
-            <Empty text="Chưa có bài đã xuất bản." />
+            <Empty
+              text={
+                paths.length
+                  ? "Bạn đã hoàn thành các bài hiện có trong kế hoạch."
+                  : "Chưa có bài cho các mục tiêu đã chọn."
+              }
+              action="Khám phá lộ trình"
+            />
           )}
           <Link
             className="panel row review-link"
@@ -129,6 +150,66 @@ export default async function Dashboard() {
             </span>
             <ArrowRight aria-hidden="true" />
           </Link>
+          <section
+            className={"panel " + styles.plan}
+            aria-label="Kế hoạch của bạn"
+          >
+            <div className="between">
+              <h2>Kế hoạch của bạn</h2>
+              <Link className="textlink" href="/settings#goals">
+                Chỉnh sửa <ChevronRight size={16} />
+              </Link>
+            </div>
+            {s.advance?.status === "OPEN" &&
+              lessons.some((l) => l.slug === s.advance?.slug) && (
+                <Link className="textlink" href={"/advance/" + s.advance.slug}>
+                  <ChevronsUp />
+                  Tiếp tục học vượt
+                </Link>
+              )}
+            {paths.map((path) => {
+              const resume =
+                path.next && s.open?.lesson?.lessonId === path.next.id;
+              const href = resume
+                ? "/session/" + s.open?.id
+                : path.next
+                  ? "/learn/" + path.next.slug
+                  : "/learn?track=" + path.track;
+              return (
+                <Link className={styles.path} key={path.track} href={href}>
+                  <span className={styles.thumb}>
+                    {path.goal ? <TopicArt goal={path.goal} /> : <Route />}
+                  </span>
+                  <div className="grow">
+                    <div className="between">
+                      <b>
+                        {path.goal ?? tracks[path.track as keyof typeof tracks]}
+                      </b>
+                      <small>
+                        {path.completed}/{path.total} bài
+                        {path.advanced > 0 && " · " + path.advanced + " vượt"}
+                      </small>
+                    </div>
+                    <p>
+                      {path.next
+                        ? (resume ? "Học tiếp · " : "") + path.next.title
+                        : path.advanced
+                          ? "Đã qua các chặng · Xem lại"
+                          : "Đã hoàn thành · Xem lại"}
+                    </p>
+                    <Progress
+                      aria-label={path.goal ?? path.track}
+                      value={(path.completed / path.total) * 100}
+                    />
+                  </div>
+                  <ChevronRight size={18} />
+                </Link>
+              );
+            })}
+            <Link className="textlink" href="/learn">
+              Xem lộ trình <ArrowRight size={16} />
+            </Link>
+          </section>
           <div className="between practice-heading">
             <h2>Luyện tập nhanh</h2>
             <Link className="textlink" href="/exams">
@@ -145,23 +226,6 @@ export default async function Dashboard() {
               </Link>
             ))}
           </div>
-          <section className="panel stack course-progress">
-            <div className="between">
-              <h3 className="row">
-                <Route size={20} /> {tracks[track as keyof typeof tracks]}
-              </h3>
-              <Link className="textlink" href="/learn">
-                Xem lộ trình <ChevronRight size={18} />
-              </Link>
-            </div>
-            <Progress
-              aria-label="Hoàn thành"
-              value={(100 * completed) / (plan.length || 1)}
-            />
-            <small>
-              {completed} / {plan.length} bài đã hoàn thành
-            </small>
-          </section>
         </div>
         <div className="stack">
           <section className="panel stack daily-goal">
@@ -241,6 +305,15 @@ export default async function Dashboard() {
             <Link className="textlink" href="/vocabulary">
               Mở thư viện từ <ChevronRight size={18} />
             </Link>
+            <Link className="textlink" href="/notebook">
+              Từ yêu thích <ChevronRight size={18} />
+            </Link>
+            {pending > 0 && (
+              <Link className="btn alt" href="/notebook?tab=speech">
+                <Mic size={18} />
+                Sửa phát âm · {pending} từ
+              </Link>
+            )}
           </section>
         </div>
       </div>

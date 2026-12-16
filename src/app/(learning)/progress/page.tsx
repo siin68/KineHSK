@@ -46,6 +46,24 @@ export default async function Progress({
           {s.retention !== null &&
             "Tỷ lệ nhớ khi ôn sau ít nhất 7 ngày là " + s.retention + "%."}
         </small>
+        {(s.memory.recalls > 0 || s.memory.spoken > 0) && (
+          <section className="panel stack">
+            <h2>Nhớ từ, nói câu</h2>
+            <div className="row">
+              <b>
+                Điền đúng {s.memory.correct}/{s.memory.recalls} lượt
+              </b>
+              <b>
+                Tự nói được {s.memory.independent}/{s.memory.spoken} lượt
+              </b>
+            </div>
+            <small>
+              Gồm cả lượt luyện lại. Phần nói do bạn tự đánh giá trước khi xem
+              mẫu, chỉ tính tự nói được khi không mở gợi ý. Điểm bài tập và số
+              nghĩa đã nhớ được tính riêng.
+            </small>
+          </section>
+        )}
         <section className="panel stack">
           <h2>Lịch hoạt động</h2>
           <div className="week">

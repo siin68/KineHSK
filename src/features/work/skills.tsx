@@ -43,7 +43,13 @@ export async function Skills({
             ? "Chọn vai, nghe bạn thoại và tự nói trước khi mở gợi ý."
             : "Chọn một chủ đề trong chương trình."
         }
-      />
+      >
+        {(kind === "speaking" || kind === "dialogues") && (
+          <Link className="btn alt" href="/notebook?tab=speech">
+            Luyện từ hay sai
+          </Link>
+        )}
+      </Heading>
       <div className="split">
         <div className="stack">
           <h2>{item.title}</h2>
@@ -81,6 +87,7 @@ export async function Skills({
               key={id}
               id={id}
               lines={item.body.examples.slice(0, 4)}
+              versionId={item.id}
               speaking={kind === "speaking"}
               initial={Number(last?.detail ?? 0)}
             />

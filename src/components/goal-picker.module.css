@@ -1,0 +1,146 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  container-type: inline-size;
+}
+.art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--mint) 75%, var(--card));
+}
+.art[data-topic="office"] {
+  background: var(--sky);
+}
+.art[data-topic="hsk"] {
+  background: var(--sand);
+}
+.art[data-topic="factory"] {
+  background: var(--tint);
+}
+.art img {
+  width: 200%;
+  max-width: none;
+}
+.art[data-topic="daily"] img {
+  transform: translateX(-50%);
+}
+.art[data-topic="office"] img {
+  transform: translateY(-50%);
+}
+.art[data-topic="factory"] img {
+  transform: translate(-50%, -50%);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  position: relative;
+  text-align: left;
+  padding: 18px;
+  gap: 14px;
+  min-height: 132px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--card);
+}
+.choice .art {
+  flex: none;
+  width: clamp(64px, 14cqw, 92px);
+}
+.copy {
+  display: grid;
+  gap: 3px;
+}
+.copy b {
+  font-size: 1.08rem;
+  line-height: 1.4;
+}
+.copy small {
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.choice:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+.choice[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--tint) 56%, var(--card));
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+.check {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  border: 1.5px solid var(--muted-foreground);
+}
+.check svg {
+  width: 15px;
+  height: 15px;
+}
+.choice[aria-pressed="true"] .check {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: transparent;
+}
+.choice[aria-pressed="true"] b {
+  color: var(--primary);
+}
+.grid[data-compact="true"] .choice {
+  min-height: 94px;
+}
+.grid[data-compact="true"] .choice .art {
+  width: 60px;
+}
+@container (max-width: 530px) {
+  .choice {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 14px;
+    gap: 9px;
+    min-height: 0;
+  }
+  .choice .art {
+    width: clamp(56px, 17cqw, 74px);
+  }
+  .copy b {
+    font-size: 1rem;
+  }
+  .copy small {
+    font-size: 0.77rem;
+    max-width: none;
+  }
+  .check {
+    right: 10px;
+    top: 10px;
+  }
+  .grid[data-compact="true"] .choice {
+    padding: 12px;
+    gap: 6px;
+  }
+  .grid[data-compact="true"] .choice .art {
+    width: 44px;
+  }
+}
+@container (max-width: 340px) {
+  .choice {
+    padding: 11px;
+  }
+  .copy small {
+    font-size: 0.74rem;
+  }
+}
+@media (max-width: 600px) {
+  .grid {
+    gap: 10px;
+  }
+}

@@ -7,6 +7,7 @@ import {
 import {
   exportData,
   restorePersonal,
+  preferences,
   save,
   forget,
 } from "@/server/services/personal";
@@ -38,6 +39,21 @@ beforeAll(async () => {
 afterAll(async () => {
   await db.user.deleteMany({ where: { id: { in: [a, b] } } });
   await db.$disconnect();
+});
+it("đổi và khôi phục nhiều mục tiêu chỉ cho người sở hữu", async () => {
+  const goals = ["Nhà máy", "Giao tiếp", "Đi làm"];
+  await preferences(a, { goals, track: "factory" });
+  const exported = await exportData(a);
+  expect(exported.settings).toMatchObject({
+    goals,
+    goal: "Nhà máy",
+    track: "factory",
+  });
+  await preferences(a, { goal: "Thi HSK" });
+  expect((await exportData(a)).settings.goals).toEqual(["Thi HSK"]);
+  await restorePersonal(a, exported);
+  expect((await exportData(a)).settings.goals).toEqual(goals);
+  expect((await exportData(b)).settings.goals).toEqual(["Giao tiếp"]);
 });
 it("kiểm tra truy cập chéo, chấm lặp và ôn", async () => {
   const { id } = await begin(a, { lessonId: "f01" });
@@ -208,7 +224,9 @@ it("chuyển từ khách, mã khôi phục một lần, nhập sổ tay, xác nh
   expect((await authorize({ email, password }))?.id).toBe(id);
   const file = await exportData(id);
   expect(file.words[0].note).toBe("Học tiếp");
-  await save(id, w.id, {}, true);
+  await expect(save(id, w.id, {}, true)).rejects.toMatchObject({ status: 409 });
+  expect((await exportData(id)).words[0].note).toBe("Học tiếp");
+  await save(id, w.id, { confirm: true }, true);
   await restorePersonal(id, file);
   expect((await exportData(id)).words).toHaveLength(1);
   const reset = { email, code, password: crypto.randomUUID() };

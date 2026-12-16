@@ -7,9 +7,14 @@ import "./night.css";
 
 export const metadata: Metadata = { title: "Thắp đèn Pinyin" };
 export const viewport: Viewport = { interactiveWidget: "resizes-content" };
-export default async function PinyinPage() {
+export default async function PinyinPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ set?: string }>;
+}) {
   const user = await learner("/games/pinyin");
-  const initial = await gameLobby(user.id);
+  const { set } = await searchParams;
+  const initial = await gameLobby(user.id, set);
   return (
     <main className="festival">
       <Image
@@ -21,7 +26,7 @@ export default async function PinyinPage() {
         alt=""
       />
       <LanternGame
-        key={user.id}
+        key={user.id + ":" + (set ?? "")}
         initial={initial}
         media={{
           voice: user.settings.voice,

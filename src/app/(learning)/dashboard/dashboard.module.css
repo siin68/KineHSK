@@ -1,0 +1,82 @@
+.hero.hero {
+  gap: 12px;
+}
+.hero > p {
+  font-weight: 500;
+  color: var(--foreground);
+}
+.hero > a {
+  margin-top: 6px;
+}
+.plan.plan {
+  padding-block: 14px 4px;
+}
+.plan h2 {
+  font-size: 1.18rem;
+}
+.path {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.path p {
+  font-size: 0.89rem;
+  margin: 2px 0 9px;
+}
+.path [role="progressbar"] {
+  height: 5px;
+  background: var(--muted);
+}
+.path > svg {
+  flex: none;
+  color: var(--muted-foreground);
+}
+.path:hover > svg {
+  color: var(--primary);
+}
+.thumb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 62px;
+  aspect-ratio: 1;
+  color: var(--primary);
+  background: var(--tint);
+  border-radius: 15px;
+}
+@media (max-width: 920px) {
+  .path {
+    gap: 10px;
+  }
+  .thumb {
+    width: 48px;
+  }
+  .path p,
+  .path small {
+    font-size: 0.79rem;
+  }
+  .plan h2 {
+    font-size: 1.05rem;
+  }
+  .plan > div > a {
+    font-size: 0.82rem;
+    gap: 1px;
+  }
+}
+@media (max-width: 375px) {
+  .path > svg,
+  .plan > div > a svg {
+    display: none;
+  }
+  .plan.plan {
+    padding-inline: 13px;
+  }
+  .plan h2 {
+    font-size: 0.97rem;
+  }
+  .path {
+    font-size: 0.95rem;
+  }
+}

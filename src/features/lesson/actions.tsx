@@ -2,10 +2,10 @@
 import { signIn, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
-import { api, message, notify } from "@/lib/client";
-import { ArrowRight, Bookmark, Check, LogOut, Play, Plus } from "lucide-react";
+import { api, ApiError, message, notify } from "@/lib/client";
+import { ArrowRight, Heart, Check, LogOut, Play, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { purge } from "./local";
 const noSubscription = () => () => {};
 
@@ -122,15 +122,45 @@ export function Save({
   id: string;
   initial?: boolean;
 }) {
-  const [saved, set] = useState(initial),
+  const client = useQueryClient(),
     router = useRouter();
+  const queryKey = ["me", "favorites"];
+  const { data } = useQuery({
+    queryKey,
+    queryFn: () => api<string[]>("me/saved-words"),
+    staleTime: 30000,
+  });
+  const saved = data?.includes(id) ?? initial;
   const m = useMutation({
-    mutationFn: () =>
-      api("me/saved-words/" + id, {}, saved ? "DELETE" : "POST"),
-    onSuccess: () => {
-      set(!saved);
+    mutationFn: async (remove: boolean) => {
+      const path = "me/saved-words/" + id;
+      try {
+        await api(path, {}, remove ? "DELETE" : "POST");
+      } catch (error) {
+        if (!remove || !(error instanceof ApiError) || error.status !== 409)
+          throw error;
+        if (!window.confirm(error.message)) return null;
+        await api(path, { confirm: true }, "DELETE");
+      }
+      return remove;
+    },
+    onSuccess: async (remove) => {
+      if (remove === null) return;
+      await client.cancelQueries({ queryKey });
+      client.setQueryData<string[]>(queryKey, (old) =>
+        old
+          ? remove
+            ? old.filter((x) => x !== id)
+            : [...new Set([...old, id])]
+          : undefined,
+      );
+      void client.invalidateQueries({ queryKey });
       router.refresh();
-      toast.success(saved ? "Đã bỏ lưu" : "Đã lưu vào sổ tay");
+      toast.success(remove ? "Đã bỏ thích" : "Đã thêm vào Từ yêu thích", {
+        action: remove
+          ? undefined
+          : { label: "Mở Sổ tay", onClick: () => router.push("/notebook") },
+      });
     },
     onError: notify,
   });
@@ -138,12 +168,13 @@ export function Save({
     <button
       type="button"
       disabled={m.isPending}
-      onClick={() => m.mutate()}
-      className="icon"
+      onClick={() => m.mutate(saved)}
+      className={saved ? "icon tint" : "icon"}
       aria-pressed={saved}
-      aria-label={saved ? "Bỏ lưu" : "Lưu từ"}
+      title={saved ? "Bỏ thích" : "Thích từ này"}
+      aria-label={saved ? "Bỏ lưu khỏi từ yêu thích" : "Lưu từ yêu thích"}
     >
-      <Bookmark fill={saved ? "currentColor" : "none"} />
+      <Heart size={21} fill={saved ? "currentColor" : "none"} />
     </button>
   );
 }

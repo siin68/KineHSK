@@ -1,0 +1,15 @@
+KineHSK Mandarin speech recognition
+
+vosk-model-small-cn-0.22 from Alpha Cephei, Apache License 2.0.
+https://alphacephei.com/vosk/models/vosk-model-small-cn-0.22.zip
+The original ZIP was repackaged as a gzip-compressed tar archive with a
+model/ prefix and normalized metadata for vosk-browser. File contents,
+including the upstream README, are unchanged. See LICENSE.txt.
+
+vosk-browser 0.0.8 by Ciaran O'Reilly and contributors, Apache License 2.0.
+https://github.com/ccoreilly/vosk-browser
+Vosk by Alpha Cephei, Apache License 2.0.
+https://github.com/alphacep/vosk-api
+Kaldi by the Kaldi contributors, Apache License 2.0.
+https://github.com/kaldi-asr/kaldi
+uuid 9.0.0 is distributed under the MIT license. See UUID-LICENSE.txt.

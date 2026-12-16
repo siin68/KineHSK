@@ -16,6 +16,7 @@ import {
   Keyboard,
   Music2,
   Music4,
+  NotebookPen,
   Play,
   RotateCcw,
   Trophy,
@@ -34,6 +35,7 @@ import { durations, latinKeys, type Duration } from "./rules";
 import { Lantern } from "./lantern";
 import { KeyboardControls, useLatinPad } from "./keyboard";
 import { useChime } from "./chime";
+import { RetryTyping } from "./selection";
 
 const endpoint = "me/pinyin";
 type Pack = Awaited<ReturnType<typeof starter>>;
@@ -122,15 +124,21 @@ function Results({
   again,
   home,
   busy,
+  pending,
 }: {
   round: GameView;
   high: number;
   again: () => void;
   home: () => void;
   busy: boolean;
+  pending: boolean;
 }) {
   const [missed, setMissed] = useState(false);
   const rows = round.answers.filter((a) => !missed || a.status !== "correct");
+  const retry = round.answers.filter(
+    (a) => a.status !== "correct" || a.practice === "still-tone",
+  );
+  const cleared = round.answers.filter((a) => a.practice === "cleared").length;
   return (
     <section className="festival-panel game-result">
       <div className="game-kicker">
@@ -159,15 +167,35 @@ function Results({
           <small>Chưa kịp gõ</small>
         </div>
       </div>
+      {(retry.length > 0 || cleared > 0) && (
+        <div className="typing-recap">
+          <div>
+            <Link href="/notebook?tab=typing">
+              <NotebookPen size={17} /> Sổ tay · Gõ lại{" "}
+              <ChevronRight size={16} />
+            </Link>
+            {retry.length > 0 && <p>Đã lưu {retry.length} từ cần gõ lại.</p>}
+            {cleared > 0 && <p>Đã sửa {cleared} từ trong ván này.</p>}
+          </div>
+          {retry.length > 0 && (
+            <RetryTyping ids={retry.map((a) => a.id)} disabled={busy} />
+          )}
+        </div>
+      )}
       <div className="result-actions">
         <button className="btn outline" disabled={busy} onClick={home}>
-          Đổi chế độ
+          {pending ? "Chơi bộ đã chọn" : "Đổi chế độ"}
         </button>
         <button className="btn play-now" disabled={busy} onClick={again}>
           <RotateCcw />
           Chơi lại
         </button>
       </div>
+      {round.setId && (
+        <Link className="textlink" href={"/notebook?play=" + round.setId}>
+          <NotebookPen size={17} /> Chọn lại từ trong Sổ tay
+        </Link>
+      )}
       {round.version > 0 && (
         <>
           <div className="between game-filter">
@@ -184,14 +212,27 @@ function Results({
           {!rows.length && <p>Bạn đã gõ đúng tất cả các từ đã mở.</p>}
           {rows.map((a) => (
             <div className="game-answer" key={a.id}>
-              <Link href={"/words/" + a.id}>
-                <b lang="zh">{a.hanzi}</b> <strong>{a.pinyin}</strong>
-                <p>
-                  {a.meaning} · Gõ <bdi>{a.keys}</bdi>
-                </p>
-              </Link>
+              {a.characterOnly ? (
+                <div>
+                  <b lang="zh">{a.hanzi}</b> <strong>{a.pinyin}</strong>
+                  <p>
+                    Gõ <bdi>{a.keys}</bdi>
+                  </p>
+                </div>
+              ) : (
+                <Link href={"/words/" + a.id}>
+                  <b lang="zh">{a.hanzi}</b> <strong>{a.pinyin}</strong>
+                  <p>
+                    {a.meaning} · Gõ <bdi>{a.keys}</bdi>
+                  </p>
+                </Link>
+              )}
               <small className={a.points ? "hit" : "miss"}>
-                {a.points ? "+" + a.points : feedback[a.status]}
+                {a.practice === "still-tone"
+                  ? "Cần gõ đúng thanh"
+                  : a.points
+                    ? "+" + a.points
+                    : feedback[a.status]}
               </small>
               <AudioButton text={a.hanzi} />
             </div>
@@ -211,8 +252,11 @@ export function LanternGame({
 }) {
   const [lobby, setLobby] = useState(initial);
   const recent = initial.recent;
+  const [chosen, choose] = useState(initial.selection);
   const [seconds, setSeconds] = useState<Duration>(recent?.seconds ?? 60);
-  const [tones, setTones] = useState(recent?.prompt ? recent.tones : false);
+  const [tones, setTones] = useState(
+    recent?.prompt ? recent.tones : initial.toneCount > 0,
+  );
   const [round, showRound] = useState<GameView | null>(
     recent?.prompt ? recent : null,
   );
@@ -230,6 +274,8 @@ export function LanternGame({
   const high = record(lobby.records, seconds, tones);
   const current = pack?.cards[page];
   const prior = round?.last;
+  const waiting = !!chosen && !!round && round.setId !== chosen.id;
+  const editSet = "/notebook?play=" + (chosen?.id ?? round?.setId ?? "choose");
 
   async function run(work: () => Promise<void>) {
     if (running.current) return;
@@ -313,8 +359,10 @@ export function LanternGame({
   }, [round, initial.recent]);
 
   function start() {
+    const setId = round ? round.setId : chosen?.id;
     const config = {
       action: "start",
+      ...(setId ? { setId } : {}),
       seconds,
       tones,
       requestId: crypto.randomUUID(),
@@ -394,9 +442,17 @@ export function LanternGame({
   return (
     <MediaSettings.Provider value={media}>
       <header className="night-bar">
-        <Link href="/dashboard">
+        <Link
+          href={
+            chosen || round?.setId || initial.invalidSelection
+              ? "/notebook"
+              : "/dashboard"
+          }
+        >
           <ArrowLeft size={19} />
-          Phòng học
+          {chosen || round?.setId || initial.invalidSelection
+            ? "Sổ tay"
+            : "Phòng học"}
         </Link>
         <div className="row">
           {round?.prompt && (
@@ -421,6 +477,12 @@ export function LanternGame({
         </div>
       </header>
       <div className="playfield">
+        {waiting && round?.prompt && (
+          <div className="game-error" role="status">
+            Ván trước vẫn đang chạy. Chơi xong để mở bộ {chosen.count} từ đã
+            chọn.
+          </div>
+        )}
         {error && (
           <div role="alert" className="game-error">
             <span>{error}</span>
@@ -485,9 +547,15 @@ export function LanternGame({
                     <span>
                       Từ {round.version + 1}/{round.total}
                     </span>
-                    <span>{round.prompt.syllables} âm tiết</span>
+                    <span>
+                      {round.prompt.characterOnly
+                        ? "Nhìn chữ"
+                        : round.prompt.syllables + " âm tiết"}
+                    </span>
                   </div>
-                  <h2>{round.prompt.meaning}</h2>
+                  <h2 lang={round.prompt.characterOnly ? "zh" : undefined}>
+                    {round.prompt.meaning}
+                  </h2>
                 </div>
                 <form
                   onSubmit={(e) => {
@@ -540,7 +608,11 @@ export function LanternGame({
                       <b lang="zh">{prior.hanzi}</b>
                       <span>{prior.pinyin}</span>
                       <small>
-                        {prior.points ? prior.meaning : "Gõ " + prior.keys}
+                        {prior.practice === "still-tone"
+                          ? "Gõ cả thanh · " + prior.keys
+                          : prior.points
+                            ? prior.meaning
+                            : "Gõ " + prior.keys}
                       </small>
                     </div>
                   ) : (
@@ -563,11 +635,15 @@ export function LanternGame({
           ) : (
             <Results
               round={round}
+              pending={waiting}
               high={high}
               busy={busy}
               again={start}
               home={() => {
                 saveResult(round);
+                if (waiting) setTones(initial.toneCount > 0);
+                if (!chosen && round.setId)
+                  choose({ id: round.setId, count: round.total });
                 showRound(null);
               }}
             />
@@ -642,12 +718,22 @@ export function LanternGame({
               <p>Đọc nghĩa tiếng Việt, gõ Pinyin để thắp sáng chữ Hán.</p>
             </div>
             <section className="festival-panel lobby">
-              {lobby.count ? (
+              {initial.invalidSelection ? (
+                <>
+                  <h2>Không tìm thấy bộ từ</h2>
+                  <p>Hãy mở Sổ tay và chọn từ trong hồ sơ đang sử dụng.</p>
+                  <Link className="btn play-now" href="/notebook?play=choose">
+                    Chọn từ trong Sổ tay
+                  </Link>
+                </>
+              ) : chosen || lobby.count ? (
                 <>
                   <div className="between game-meta">
                     <span>
-                      <BookOpen />
-                      {lobby.count} từ đã học
+                      {chosen ? <NotebookPen /> : <BookOpen />}
+                      {chosen
+                        ? chosen.count + " từ Sổ tay"
+                        : lobby.count + " từ đã học"}
                     </span>
                     <span>
                       <Trophy />
@@ -688,6 +774,16 @@ export function LanternGame({
                       </button>
                     </div>
                     <TypingExample tones={tones} />
+                    {chosen && lobby.toneCount > 0 && (
+                      <p className="tone-reminder">
+                        {tones
+                          ? lobby.toneCount +
+                            " từ cần sửa thanh. Gõ số sau từng âm tiết."
+                          : "Gõ không dấu vẫn được điểm. " +
+                            lobby.toneCount +
+                            " từ sai thanh sẽ tiếp tục nằm trong Sổ tay."}
+                      </p>
+                    )}
                   </fieldset>
                   <button
                     className="btn play-now"
@@ -697,7 +793,7 @@ export function LanternGame({
                     <Play fill="currentColor" />
                     {busy ? "Đang mở…" : "Bắt đầu chơi"}
                   </button>
-                  {lobby.recent && (
+                  {lobby.recent && !chosen && (
                     <button
                       className="textlink"
                       disabled={busy}
@@ -726,6 +822,24 @@ export function LanternGame({
                     Chọn bài trong lộ trình <ChevronRight />
                   </Link>
                 </>
+              )}
+              {!initial.invalidSelection && (
+                <div className="notebook-links">
+                  <Link className="textlink" href={editSet}>
+                    <NotebookPen size={17} />
+                    {chosen ? "Chọn lại từ" : "Chọn từ trong Sổ tay"}
+                  </Link>
+                  {chosen &&
+                    (initial.selection ? (
+                      <Link className="textlink" href="/games/pinyin">
+                        Từ đã học
+                      </Link>
+                    ) : (
+                      <button className="textlink" onClick={() => choose(null)}>
+                        Từ đã học
+                      </button>
+                    ))}
+                </div>
               )}
             </section>
           </div>

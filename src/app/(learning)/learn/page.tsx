@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Check,
   ChevronDown,
+  ChevronsUp,
   ArrowRight,
   Factory,
   School,
@@ -18,6 +19,9 @@ import { learner } from "@/server/auth";
 import { catalog } from "@/server/services/catalog";
 import { db } from "@/server/repositories/db";
 import { tracks } from "@/lib/validation";
+import { stagesFor, stepFor, hskLevels } from "@/lib/stages";
+import styles from "./stages.module.css";
+import { StageLink, StagePicker } from "./stage-picker";
 import { Heading, Empty } from "@/components/common";
 import { Progress } from "@/components/ui/progress";
 const symbols = {
@@ -90,14 +94,21 @@ export default async function Learn({
     catalog(),
     db.lessonProgress.findMany({ where: { userId: u.id } }),
   ]);
-  const items = all.filter(
-    (x) =>
-      x.unit.course.track === track &&
-      (!isHSK || (!legacy && (!q.level || x.unit.course.level === q.level))),
+  const stages = stagesFor(all, track);
+  const passed = new Set(
+    progress
+      .filter((p) => p.completedAt || p.status === "ADVANCED")
+      .map((p) => p.lessonId),
   );
-  const completed = items.filter((l) =>
-    progress.some((p) => p.lessonId === l.id && p.completedAt),
-  ).length;
+  const recommended =
+    stages.find((s) => s.items.some((l) => !passed.has(l.id))) ?? stages.at(-1);
+  const current = q.level
+    ? stages.find((s) => s.level === q.level)
+    : recommended;
+  const items = current?.items ?? [];
+  const next = items.length ? stepFor(all, items[0].slug)?.next : null;
+  const completed = items.filter((l) => passed.has(l.id)).length;
+  const first = items.find((l) => !passed.has(l.id)) ?? items[0];
   return (
     <>
       <Heading
@@ -108,12 +119,12 @@ export default async function Learn({
           Đánh giá đầu vào
         </Link>
       </Heading>
-      <div className="stack">
+      <StagePicker>
         <nav className="rail track-list" aria-label="Chủ đề học">
           {Object.entries(tracks).map(([key, title]) => {
             const Icon = symbols[key as keyof typeof symbols];
             return (
-              <Link
+              <StageLink
                 key={key}
                 aria-current={track === key ? "page" : undefined}
                 className={track === key ? "active" : ""}
@@ -121,44 +132,49 @@ export default async function Learn({
               >
                 <Icon size={20} />
                 {title}
-              </Link>
+              </StageLink>
             );
           })}
         </nav>
         {isHSK && (
           <div className="stack panel">
             <div className="row">
-              <Link
+              <StageLink
                 className={!legacy ? "chip" : "textlink"}
                 href="/learn?track=hsk"
               >
                 HSK 3.0 · 2025-11
-              </Link>
-              <Link
+              </StageLink>
+              <StageLink
                 className={legacy ? "chip" : "textlink"}
                 href="/learn?track=hsk&standard=legacy"
               >
                 HSK 2.0
-              </Link>
+              </StageLink>
             </div>
             <div className="rail">
-              {["1", "2", "3", "4", "5", "6", ...(legacy ? [] : ["7–9"])].map(
-                (l) => (
-                  <Link
-                    className={
-                      (q.level ?? (legacy ? "1" : "")) === l ? "active" : ""
-                    }
-                    key={l}
-                    href={
-                      "/learn?track=hsk&level=" +
-                      l +
-                      (legacy ? "&standard=legacy" : "")
-                    }
-                  >
-                    HSK {l}
-                  </Link>
-                ),
-              )}
+              {(legacy ? hskLevels.slice(0, 6) : hskLevels).map((l) => (
+                <StageLink
+                  className={
+                    (q.level ?? (legacy ? "1" : current?.level)) === l
+                      ? "active"
+                      : ""
+                  }
+                  aria-current={
+                    (q.level ?? (legacy ? "1" : current?.level)) === l
+                      ? "page"
+                      : undefined
+                  }
+                  key={l}
+                  href={
+                    "/learn?track=hsk&level=" +
+                    l +
+                    (legacy ? "&standard=legacy" : "")
+                  }
+                >
+                  HSK {l}
+                </StageLink>
+              ))}
             </div>
             <small>
               {legacy
@@ -166,6 +182,24 @@ export default async function Learn({
                 : "Bài tự biên soạn theo cấp cao nhất của từ mới. Chương trình đang được mở rộng."}
             </small>
           </div>
+        )}
+        {!isHSK && stages.length > 1 && (
+          <nav className={styles.stages} aria-label="Chọn chặng">
+            {stages.map((s) => (
+              <StageLink
+                key={s.key}
+                aria-current={current?.key === s.key ? "step" : undefined}
+                href={"/learn?track=" + track + "&level=" + s.level}
+              >
+                <b>Chặng {s.level}</b>
+                {s.items.every((i) => passed.has(i.id)) ? (
+                  <Check size={17} />
+                ) : (
+                  <small>{s.items.length} bài</small>
+                )}
+              </StageLink>
+            ))}
+          </nav>
         )}
         {legacy && isHSK ? (
           <Legacy
@@ -178,7 +212,7 @@ export default async function Learn({
             <div className="between mb-4">
               <h2 className="row">
                 <Route size={22} />
-                {tracks[track as keyof typeof tracks]}
+                {current?.title}
               </h2>
               <strong>
                 {completed} / {items.length} bài
@@ -188,18 +222,56 @@ export default async function Learn({
               aria-label="Tiến độ"
               value={(completed / items.length) * 100}
             />
+            {next && (
+              <div className={styles.advance}>
+                <div>
+                  <b>
+                    {completed === items.length
+                      ? "Đã qua " + current?.title
+                      : "Bạn đã biết phần này?"}
+                  </b>
+                  <p>
+                    {completed === items.length
+                      ? next.title
+                      : "Kiểm tra tích lũy để lên " + next.title + "."}
+                  </p>
+                </div>
+                {completed === items.length ? (
+                  <Link className="btn" href={"/learn/" + next.items[0].slug}>
+                    Học tiếp <ArrowRight />
+                  </Link>
+                ) : (
+                  <Link className="btn alt" href={"/advance/" + first.slug}>
+                    <ChevronsUp />
+                    Học vượt
+                  </Link>
+                )}
+              </div>
+            )}
             {items.map((l, i) => {
               const p = progress.find((p) => p.lessonId === l.id);
               return (
-                <details key={l.id} open={i === 0 || (!!p && !p.completedAt)}>
+                <details
+                  key={l.id}
+                  open={l.id === first.id || p?.status === "STARTED"}
+                >
                   <summary>
                     <span
-                      className={p?.completedAt ? "number completed" : "number"}
+                      className={
+                        passed.has(l.id) ? "number completed" : "number"
+                      }
                     >
-                      {p?.completedAt ? <Check /> : i + 1}
+                      {p?.completedAt ? (
+                        <Check />
+                      ) : p?.status === "ADVANCED" ? (
+                        <ChevronsUp />
+                      ) : (
+                        i + 1
+                      )}
                     </span>
                     <span className="grow">
                       {l.title}{" "}
+                      {p?.status === "ADVANCED" && <small>· Đã vượt </small>}
                       {l.unit.course.level && (
                         <small>· HSK {l.unit.course.level}</small>
                       )}
@@ -213,7 +285,13 @@ export default async function Learn({
                       {l.current?._count.exercises} bài tập
                     </small>
                     <Link className="btn" href={"/learn/" + l.slug}>
-                      {p?.completedAt ? "Học lại" : p ? "Học tiếp" : "Xem bài"}
+                      {p?.completedAt
+                        ? "Học lại"
+                        : p?.status === "ADVANCED"
+                          ? "Ôn lại"
+                          : p
+                            ? "Học tiếp"
+                            : "Xem bài"}
                       <ArrowRight />
                     </Link>
                   </div>
@@ -237,7 +315,7 @@ export default async function Learn({
             <ArrowRight />
           </Link>
         )}
-      </div>
+      </StagePicker>
     </>
   );
 }

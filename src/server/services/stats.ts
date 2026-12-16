@@ -6,7 +6,7 @@ export async function stats(userId: string, size = 7) {
   const { timezone } = await db.userSettings.findUniqueOrThrow({
     where: { userId },
   });
-  const [events, progress, cards, queue, open, history, answers] =
+  const [events, progress, cards, queue, open, history, answers, advance] =
     await Promise.all([
       db.activityEvent.findMany({
         where: {
@@ -14,11 +14,14 @@ export async function stats(userId: string, size = 7) {
           type: {
             in: [
               "answer",
+              "advance",
               "review",
               "write",
               "dialogue",
               "submit",
               "speak",
+              "memory-recall",
+              "memory-say",
               "translate",
             ],
           },
@@ -42,7 +45,14 @@ export async function stats(userId: string, size = 7) {
       }),
       due(userId),
       db.attempt.findFirst({
-        where: { userId, status: "OPEN", mode: "lesson" },
+        where: {
+          userId,
+          status: "OPEN",
+          mode: "lesson",
+          lesson: {
+            lesson: { progress: { none: { userId, status: "ADVANCED" } } },
+          },
+        },
         include: { lesson: { select: { title: true, lessonId: true } } },
         orderBy: { touchedAt: "desc" },
       }),
@@ -69,17 +79,36 @@ export async function stats(userId: string, size = 7) {
         },
         orderBy: { submittedAt: "asc" },
       }),
+      db.advanceRound.findFirst({
+        where: { userId, status: { in: ["OPEN", "PASSED"] } },
+        orderBy: { updatedAt: "desc" },
+        select: { slug: true, status: true, target: true },
+      }),
     ]);
   const calendar = dates(timezone, size),
     daily = new Map(
       calendar.map((date) => [date, { date, count: 0, seconds: 0 }]),
     );
   const active = new Set<string>();
+  const memory = { recalls: 0, correct: 0, spoken: 0, independent: 0 };
   for (const e of events) {
     const d = day(e.occurredAt, timezone);
     active.add(d);
     const row = daily.get(d);
     if (row) {
+      const data = e.detail;
+      if (data && typeof data === "object" && !Array.isArray(data)) {
+        if (e.type === "memory-recall") {
+          memory.recalls++;
+          if (data.result === "correct") memory.correct++;
+        }
+        if (e.type === "memory-say") {
+          memory.spoken++;
+          if (data.hint === false && data.rating === 3) memory.independent++;
+          // A scheduled rating already has one review event in the calendar.
+          if (data.scheduled === true) continue;
+        }
+      }
       row.count++;
       row.seconds += e.seconds;
     }
@@ -98,6 +127,7 @@ export async function stats(userId: string, size = 7) {
   const mastered = new Set<string>(),
     recall: boolean[] = [];
   for (const c of cards) {
+    if (c.direction === "SAY") continue;
     const logs: typeof c.logs = [];
     for (const log of c.logs) {
       if (log.rating === 0) logs.pop();
@@ -120,10 +150,15 @@ export async function stats(userId: string, size = 7) {
     calendar: [...daily.values()],
     streak: streak(active, timezone),
     skills,
+    memory,
     due: queue.length,
     open,
     history,
     done: done.map((x) => x.lesson.slug),
+    advanced: progress
+      .filter((p) => p.status === "ADVANCED")
+      .map((p) => p.lesson.slug),
+    advance,
     encountered: new Set(
       done.flatMap((p) => p.lesson.current?.words.map((x) => x.senseId) ?? []),
     ).size,

@@ -1,4 +1,5 @@
-import { db } from "@/server/repositories/db";
+import { db, type Tx } from "@/server/repositories/db";
+import { orderLessons } from "@/lib/stages";
 import { searchable, vietnamese } from "@/lib/normalization";
 import { z } from "zod";
 import { id } from "@/lib/validation";
@@ -15,8 +16,8 @@ export const wordInfo = {
   examples: { include: { audio: true } },
   source: true,
 } as const;
-export async function catalog() {
-  return db.lesson.findMany({
+export async function catalog(tx: Tx = db) {
+  const lessons = await tx.lesson.findMany({
     where: live,
     include: {
       unit: { include: { course: true } },
@@ -28,8 +29,13 @@ export async function catalog() {
         },
       },
     },
-    orderBy: [{ unit: { position: "asc" } }, { position: "asc" }],
+    orderBy: [
+      { unit: { position: "asc" } },
+      { position: "asc" },
+      { id: "asc" },
+    ],
   });
+  return orderLessons(lessons);
 }
 export async function lesson(slug: string) {
   const item = await db.lesson.findFirst({

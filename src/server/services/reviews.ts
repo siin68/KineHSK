@@ -10,7 +10,7 @@ import { check } from "./security";
 import { day } from "@/lib/clock";
 import { request } from "@/lib/validation";
 export const cardInclude = {
-  sense: { include: { word: true, examples: { take: 1 } } },
+  sense: { include: { word: true, examples: { orderBy: { id: "asc" } } } },
 } as const;
 export async function enroll(
   tx: Tx,
@@ -85,7 +85,11 @@ export async function due(userId: string, book?: string, now = new Date()) {
     id: c.id,
     version: c.version,
     direction: c.direction,
-    sense: c.sense,
+    sense: {
+      ...c.sense,
+      examples:
+        c.direction === "SAY" ? c.sense.examples : c.sense.examples.slice(0, 1),
+    },
     intervals: preview(c.stateJson, now).map((n) => +n.due - +now),
   }));
 }
@@ -99,80 +103,92 @@ export function rate(
   body: unknown,
   undo = false,
 ) {
-  const { requestId, expectedVersion, rating } = review.parse(body);
+  const input = review.parse(body);
   return db.$transaction(async (tx) => {
     await lock(tx, "reviews" + userId);
-    const card = await tx.reviewCard.findFirst({
-      where: { id: cardId, userId },
+    return applyReview(tx, userId, cardId, input, undo);
+  });
+}
+
+// Caller holds the per-learner review lock for the entire transaction.
+export async function applyReview(
+  tx: Tx,
+  userId: string,
+  cardId: string,
+  input: z.infer<typeof review>,
+  undo = false,
+) {
+  const { requestId, expectedVersion, rating } = input;
+  const card = await tx.reviewCard.findFirst({
+    where: { id: cardId, userId },
+  });
+  check(card, 404, "Không tìm thấy thẻ.");
+  const old = await tx.reviewLog.findUnique({
+    where: { cardId_requestId: { cardId, requestId } },
+  });
+  if (old) return { version: old.version, dueAt: restore(old.nextState).due };
+  check(
+    card.version === expectedVersion,
+    409,
+    "Thẻ đã thay đổi ở thiết bị khác.",
+    { version: card.version, dueAt: card.dueAt },
+  );
+  const now = new Date();
+  let next;
+  if (undo) {
+    const last = await tx.reviewLog.findFirst({
+      where: { card: { userId } },
+      orderBy: [{ reviewedAt: "desc" }, { id: "desc" }],
     });
-    check(card, 404, "Không tìm thấy thẻ.");
-    const old = await tx.reviewLog.findUnique({
-      where: { cardId_requestId: { cardId, requestId } },
-    });
-    if (old) return { version: old.version, dueAt: restore(old.nextState).due };
     check(
-      card.version === expectedVersion,
+      last &&
+        last.cardId === cardId &&
+        last.version === expectedVersion &&
+        last.rating > 0,
       409,
-      "Thẻ đã thay đổi ở thiết bị khác.",
-      { version: card.version, dueAt: card.dueAt },
+      "Chỉ hoàn tác được lần ôn mới nhất.",
     );
-    const now = new Date();
-    let next;
-    if (undo) {
-      const last = await tx.reviewLog.findFirst({
-        where: { card: { userId } },
-        orderBy: [{ reviewedAt: "desc" }, { id: "desc" }],
-      });
-      check(
-        last &&
-          last.cardId === cardId &&
-          last.version === expectedVersion &&
-          last.rating > 0,
-        409,
-        "Chỉ hoàn tác được lần ôn mới nhất.",
-      );
-      next = restore(last.previousState);
-      await tx.auditLog.create({
-        data: {
-          actor: userId,
-          target: last.id,
-          action: "undo",
-          diff: { cardId },
-        },
-      });
-      await tx.activityEvent.deleteMany({
-        where: { userId, requestId: "review-" + last.id },
-      });
-    } else {
-      check(rating && card.dueAt <= now, 409, "Thẻ chưa đến hạn.");
-      next = preview(card.stateJson, now)[rating - 1];
-    }
-    const version = expectedVersion + 1;
-    const log = await tx.reviewLog.create({
+    next = restore(last.previousState);
+    await tx.auditLog.create({
       data: {
-        cardId,
-        rating: undo ? 0 : rating!,
-        previousState: json(card.stateJson),
-        nextState: json(next),
-        requestId,
-        version,
-        reviewedAt: now,
+        actor: userId,
+        target: last.id,
+        action: "undo",
+        diff: { cardId },
       },
     });
-    await tx.reviewCard.update({
-      where: { id: cardId },
-      data: { stateJson: json(next), dueAt: next.due, version },
+    await tx.activityEvent.deleteMany({
+      where: { userId, requestId: "review-" + last.id },
     });
-    if (!undo)
-      await tx.activityEvent.create({
-        data: {
-          userId,
-          requestId: "review-" + log.id,
-          type: "review",
-          subject: card.senseId,
-          detail: { rating },
-        },
-      });
-    return { version, dueAt: next.due };
+  } else {
+    check(rating && card.dueAt <= now, 409, "Thẻ chưa đến hạn.");
+    next = preview(card.stateJson, now)[rating - 1];
+  }
+  const version = expectedVersion + 1;
+  const log = await tx.reviewLog.create({
+    data: {
+      cardId,
+      rating: undo ? 0 : rating!,
+      previousState: json(card.stateJson),
+      nextState: json(next),
+      requestId,
+      version,
+      reviewedAt: now,
+    },
   });
+  await tx.reviewCard.update({
+    where: { id: cardId },
+    data: { stateJson: json(next), dueAt: next.due, version },
+  });
+  if (!undo)
+    await tx.activityEvent.create({
+      data: {
+        userId,
+        requestId: "review-" + log.id,
+        type: "review",
+        subject: card.senseId,
+        detail: { rating },
+      },
+    });
+  return { version, dueAt: next.due };
 }

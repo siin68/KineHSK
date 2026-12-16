@@ -41,9 +41,48 @@ model User {
   progress      LessonProgress[]
   cards         ReviewCard[]
   saved         SavedWord[]
+  pronunciation PronunciationItem[]
   notes         Notebook[]
   events        ActivityEvent[]
   pinyinRounds  PinyinRound[]
+  pinyinMistakes PinyinMistake[]
+  advances      AdvanceRound[]
+}
+
+model AdvanceRound {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  requestId String
+  stage     String
+  revision  String
+  slug      String
+  target    String
+  status    String   @default("OPEN")
+  deck      Json
+  turns     Json
+  startedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, requestId])
+  @@index([userId, stage, startedAt])
+}
+
+model PinyinMistake {
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // WordSense ID or the user's PronunciationItem ID for a standalone syllable.
+  cardId        String
+  characterOnly Boolean   @default(false)
+  wrong         Int       @default(0)
+  skips         Int       @default(0)
+  toneErrors    Int       @default(0)
+  needsTone     Boolean   @default(false)
+  lastMissAt    DateTime  @default(now())
+  resolvedAt    DateTime?
+
+  @@id([userId, cardId])
+  @@index([userId, resolvedAt, lastMissAt])
 }
 
 model PinyinRound {
@@ -111,6 +150,7 @@ model UserSettings {
   showPinyin       Boolean @default(true)
   track            String  @default("daily")
   goal             String  @default("Giao tiếp")
+  goals            String[] @default(["Giao tiếp"])
   knownPinyin      Boolean @default(false)
   onboarding       Int     @default(0)
 }
@@ -221,6 +261,7 @@ model WordSense {
   lessons          LessonWord[]
   cards            ReviewCard[]
   saved            SavedWord[]
+  pronunciation    PronunciationItem[]
   items            NotebookItem[]
 
   @@unique([wordId, pinyin, meaningVi])
@@ -438,6 +479,29 @@ model ReviewLog {
 
   @@unique([cardId, requestId])
   @@unique([cardId, version])
+}
+
+model PronunciationItem {
+  id             String     @id @default(cuid())
+  userId         String
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  senseId        String?
+  sense          WordSense? @relation(fields: [senseId], references: [id], onDelete: SetNull)
+  hanzi          String
+  pinyin         String
+  sentence       String?
+  sentencePinyin String?
+  translationVi  String?
+  misses         Int
+  soundMisses    Int
+  toneMisses     Int
+  toneSlots      Int[]
+  streak         Int        @default(0)
+  lastMissAt     DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@unique([userId, hanzi, pinyin])
+  @@index([userId, streak, misses])
 }
 
 model SavedWord {

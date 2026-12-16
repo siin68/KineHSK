@@ -1,13 +1,16 @@
 // Estimate the fundamental frequency from the first pronounced peak of
 // normalized autocorrelation. Omit unvoiced frames and silence.
-export function pitchContour(samples: Float32Array, rate: number) {
+export function pitchContour(
+  samples: Float32Array,
+  rate: number,
+  detail = false,
+) {
   const step = Math.max(1, Math.floor(rate / 8000)),
     hz = rate / step;
   const length = Math.ceil(hz * 0.045),
-    hop = Math.max(
-      Math.floor(hz * 0.02),
-      Math.ceil(samples.length / step / 450),
-    );
+    hop = detail
+      ? Math.round(hz * 0.01)
+      : Math.max(Math.floor(hz * 0.02), Math.ceil(samples.length / step / 450));
   const start = Math.floor(hz / 480),
     end = Math.ceil(hz / 72);
   const frame = new Float32Array(length),

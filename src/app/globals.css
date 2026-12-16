@@ -908,20 +908,6 @@ details > p {
   background: var(--mint);
   color: var(--jade);
 }
-.setup .panel {
-  margin-block: 5vh;
-  padding: clamp(24px, 4vw, 44px);
-  gap: 24px;
-}
-.setup .option {
-  min-height: 84px;
-}
-.setup .option svg:first-child {
-  color: var(--primary);
-}
-.setup .option[aria-pressed="true"] {
-  box-shadow: 0 4px 16px #be34230c;
-}
 .week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -1001,6 +987,30 @@ details > p {
   display: flex;
   align-items: center;
   gap: 16px;
+}
+.focus .jump {
+  padding: 10px 14px;
+  gap: 5px;
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  .focus header.with-advance {
+    gap: 6px;
+  }
+  .focus .jump {
+    font-size: 0.8rem;
+    padding: 9px;
+  }
+  .with-advance small {
+    display: block;
+    font-size: 0.76rem;
+    margin-bottom: 4px;
+  }
+}
+@media (max-width: 359px) {
+  .focus .jump svg {
+    display: none;
+  }
 }
 .focus footer {
   margin-top: auto;
@@ -1199,9 +1209,6 @@ th {
     gap: 0;
     flex: none;
   }
-  .dashboard .course-progress {
-    padding-top: 10px;
-  }
   .today {
     display: none;
   }
@@ -1219,19 +1226,6 @@ th {
   .lessons details[open] p,
   .lessons details[open] .between {
     padding-left: 0;
-  }
-  .setup .panel {
-    margin-top: 2vh;
-    padding: 18px;
-    gap: 18px;
-  }
-  .setup .option {
-    min-height: 68px;
-    font-size: 0.88rem;
-    gap: 6px;
-  }
-  .setup .row {
-    gap: 4px;
   }
 
   .section {

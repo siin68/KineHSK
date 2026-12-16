@@ -3,9 +3,11 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { create } from "zustand";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { CheckCircle2, Flag, Info, X, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronsUp, Flag, Info, X, XCircle } from "lucide-react";
+import type { advanceLink } from "@/lib/stages";
 import { api, ApiError, message } from "@/lib/client";
 import { AudioButton } from "./audio";
+import { AnswerReview } from "./answer-review";
 import { Progress } from "@/components/ui/progress";
 import { ThemeToggle } from "@/components/providers";
 import { local } from "./local";
@@ -93,9 +95,11 @@ function Input({
 export function Player({
   data,
   userId,
+  advance,
 }: {
   data: SessionView;
   userId: string;
+  advance?: ReturnType<typeof advanceLink>;
 }) {
   const [items, update] = useState(data.items),
     [cursor, move] = useState(data.cursor),
@@ -327,7 +331,7 @@ export function Player({
   const answered = items.filter((x) => x.answered).length;
   return (
     <main className="focus">
-      <header>
+      <header className={advance ? "with-advance" : ""}>
         <button
           className="icon"
           aria-label="Thoát và lưu"
@@ -350,6 +354,16 @@ export function Player({
             {Math.floor(remaining / 60)}:
             {String(remaining % 60).padStart(2, "0")}
           </strong>
+        )}
+        {advance && (
+          <button
+            className="btn alt jump"
+            disabled={busy || conflict || !!failed}
+            title={"Học vượt lên " + advance.next}
+            onClick={() => router.push(advance.href)}
+          >
+            <ChevronsUp /> Học vượt
+          </button>
         )}
         <ThemeToggle />
       </header>
@@ -453,6 +467,7 @@ export function Player({
               </h2>
               {feedback.senseId && <Save id={feedback.senseId} />}
             </div>
+            {feedback.correct === false && <AnswerReview item={item} />}
             <h3>{feedback.solution}</h3>
             <div>{feedback.explanation}</div>
             {feedback.example && <p>{feedback.example}</p>}

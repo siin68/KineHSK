@@ -1,0 +1,73 @@
+.browser {
+  position: relative;
+}
+.browser [inert] {
+  opacity: 0.55;
+}
+.wait {
+  z-index: 2;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.9rem;
+  padding: 10px 18px;
+  background: var(--foreground);
+  color: var(--card);
+  border-radius: 24px;
+  white-space: nowrap;
+}
+.stages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 10px;
+}
+.stages a,
+.advance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 15px;
+}
+.stages a {
+  padding: 14px;
+  font-size: 0.9rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.stages a:hover {
+  border-color: var(--primary);
+}
+.stages [aria-current] {
+  background: var(--tint);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.advance {
+  background: var(--background);
+  border: 1px solid var(--border);
+  padding: 14px 18px;
+  margin: 20px 0 4px;
+}
+.advance a {
+  flex: none;
+}
+.advance p {
+  font-size: 0.87rem;
+}
+@media (max-width: 560px) {
+  .advance {
+    padding: 14px;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .stages {
+    gap: 8px;
+  }
+  .stages a {
+    padding: 12px;
+    gap: 6px;
+  }
+}

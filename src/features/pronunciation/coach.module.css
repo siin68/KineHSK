@@ -1,0 +1,222 @@
+.coach {
+  display: grid;
+  gap: 6px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  padding: 12px 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  text-align: left;
+}
+.coach .toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  width: 100%;
+  text-align: left;
+  font-size: 0.95rem;
+}
+.toggle svg {
+  color: var(--jade);
+  flex-shrink: 0;
+}
+.toggle span {
+  display: flex;
+  width: 42px;
+  border-radius: 16px;
+  padding: 3px;
+  background: var(--muted-foreground);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.toggle span:after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 100%;
+  background: var(--card);
+}
+.toggle[aria-checked="true"] span {
+  background: var(--jade);
+  justify-content: flex-end;
+}
+.results,
+.detail,
+.warning {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.results {
+  border-top: 1px solid var(--border);
+  padding-block: 14px 4px;
+}
+.results small[role],
+.results small span {
+  color: var(--foreground);
+  font-size: 1rem;
+}
+.scores,
+.tiles,
+.reading,
+.kicker,
+.trace {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.scores b {
+  font-size: 0.84rem;
+  border-radius: 9px;
+  padding: 7px 10px;
+  color: var(--jade);
+  background: var(--mint);
+}
+.scores b + b {
+  background: var(--sky);
+  color: var(--indigo);
+}
+.tiles {
+  gap: 9px;
+}
+.tiles button {
+  min-width: 74px;
+  flex: 1 0 auto;
+  max-width: 126px;
+  display: grid;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 7px 6px;
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+.tiles button span[lang] {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 500;
+}
+.tiles button b {
+  font-size: 0.91rem;
+}
+.tiles [data-state="warn"],
+.detail[data-issue="true"],
+.warning {
+  color: var(--amber);
+  background: var(--sand);
+}
+.tiles [data-state="ok"] {
+  color: var(--jade);
+  background: var(--mint);
+}
+.tiles button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.tiles button:hover {
+  border-color: currentColor;
+}
+.detail,
+.warning {
+  border-radius: 14px;
+  padding: 16px;
+}
+.detail {
+  background: var(--muted);
+  gap: 9px;
+}
+.detail p,
+.trace {
+  color: var(--foreground);
+  font-size: 0.92rem;
+}
+.kicker,
+.reading span {
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+.reading {
+  gap: 10px;
+  color: var(--foreground);
+  font-size: 1.1rem;
+}
+.reading b[lang] {
+  font-size: 1.8rem;
+  line-height: 1.4;
+}
+.trace svg {
+  width: 120px;
+  max-width: 100%;
+  color: var(--jade);
+  border-radius: 8px;
+  background: var(--card);
+}
+.trace span {
+  flex: 1 1 120px;
+  font-size: 0.85rem;
+}
+.detail :global(.row) {
+  gap: 9px;
+  margin-top: 5px;
+}
+.practice {
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
+.practice summary {
+  padding: 10px 0;
+  color: var(--jade);
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (max-width: 510px) {
+  .coach {
+    padding: 10px;
+  }
+  .coach .toggle {
+    font-size: 0.84rem;
+    gap: 7px;
+  }
+  .tiles {
+    gap: 6px;
+  }
+  .tiles button {
+    min-width: 62px;
+    font-size: 0.69rem;
+  }
+  .detail {
+    padding: 12px;
+  }
+  .detail :global(.btn) {
+    padding: 9px 12px;
+    font-size: 0.84rem;
+  }
+  .scores {
+    gap: 5px;
+  }
+  .scores b {
+    font-size: 0.76rem;
+    padding: 6px;
+  }
+}
+.receipt {
+  display: grid;
+  gap: 4px;
+  color: var(--jade);
+  background: var(--mint);
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 0.89rem;
+}
+.receipt b {
+  font-size: 1.1rem;
+}
+.receipt a:global(.textlink) {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { api, download, message } from "@/lib/client";
 import { GoogleButton } from "./google";
 import { Heading } from "@/components/common";
+import { GoalPicker } from "@/components/goal-picker";
 import { voices } from "@/features/lesson/mandarin";
 import { Logout } from "@/features/lesson/actions";
 import { purge } from "@/features/lesson/local";
@@ -86,6 +87,7 @@ export function Settings({
           className="panel stack"
           onSubmit={(e) => {
             e.preventDefault();
+            if (!v.goals.length || saving) return;
             void run(async () => {
               const payload = Object.fromEntries(
                 Object.entries(v).filter(([key]) => key !== "userId"),
@@ -97,10 +99,22 @@ export function Settings({
             });
           }}
         >
-          <h2>Kế hoạch học</h2>
+          <div id="goals">
+            <h2>Kế hoạch học</h2>
+            <p>Chọn một hoặc nhiều mục tiêu để nhận gợi ý bài học.</p>
+          </div>
+          <GoalPicker
+            value={v.goals}
+            compact
+            disabled={saving}
+            onChange={(goals) => set({ ...v, goals, goal: goals[0] ?? v.goal })}
+          />
+          {!v.goals.length && (
+            <p role="alert">Chọn ít nhất một mục tiêu để lưu.</p>
+          )}
           <div className="cols">
             <label>
-              Lộ trình
+              Lộ trình ưu tiên
               <select
                 value={v.track}
                 onChange={(e) => set({ ...v, track: e.target.value })}
@@ -211,7 +225,7 @@ export function Settings({
             Hiện Pinyin khi học
           </label>
           <div className="row">
-            <button className="btn" disabled={saving}>
+            <button className="btn" disabled={saving || !v.goals.length}>
               Lưu cài đặt
             </button>
             <button
@@ -229,6 +243,8 @@ export function Settings({
                   voice: "",
                   timezone: "Asia/Ho_Chi_Minh",
                   track: "daily",
+                  goal: "Giao tiếp",
+                  goals: ["Giao tiếp"],
                 })
               }
             >

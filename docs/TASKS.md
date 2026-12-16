@@ -56,7 +56,7 @@ Các mã UI tương ứng trang 30–54. Mọi màn cần trạng thái chờ, r
 
 ## Trò chơi bổ sung ngày 15/12/2026
 
-- [x] Chỉ dùng từ đã học. Xác minh thẻ đã lưu, đã ôn, hoàn tác, học nhanh và cách ly tài khoản.
+- [x] Chế độ mặc định chỉ dùng từ đã học. Xác minh thẻ đã lưu, đã ôn, hoàn tác, học nhanh và cách ly tài khoản.
 - [x] Gõ không dấu bằng bàn phím Latin cho toàn bộ 270 mục, hỗ trợ phím v và số thanh tùy chọn.
 - [x] Giới hạn 30, 60, 120 giây, kiểm tra quyền, phiên bản, nộp lặp, bỏ qua, từ chưa kịp gõ và hạn máy chủ.
 - [x] Thử [luồng chơi trên Chrome](../tests/e2e/pinyin.spec.ts), kiểm tra sáng tối và năm chiều rộng. Mô phỏng chạm ở 360 × 420 và mất phản hồi sau khi chấm.
@@ -65,6 +65,63 @@ Các mã UI tương ứng trang 30–54. Mọi màn cần trạng thái chờ, r
 - [x] [Tắt Web Speech trên Chrome](../tests/e2e/mandarin.spec.ts), nghe 5 thẻ và kiểm tra tín hiệu của 496 tệp. Kiểm tra thông báo khi cả tệp và giọng thiết bị đều không khả dụng.
 - [x] [Menu cảm ứng](../tests/e2e/mobile-menu.spec.ts) mở từ dưới, đóng và chuyển vào trò chơi, kiểm tra quyền của khách. Giữ năm lối tắt của phòng học.
 - [x] [Gõ trực tiếp trong trò chơi](../tests/e2e/pinyin.spec.ts), đổi bàn phím, thay thế vùng chọn, xóa chữ, gõ số thanh và xoay ngang khi đang chơi. Kiểm tra hiển thị đồng hồ và nút gửi, bỏ qua ở 320 × 568.
+
+## Học theo mục tiêu · 16/12/2026
+
+- [x] Chọn từ một đến bốn mục tiêu. Lưu, mở lại, chọn một lộ trình ưu tiên và thay đổi trong Cài đặt.
+- [x] Đồng bộ với bản sao v1, giữ dữ liệu riêng theo tài khoản, kiểm tra theo [dịch vụ](../tests/integration/server.test.ts).
+- [x] Kiểm tra gợi ý bài dở, loại lộ trình lặp, chuyển sang mục tiêu khác khi học hết bài bằng [kiểm thử đơn vị](../tests/unit/plan.test.ts).
+- [x] Đổi chiều thẻ, ẩn Pinyin, chuyển qua danh sách, tự nhớ từ, học lại nhóm khó và thêm riêng vào lịch ôn trong [kiểm thử trình duyệt](../tests/e2e/plan.spec.ts).
+- [x] Đối chiếu đáp án sai khi làm bài và sau khi nộp. Kiểm tra tràn ngang, quét axe và xác nhận nút Tiếp tục hiển thị đầy đủ ở 320 × 660 và 390 × 844.
+- [ ] Kiểm thử trên iOS và Android thật.
+
+## Học vượt · 16/12/2026
+
+- [x] Chia HSK theo cấp của bài đã công bố, giữ HSK 2.0 riêng, chia ba lộ trình thực hành thành chặng và xác định cấp kế tiếp cho phần nền tảng.
+- [x] Truy cập từ lộ trình, trang bài học, câu đang làm. Kiểm tra đề HSK 1, HSK 2, Nhà máy, cấp cuối và độ phủ tích lũy.
+- [x] Chấm từng lựa chọn trên máy chủ, chặn trả lời hộ, sai phiên bản, nhảy câu và gửi trùng. Kiểm tra trường hợp sai câu thứ ba ngay cuối đề.
+- [x] Tải lại giữa lượt, dừng, quay lại đúng câu của bài cũ, thử lại, ghi nhận vượt với hai lỗi, chuyển tới bài mới và hiển thị trong Phòng học.
+- [ ] Thử trên iOS và Android thật. Đánh giá thêm thời gian làm đề dài với học viên.
+
+## Nhớ từ, nói câu · 16/12/2026
+
+- [x] [Đối chiếu nghiên cứu về học ngoại ngữ](MEMORY.md), xác định kỹ năng cần tập và giới hạn phép đo.
+- [x] Kiểm tra 27 bài với 270 mục từ, câu nghe, 81 tình huống và khung câu có Pinyin.
+- [x] Chấp nhận gõ Latin, Pinyin đánh dấu, số thanh hoặc chữ Hán. Phản hồi riêng khi sai thanh, sai từ hoặc chưa nhớ.
+- [x] Giấu mẫu khi nói, có gợi ý, thu và nghe lại cục bộ tùy chọn. Cho phép học khi không có micro và luyện riêng từ khó.
+- [x] Tách lịch nói khỏi thẻ đọc, kiểm tra gửi lại, truy cập chéo, ôn trước hạn, khôi phục trong tab, tiến độ và tự đánh giá.
+- [ ] Kiểm định ngôn ngữ với giáo viên độc lập, thử trên thiết bị di động thật và đo mức ghi nhớ sau khoảng cách dài với người học.
+
+## Chấm phát âm · 16/12/2026
+
+- [x] Kiểm tra engine, peer, giấy phép và mã băm gói tiếng Trung. Tải khi bật, giữ lựa chọn trong tab.
+- [x] Đối chiếu âm đọc, âm thiếu, thừa, khác và đồng âm. Xử lý biến điệu, thanh nhẹ, đuôi âm liền kề, tín hiệu quá ngắn hoặc gián đoạn.
+- [x] Gắn vào Luyện nói, Hội thoại, thẻ ôn nói, lượt học từ và luyện nói trong bài Nhớ từ. Giữ mẫu ẩn trước khi đối chiếu.
+- [x] Kiểm tra bằng MP3 tiếng Trung trong Chrome, xem góp ý, nghe lại, xóa bản ghi, từ sai và thanh sai. Không tự tạo điểm thi từ nhận diện.
+- [ ] Đánh giá tỷ lệ báo sai và bỏ sót với người học thật, thử môi trường nhiều tiếng nền, iOS và Android thật.
+
+## Sổ tay và luyện lại · 16/12/2026
+
+- [x] Bảo toàn từ đã lưu, thêm trái tim trên thẻ từ, hiện số lượng và mở thẻ ôn riêng trong Sổ tay. Xác nhận trước khi xóa ghi chú gắn với từ.
+- [x] Lưu theo hồ sơ, tách lỗi âm và thanh, gom nhiều chữ theo từ, ưu tiên từ sai nhiều, lưu cả câu mẫu để luyện lại.
+- [x] Kiểm tra chuỗi đúng, lần chưa rõ, sai lại, từ đã sửa, phát lại yêu cầu trùng, khác tài khoản, sai phiên bản và dữ liệu xuất trên PostgreSQL riêng.
+- [x] Kiểm tra qua Chrome với âm thanh mẫu, lọc lỗi, tải lại giữa hai lượt đúng, từ đã sửa và học từ yêu thích.
+- [ ] Thử với người học trên điện thoại thật và đo mức độ chính xác của nhãn lỗi khi có tiếng nền.
+
+## Chơi Pinyin từ Sổ tay · 16/12/2026
+
+- [x] Tìm và chọn từng từ hoặc cả kết quả lọc, trộn Yêu thích với Cần sửa, loại mục trùng và chỉnh lại danh sách.
+- [x] Kiểm tra chủ sở hữu, nguồn của từng mục, từ đã sửa, từ đã bỏ thích và yêu cầu trùng. Giữ nguyên bộ khi đang chơi, kiểm tra lại trước ván mới.
+- [x] Thử chơi với bộ ba từ, tải lại, chơi lại, đổi sang một từ và bật số thanh. Xác minh lịch sử sai và kho từ đã học giữ nguyên.
+- [ ] Kiểm tra thao tác chọn danh sách dài với bàn phím và màn hình cảm ứng trên thiết bị thật.
+
+## Gõ lại từ sai · 16/12/2026
+
+- [x] [Khôi phục lịch sử](../prisma/migrations/202612160004_pinyin_mistakes/migration.sql) trong DB cục bộ và kiểm thử trên DB riêng. Không ghi lỗi cho thẻ chưa gặp.
+- [x] Lưu ngay khi chấm, kiểm tra nộp lặp, hạn, cách ly tài khoản, bỏ qua, gõ sai chữ, sai thanh, sửa một lần và mắc lỗi trở lại.
+- [x] Từ kết quả có thể gõ lại ngay các từ vừa sai. Từ Sổ tay có thể lọc, chọn riêng hoặc kết hợp với hai nguồn cũ. Tự bật số thanh khi chọn lỗi thanh từ mục Gõ lại.
+- [x] Thử thoát khi đang chơi, mở lại danh sách, chọn một từ sai thanh rồi gõ đúng các từ còn lại bằng phím Latin.
+- [ ] Thử thiết bị di động vật lý với bàn phím tiếng Việt.
 
 ## Bằng chứng theo nhóm
 

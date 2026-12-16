@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 import { labels } from "@/features/lesson/model";
 import { Begin, Enroll } from "@/features/lesson/actions";
 import { catalog } from "@/server/services/catalog";
-import { CheckCircle2, Gamepad2 } from "lucide-react";
+import { ChevronDown, Gamepad2, ArrowRight } from "lucide-react";
+import { Speech } from "lucide-react";
+import { AnswerReview } from "@/features/lesson/answer-review";
+import { AudioButton } from "@/features/lesson/audio";
+import styles from "./result.module.css";
 export default async function Result({
   params,
 }: {
@@ -28,23 +32,47 @@ export default async function Result({
   const phonetics = data.items.filter((i) =>
     ["tone", "pinyin"].includes(i.prompt.type),
   );
+  const correct = data.items.filter((i) => i.feedback?.correct === true).length;
+  const neutral = data.items.length - correct - wrong.length;
   const sound =
+    phonetics.length > 0 &&
     phonetics.filter((x) => x.feedback?.correct).length >=
-    phonetics.length * 0.75;
+      phonetics.length * 0.75;
   return (
-    <main className="focus">
-      <section className="panel task stack">
-        <CheckCircle2 size={42} className="text-primary" />
-        <h1>{data.title}</h1>
-        <div className="big">
-          {data.score === null ? "Tự đánh giá" : data.score + " / 100"}
+    <main className={"focus " + styles.result}>
+      <section className={"panel stack " + styles.summary}>
+        <div className={styles.head}>
+          {data.score !== null && (
+            <div
+              className={styles.score}
+              data-pass={passed}
+              style={{ "--score": data.score + "%" } as React.CSSProperties}
+            >
+              <div>
+                <b>{data.score}</b> / 100
+              </div>
+            </div>
+          )}
+          <div>
+            <div className="eyebrow">
+              {data.score === null ? "Tự đánh giá" : "Kết quả của bạn"}
+            </div>
+            <h1>{data.title}</h1>
+            <div className={styles.tally}>
+              <b>{correct} đúng</b>
+              <b>{wrong.length} cần ôn</b>
+              {neutral > 0 && <span>{neutral} không tính điểm</span>}
+            </div>
+          </div>
         </div>
         <p>
           {placement
             ? "Kết quả định hướng, không thay thế chứng chỉ HSK."
-            : passed
-              ? "Bạn đã đạt mục tiêu 80% của bài luyện."
-              : "Bạn có thể luyện lại bất cứ lúc nào. Mốc gợi ý là 80%."}
+            : data.score === null
+              ? "Lượt luyện này không tính điểm."
+              : passed
+                ? "Bạn đã đạt mục tiêu 80% của bài luyện."
+                : "Bạn có thể luyện lại bất cứ lúc nào. Mốc gợi ý là 80%."}
         </p>
         {placement && (
           <>
@@ -61,25 +89,37 @@ export default async function Result({
             </Link>
           </>
         )}
-        <div className="rail">
-          {[...new Set(data.items.map((x) => x.prompt.type))].map((type) => {
-            const set = data.items.filter(
-              (x) => x.prompt.type === type && x.feedback?.correct !== null,
-            );
-            return (
-              <span className="chip" key={type}>
-                {labels[type]} ·{" "}
-                {set.length
-                  ? set.filter((x) => x.feedback?.correct).length +
-                    "/" +
-                    set.length
-                  : "Không tính"}
-              </span>
-            );
-          })}
-        </div>
+        <details className={styles.skills}>
+          <summary>
+            Chi tiết từng kỹ năng <ChevronDown size={18} />
+          </summary>
+          <div className="rail">
+            {[...new Set(data.items.map((x) => x.prompt.type))].map((type) => {
+              const set = data.items.filter(
+                (x) => x.prompt.type === type && x.feedback?.correct !== null,
+              );
+              return (
+                <span
+                  className={
+                    set.length && set.every((x) => x.feedback?.correct)
+                      ? styles.complete
+                      : "chip"
+                  }
+                  key={type}
+                >
+                  {labels[type]} ·{" "}
+                  {set.length
+                    ? set.filter((x) => x.feedback?.correct).length +
+                      "/" +
+                      set.length
+                    : "Không tính"}
+                </span>
+              );
+            })}
+          </div>
+        </details>
       </section>
-      <div className="row">
+      <div className={styles.actions}>
         {data.slug && wrong.length > 0 && (
           <Begin
             lessonId={data.slug}
@@ -88,12 +128,15 @@ export default async function Result({
             label="Ôn câu sai"
           />
         )}
-        {ids.length > 0 && <Enroll ids={[...new Set(ids)]} compact />}
         {next && (
-          <Link href={"/learn/" + next.slug} className="btn">
-            Bài tiếp theo
+          <Link
+            href={"/learn/" + next.slug}
+            className={wrong.length ? "btn outline" : "btn"}
+          >
+            Bài tiếp theo <ArrowRight />
           </Link>
         )}
+        {ids.length > 0 && <Enroll ids={[...new Set(ids)]} compact />}
         <Link
           className="btn outline"
           href={
@@ -110,6 +153,11 @@ export default async function Result({
           Ôn thẻ
         </Link>
         {data.slug && (
+          <Link className="btn outline" href={"/memory/" + data.slug}>
+            <Speech /> Nhớ từ, nói câu
+          </Link>
+        )}
+        {data.slug && (
           <Link className="btn alt" href="/games/pinyin">
             <Gamepad2 /> Thắp đèn Pinyin
           </Link>
@@ -118,24 +166,45 @@ export default async function Result({
           Hôm nay
         </Link>
       </div>
-      <div className="panel mb-8">
+      <div className={"panel mb-8 " + styles.answers}>
         <h2>Xem lại đáp án</h2>
-        {data.items.map((q, i) => (
-          <details key={q.id} open={q.feedback?.correct === false}>
-            <summary>
-              {i + 1}. {q.prompt.question} ·{" "}
-              {q.feedback?.correct === null
-                ? "Không tính"
-                : q.feedback?.correct
-                  ? "Đúng"
-                  : "Cần ôn"}
-            </summary>
-            <p>
-              {q.prompt.cue} · {q.feedback?.solution}
-            </p>
-            <p>{q.feedback?.explanation}</p>
-          </details>
-        ))}
+        {!!wrong.length && <p>Các câu cần ôn được xếp trước.</p>}
+        {data.items
+          .map((q, i) => ({ q, i }))
+          .sort(
+            (a, b) =>
+              Number(b.q.feedback?.correct === false) -
+              Number(a.q.feedback?.correct === false),
+          )
+          .map(({ q, i }) => (
+            <details key={q.id} open={q.feedback?.correct === false}>
+              <summary>
+                <span>
+                  {i + 1}. {q.prompt.question}
+                </span>
+                <span data-correct={String(q.feedback?.correct)}>
+                  {q.feedback?.correct === null
+                    ? "Không tính"
+                    : q.feedback?.correct
+                      ? "Đúng"
+                      : "Cần ôn"}
+                  <ChevronDown size={16} />
+                </span>
+              </summary>
+              {q.prompt.type === "audio" ? (
+                <div className="row">
+                  <b lang="zh">{q.prompt.audio}</b>
+                  <AudioButton text={q.prompt.audio} />
+                </div>
+              ) : (
+                q.prompt.cue && <b>{q.prompt.cue}</b>
+              )}
+              {q.feedback?.correct === false && <AnswerReview item={q} />}
+              <div className={styles.solution}>{q.feedback?.solution}</div>
+              <p>{q.feedback?.explanation}</p>
+              {q.feedback?.example && <p>{q.feedback.example}</p>}
+            </details>
+          ))}
       </div>
     </main>
   );

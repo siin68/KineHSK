@@ -25,6 +25,15 @@ export const tracks = {
   office: "Văn phòng",
   factory: "Nhà máy",
 };
+export const goals = ["Giao tiếp", "Thi HSK", "Đi làm", "Nhà máy"] as const;
+export type Goal = (typeof goals)[number];
+export const goalTracks = {
+  "Giao tiếp": "daily",
+  "Thi HSK": "hsk",
+  "Đi làm": "office",
+  "Nhà máy": "factory",
+} as const satisfies Record<Goal, keyof typeof tracks>;
+
 export const settings = z
   .strictObject({
     dailyGoalMinutes: z.union([
@@ -52,10 +61,24 @@ export const settings = z
     knownPinyin: z.boolean(),
     track: z.enum(["daily", "pinyin", "hsk", "hanzi", "office", "factory"]),
     goal: z.string().trim().min(1).max(60),
+    goals: z
+      .array(z.enum(goals))
+      .min(1)
+      .max(goals.length)
+      .refine((values) => new Set(values).size === values.length),
     newLimit: z.int().min(5).max(20),
     onboarding: z.int().min(0).max(4),
   })
-  .partial();
+  .partial()
+  .transform((data) => {
+    // Đồng bộ mục tiêu đầu tiên với ứng dụng và bản sao v1 chỉ có goal.
+    if (data.goals) return { ...data, goal: data.goals[0] };
+    if (data.goal) {
+      const match = goals.find((g) => g === data.goal);
+      return { ...data, goals: [match ?? goals[0]] };
+    }
+    return data;
+  });
 export function safeReturn(raw?: string) {
   if (!raw || !/^\/(?![\/\\])[\w\-\u3400-\u9fff%/?&=.]*$/u.test(raw))
     return "/dashboard";

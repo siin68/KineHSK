@@ -37,5 +37,12 @@ Phân biệt kiểm tra biên soạn kỹ thuật và thẩm định sư phạm 
 | Thắp đèn Pinyin | Thêm [trò chơi](GAME.md) cho phiên khách và người đã đăng ký. Mặc định gõ chữ Latin không dấu, có thể luyện thanh bằng số. | Trò chơi cần kết nối. Cần kiểm tra thêm bàn phím ảo trên điện thoại thật. |
 | Phát âm | Bổ sung [MP3 cục bộ](AUDIO.md) và chuyển nguồn khi trình duyệt không có giọng Quan thoại. Kiểm tra thẻ 我 và toàn bộ tệp của bộ bài. | Thẩm định thanh điệu và ngắt câu với giáo viên. |
 | Giao diện cảm ứng | Đưa trò chơi lên gần đầu Phòng học, mở menu từ cạnh dưới, làm rõ thẻ học nhanh và điều khiển nghe. Bổ sung [bàn phím Latin](GAME.md) và bố cục theo hướng cầm máy. | Kiểm tra bàn phím hệ thống và thao tác chạm trực tiếp trên iOS, Android. |
+| Kế hoạch cá nhân và tự ôn | Chọn nhiều mục tiêu, lưu từng bước, đổi lộ trình ưu tiên, học với thẻ hai chiều và so sánh đáp án. Kiểm tra bản sao cũ, bài dở và lịch ôn riêng. | Kiểm tra trên điện thoại thật và đánh giá khả năng ghi nhớ với người học. |
+| Học vượt | Sắp xếp bài theo cấp, cho phép kiểm tra tích lũy ngay trong bài. Dừng tại lỗi thứ ba và lưu tiến độ vượt riêng. | Đánh giá độ khó các chặng thực hành với người học. Quy mô đề phụ thuộc vào học liệu đã xuất bản. |
+| [Nhớ từ, nói câu](MEMORY.md) | Học từ trong câu, tự điền, tự nói, vận dụng theo tình huống và ôn câu theo lịch riêng. | Giáo viên kiểm định 81 khung câu. Đánh giá khả năng nhớ và chuyển sang tình huống mới sau một ngày và một tuần. |
+| [Chấm phát âm](PRONUNCIATION.md) | Tải theo lựa chọn, nhận dạng cục bộ, so từng âm, đo cao độ, nghe đoạn cần sửa và thử lại. | Thử mic thật, giọng người Việt và thẩm định ngưỡng cảnh báo với giáo viên. |
+| [Sổ tay và luyện lại](PRONUNCIATION.md#sổ-tay) | Lưu từ yêu thích và ôn thẻ, xếp ưu tiên theo số lần sai âm hoặc thanh, luyện từ hoặc câu đến khi đúng hai lượt liên tiếp. | Theo dõi khả năng tự sửa của người học thật và xác nhận mức phù hợp của hai lượt đúng. |
+| [Chơi Pinyin từ Sổ tay](GAME.md#chọn-từ-trong-sổ-tay) | Chọn từng từ hoặc cả kết quả tìm kiếm, trộn hai nguồn cá nhân, kiểm tra đúng tài khoản rồi chơi lại hoặc đổi bộ. | Kiểm tra thao tác với danh sách dài trên điện thoại thật. |
+| [Gõ lại từ sai](GAME.md#gõ-lại-từ-sai) | Khôi phục lỗi từ các ván cũ, ghi từng lượt, cho chọn lại từ sai hoặc bỏ qua, kiểm tra lại thanh nếu từng gõ sai thanh. | Thử thao tác trên điện thoại vật lý và theo dõi kết quả ghi nhớ sau khi gõ lại. |
 
 Kết quả chi tiết và các điều kiện chưa đạt được duy trì trong [báo cáo](TEST_REPORT.md).

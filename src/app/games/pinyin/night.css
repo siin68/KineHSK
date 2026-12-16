@@ -211,6 +211,15 @@
 .lobby p {
   text-wrap: balance;
 }
+.notebook-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 18px;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 6px;
+}
 .game-meta {
   padding-bottom: 16px;
   border-bottom: 1px solid var(--border);
@@ -790,6 +799,42 @@
 }
 .game-stats b {
   font-size: 1.4rem;
+}
+.typing-recap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-radius: 16px;
+  padding: 12px 14px;
+  margin-top: 14px;
+  background: var(--mint);
+  color: var(--jade);
+  text-align: left;
+  font-size: 0.9rem;
+}
+.typing-recap a {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 700;
+  gap: 5px;
+  min-height: 30px;
+}
+.typing-recap .btn {
+  background: var(--jade);
+  color: var(--card);
+  font-size: 0.88rem;
+  padding-inline: 14px;
+}
+.typing-recap .btn:hover:not(:disabled) {
+  background: var(--jade);
+  filter: brightness(1.06);
+}
+.lobby .tone-reminder {
+  margin-top: 12px;
+  font-size: 0.86rem;
+  color: var(--foreground);
 }
 .result-actions {
   display: flex;

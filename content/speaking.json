@@ -1,0 +1,623 @@
+{
+  "chao-hoi": [
+    {
+      "term": "我",
+      "task": "Lần đầu gặp bạn cùng lớp, hãy giới thiệu tên của mình.",
+      "frame": "我叫…。",
+      "pinyin": "Wǒ jiào…",
+      "tip": "Thay chỗ trống bằng tên bạn. Nếu bạn tên An, hãy thử nói “Wǒ jiào An”."
+    },
+    {
+      "term": "叫",
+      "task": "Bạn vừa làm quen với một đồng nghiệp. Hỏi người ấy tên gì.",
+      "frame": "你叫什么…？",
+      "pinyin": "Nǐ jiào shénme…?",
+      "tip": "Thêm từ “tên” ở cuối câu hỏi."
+    },
+    {
+      "term": "认识",
+      "task": "Bạn vừa được giới thiệu với một người bạn mới. Nói rằng bạn rất vui được làm quen.",
+      "frame": "很高兴认识…。",
+      "pinyin": "Hěn gāoxìng rènshi…",
+      "tip": "Chọn cách xưng hô với người đối diện."
+    }
+  ],
+  "thanh-dieu": [
+    {
+      "term": "妈",
+      "task": "Tưởng tượng bạn vừa về đến nhà. Hãy cất tiếng chào mẹ.",
+      "frame": "妈，我…了！",
+      "pinyin": "Mā, wǒ… le!",
+      "tip": "Nói với mẹ rằng bạn đã về."
+    },
+    {
+      "term": "吗",
+      "task": "Hỏi thăm xem hôm nay bạn mình có khỏe không.",
+      "frame": "你今天…吗？",
+      "pinyin": "Nǐ jīntiān… ma?",
+      "tip": "Thêm từ “khỏe”."
+    },
+    {
+      "term": "怕",
+      "task": "Kể tên một con vật mà bạn sợ hoặc không sợ.",
+      "frame": "我怕…。",
+      "pinyin": "Wǒ pà…",
+      "tip": "Thêm tên con vật. Đặt 不 (bù) trước 怕 nếu bạn không sợ."
+    }
+  ],
+  "net-dau": [
+    {
+      "term": "三",
+      "task": "Bạn mua ba món giống nhau. Hãy nói số lượng mình muốn mua.",
+      "frame": "我要三个…。",
+      "pinyin": "Wǒ yào sān ge…",
+      "tip": "Thêm tên món đếm được bằng 个 (ge), chẳng hạn táo."
+    },
+    {
+      "term": "人",
+      "task": "Hãy nói có bao nhiêu người trong phòng của bạn.",
+      "frame": "这里有…个人。",
+      "pinyin": "Zhèli yǒu… ge rén.",
+      "tip": "Thêm số người."
+    },
+    {
+      "term": "大",
+      "task": "Chọn một vật gần bạn và nói xem nó có to không.",
+      "frame": "这个…很大。",
+      "pinyin": "Zhège… hěn dà.",
+      "tip": "Chọn một vật lớn, chẳng hạn chiếc túi."
+    }
+  ],
+  "cam-on": [
+    {
+      "term": "谢谢",
+      "task": "Bạn vừa được một người chỉ đường. Hãy cảm ơn họ.",
+      "frame": "谢谢…！",
+      "pinyin": "Xièxie…!",
+      "tip": "Thêm cách gọi người vừa giúp bạn."
+    },
+    {
+      "term": "坐",
+      "task": "Bạn có khách đến chơi. Hãy mời khách ngồi.",
+      "frame": "请…坐。",
+      "pinyin": "Qǐng… zuò.",
+      "tip": "Thử mời khách ngồi ở đây."
+    },
+    {
+      "term": "再见",
+      "task": "Bạn phải về trước. Hãy chào tạm biệt cả nhóm.",
+      "frame": "…，再见！",
+      "pinyin": "…, zàijiàn!",
+      "tip": "Gọi cả nhóm trước khi chào."
+    }
+  ],
+  "gia-dinh": [
+    {
+      "term": "家",
+      "task": "Một người hỏi về gia đình bạn. Hãy nói nhà bạn có mấy người.",
+      "frame": "我家有…口人。",
+      "pinyin": "Wǒ jiā yǒu… kǒu rén.",
+      "tip": "Thêm số người trong gia đình."
+    },
+    {
+      "term": "哥哥",
+      "task": "Hãy hỏi một người bạn xem họ có anh trai không.",
+      "frame": "你有哥哥…？",
+      "pinyin": "Nǐ yǒu gēge…?",
+      "tip": "Thêm trợ từ nghi vấn cuối câu."
+    },
+    {
+      "term": "几",
+      "task": "Bạn đang xem ảnh gia đình một người bạn. Hãy hỏi gia đình họ có mấy người.",
+      "frame": "你家有几口…？",
+      "pinyin": "Nǐ jiā yǒu jǐ kǒu…?",
+      "tip": "Kết thúc bằng từ chỉ người."
+    }
+  ],
+  "thoi-gian": [
+    {
+      "term": "明天",
+      "task": "Nói với bạn cùng lớp một việc bạn sẽ làm vào ngày mai.",
+      "frame": "我明天要…。",
+      "pinyin": "Wǒ míngtiān yào…",
+      "tip": "Thêm việc bạn định làm."
+    },
+    {
+      "term": "下午",
+      "task": "Bạn muốn gặp một người bạn. Hỏi chiều nay họ có rảnh không.",
+      "frame": "你今天下午…吗？",
+      "pinyin": "Nǐ jīntiān xiàwǔ… ma?",
+      "tip": "Hỏi xem người kia có thời gian không."
+    },
+    {
+      "term": "分钟",
+      "task": "Bạn sắp tới điểm hẹn. Hãy nhờ người bạn đợi thêm vài phút.",
+      "frame": "请等我…分钟。",
+      "pinyin": "Qǐng děng wǒ… fēnzhōng.",
+      "tip": "Thêm số phút bạn muốn nhờ đợi."
+    }
+  ],
+  "an-uong": [
+    {
+      "term": "喝",
+      "task": "Bạn vào quán nước. Hãy gọi món đồ uống mình thích.",
+      "frame": "我想喝…。",
+      "pinyin": "Wǒ xiǎng hē…",
+      "tip": "Thêm tên đồ uống."
+    },
+    {
+      "term": "菜",
+      "task": "Hãy hỏi người cùng bàn thích ăn món gì.",
+      "frame": "你喜欢吃…菜？",
+      "pinyin": "Nǐ xǐhuan chī… cài?",
+      "tip": "Thêm từ để hỏi người ấy thích món gì."
+    },
+    {
+      "term": "想",
+      "task": "Bạn đang đói. Hãy nói mình muốn ăn gì ngay bây giờ.",
+      "frame": "我想吃…。",
+      "pinyin": "Wǒ xiǎng chī…",
+      "tip": "Thêm tên món ăn."
+    }
+  ],
+  "mua-sam": [
+    {
+      "term": "多少",
+      "task": "Chọn một món đồ gần bạn và hỏi người bán giá của nó.",
+      "frame": "这个…多少钱？",
+      "pinyin": "Zhège… duōshao qián?",
+      "tip": "Thử hỏi giá một quả táo."
+    },
+    {
+      "term": "块",
+      "task": "Đóng vai người bán. Hãy báo giá một món đồ bằng đồng nhân dân tệ.",
+      "frame": "这个…块钱。",
+      "pinyin": "Zhège… kuài qián.",
+      "tip": "Thêm số tiền."
+    },
+    {
+      "term": "两",
+      "task": "Bạn muốn mua hai quả táo. Hãy nói với người bán.",
+      "frame": "我要两个…。",
+      "pinyin": "Wǒ yào liǎng ge…",
+      "tip": "Thêm tên loại quả cần mua."
+    }
+  ],
+  "di-lai": [
+    {
+      "term": "去",
+      "task": "Bạn sắp ra khỏi nhà. Nói cho người thân biết bạn định đi đâu.",
+      "frame": "我要去…。",
+      "pinyin": "Wǒ yào qù…",
+      "tip": "Thêm nơi bạn sắp đến."
+    },
+    {
+      "term": "出租车",
+      "task": "Bạn sợ trễ giờ. Hãy đề nghị đi taxi đến điểm hẹn.",
+      "frame": "我们坐出租车去…吧。",
+      "pinyin": "Wǒmen zuò chūzūchē qù… ba.",
+      "tip": "Thêm điểm đến của cả hai."
+    },
+    {
+      "term": "怎么",
+      "task": "Bạn muốn tới một địa điểm lần đầu. Hãy hỏi cách đi đến đó.",
+      "frame": "请问，怎么去…？",
+      "pinyin": "Qǐngwèn, zěnme qù…?",
+      "tip": "Thêm tên nơi cần đến."
+    }
+  ],
+  "hoc-tap": [
+    {
+      "term": "汉语",
+      "task": "Hãy kể với một người bạn rằng bạn đang học tiếng Trung.",
+      "frame": "我正在…汉语。",
+      "pinyin": "Wǒ zhèngzài… Hànyǔ.",
+      "tip": "Thêm động từ “học”."
+    },
+    {
+      "term": "书",
+      "task": "Bạn đến hiệu sách. Hỏi xem ở đây có sách tiếng Trung không.",
+      "frame": "这里有…书吗？",
+      "pinyin": "Zhèli yǒu… shū ma?",
+      "tip": "Thêm ngôn ngữ của cuốn sách."
+    },
+    {
+      "term": "会",
+      "task": "Nói cho một người bạn biết một việc bạn biết làm.",
+      "frame": "我会…。",
+      "pinyin": "Wǒ huì…",
+      "tip": "Thêm một kỹ năng, chẳng hạn nói tiếng Trung."
+    }
+  ],
+  "thoi-tiet": [
+    {
+      "term": "天气",
+      "task": "Bạn đang gọi điện về nhà. Hãy tả thời tiết nơi mình ở.",
+      "frame": "这里的天气很…。",
+      "pinyin": "Zhèli de tiānqì hěn…",
+      "tip": "Thêm từ miêu tả thời tiết."
+    },
+    {
+      "term": "下雨",
+      "task": "Bạn định đi chơi. Hỏi xem ngày mai trời có mưa không.",
+      "frame": "明天会下雨…？",
+      "pinyin": "Míngtiān huì xiàyǔ…?",
+      "tip": "Đặt trợ từ nghi vấn ở cuối câu."
+    },
+    {
+      "term": "一起",
+      "task": "Trời đẹp, bạn muốn ra ngoài. Hãy rủ một người đi cùng.",
+      "frame": "我们一起去…吧！",
+      "pinyin": "Wǒmen yìqǐ qù… ba!",
+      "tip": "Thêm hoạt động hoặc điểm đến."
+    }
+  ],
+  "hoi-duong": [
+    {
+      "term": "请问",
+      "task": "Bạn bị lạc. Hãy mở lời thật lịch sự để hỏi đường.",
+      "frame": "请问，…在哪儿？",
+      "pinyin": "Qǐngwèn, … zài nǎr?",
+      "tip": "Thêm nơi bạn đang tìm."
+    },
+    {
+      "term": "出口",
+      "task": "Bạn đang ở trong ga. Hỏi một hành khách xem lối ra ở đâu.",
+      "frame": "请问，出口在…？",
+      "pinyin": "Qǐngwèn, chūkǒu zài…?",
+      "tip": "Thêm từ hỏi vị trí."
+    },
+    {
+      "term": "地铁",
+      "task": "Bạn muốn đi tàu điện ngầm. Hãy hỏi đường tới ga gần nhất.",
+      "frame": "请问，最近的地铁站怎么…？",
+      "pinyin": "Qǐngwèn, zuìjìn de dìtiězhàn zěnme…?",
+      "tip": "Kết thúc bằng động từ “đi”."
+    }
+  ],
+  "van-phong": [
+    {
+      "term": "工作",
+      "task": "Một người mới quen hỏi bạn làm việc ở đâu. Hãy trả lời.",
+      "frame": "我在…工作。",
+      "pinyin": "Wǒ zài… gōngzuò.",
+      "tip": "Thêm nơi bạn làm việc."
+    },
+    {
+      "term": "办公室",
+      "task": "Bạn đến nhận việc. Hỏi đồng nghiệp văn phòng của quản lý ở đâu.",
+      "frame": "…的办公室在哪儿？",
+      "pinyin": "… de bàngōngshì zài nǎr?",
+      "tip": "Thêm chức danh người bạn muốn gặp."
+    },
+    {
+      "term": "负责",
+      "task": "Đến lượt bạn giới thiệu trong nhóm. Hãy nói mình phụ trách việc gì.",
+      "frame": "我负责…。",
+      "pinyin": "Wǒ fùzé…",
+      "tip": "Thêm công việc của bạn."
+    }
+  ],
+  "cuoc-hop": [
+    {
+      "term": "会议",
+      "task": "Bạn vừa nhận lịch mới. Hãy hỏi cuộc họp bắt đầu lúc mấy giờ.",
+      "frame": "会议几点…？",
+      "pinyin": "Huìyì jǐ diǎn…?",
+      "tip": "Thêm động từ “bắt đầu”."
+    },
+    {
+      "term": "收到",
+      "task": "Bạn đã gửi tài liệu. Hãy hỏi đồng nghiệp nhận được chưa.",
+      "frame": "你收到我发的…了吗？",
+      "pinyin": "Nǐ shōudào wǒ fā de… le ma?",
+      "tip": "Thêm thứ bạn đã gửi."
+    },
+    {
+      "term": "讨论",
+      "task": "Bạn muốn cả nhóm trao đổi thêm. Hãy đề xuất một vấn đề để thảo luận.",
+      "frame": "我们再讨论一下…吧。",
+      "pinyin": "Wǒmen zài tǎolùn yíxià… ba.",
+      "tip": "Thêm vấn đề bạn muốn trao đổi."
+    }
+  ],
+  "f01": [
+    {
+      "term": "部门",
+      "task": "Bạn làm quen với một đồng nghiệp. Hỏi người ấy làm ở bộ phận nào.",
+      "frame": "你在哪个部门…？",
+      "pinyin": "Nǐ zài nǎ ge bùmén…?",
+      "tip": "Thêm động từ “làm việc”."
+    },
+    {
+      "term": "主管",
+      "task": "Bạn vừa đến xưởng. Hỏi ai là quản lý của nhóm mình.",
+      "frame": "…的主管是谁？",
+      "pinyin": "… de zhǔguǎn shì shéi?",
+      "tip": "Thêm tên nhóm hoặc bộ phận."
+    },
+    {
+      "term": "报到",
+      "task": "Đây là ngày đầu nhận việc. Hãy hỏi mình cần đến đâu trình diện.",
+      "frame": "请问，我应该去…报到？",
+      "pinyin": "Qǐngwèn, wǒ yīnggāi qù… bàodào?",
+      "tip": "Thêm từ hỏi địa điểm."
+    }
+  ],
+  "f02": [
+    {
+      "term": "上班",
+      "task": "Bạn cần sắp xếp việc đi lại. Hỏi ngày mai mấy giờ bắt đầu làm.",
+      "frame": "…几点上班？",
+      "pinyin": "… jǐ diǎn shàngbān?",
+      "tip": "Thêm ngày bạn muốn hỏi."
+    },
+    {
+      "term": "夜班",
+      "task": "Bạn cần đổi ca. Hãy hỏi tối nay ai làm ca đêm.",
+      "frame": "今天晚上…上夜班？",
+      "pinyin": "Jīntiān wǎnshang… shàng yèbān?",
+      "tip": "Thêm từ hỏi người."
+    },
+    {
+      "term": "请假",
+      "task": "Bạn có việc riêng. Hãy xin nghỉ và nói rõ thời gian.",
+      "frame": "我想请假…。",
+      "pinyin": "Wǒ xiǎng qǐngjià…",
+      "tip": "Thêm khoảng thời gian nghỉ."
+    }
+  ],
+  "f03": [
+    {
+      "term": "车间",
+      "task": "Một đồng nghiệp mới đến tìm bạn. Hãy nói bạn đang ở xưởng nào.",
+      "frame": "我在…车间。",
+      "pinyin": "Wǒ zài… chējiān.",
+      "tip": "Thêm tên hoặc số hiệu xưởng."
+    },
+    {
+      "term": "工具",
+      "task": "Bạn đang tìm đồ dùng cho công việc. Hỏi đồng nghiệp chỗ để dụng cụ.",
+      "frame": "工具放在…？",
+      "pinyin": "Gōngjù fàng zài…?",
+      "tip": "Thêm từ hỏi địa điểm."
+    },
+    {
+      "term": "缺",
+      "task": "Bạn nhận hàng và đếm thấy thiếu hai thùng. Hãy báo lại cho đồng nghiệp.",
+      "frame": "还缺…箱。",
+      "pinyin": "Hái quē… xiāng.",
+      "tip": "Thêm số thùng còn thiếu."
+    }
+  ],
+  "f04": [
+    {
+      "term": "数量",
+      "task": "Bạn nhận một danh sách mới. Hãy hỏi lại số lượng cần giao.",
+      "frame": "请问，交货数量是…？",
+      "pinyin": "Qǐngwèn, jiāohuò shùliàng shì…?",
+      "tip": "Thêm từ hỏi số lượng."
+    },
+    {
+      "term": "进度",
+      "task": "Bạn gọi cho trưởng nhóm. Hỏi tiến độ của đơn hàng hôm nay.",
+      "frame": "今天的订单进度…？",
+      "pinyin": "Jīntiān de dìngdān jìndù…?",
+      "tip": "Thêm cụm từ hỏi tình hình."
+    },
+    {
+      "term": "完成",
+      "task": "Đồng nghiệp đang chờ. Hãy nói khi nào bạn có thể hoàn thành công việc.",
+      "frame": "我能在…前完成。",
+      "pinyin": "Wǒ néng zài… qián wánchéng.",
+      "tip": "Thêm mốc thời gian bạn cam kết."
+    }
+  ],
+  "f05": [
+    {
+      "term": "检查",
+      "task": "Bạn vừa nhận một mẫu hàng. Hãy nhờ đồng nghiệp kiểm tra giúp.",
+      "frame": "请帮我检查一下…。",
+      "pinyin": "Qǐng bāng wǒ jiǎnchá yíxià…",
+      "tip": "Thêm đối tượng cần kiểm tra."
+    },
+    {
+      "term": "合格",
+      "task": "Một mẫu vừa được kiểm tra. Hãy hỏi mẫu này có đạt yêu cầu không.",
+      "frame": "这个样品合格…？",
+      "pinyin": "Zhège yàngpǐn hégé…?",
+      "tip": "Dùng trợ từ nghi vấn ở cuối câu."
+    },
+    {
+      "term": "划痕",
+      "task": "Bạn vừa thấy một vết xước. Hãy nói cho đồng nghiệp biết nó ở đâu.",
+      "frame": "…上有一道划痕。",
+      "pinyin": "… shang yǒu yí dào huáhén.",
+      "tip": "Thêm tên bề mặt hoặc vật bị xước."
+    }
+  ],
+  "f06": [
+    {
+      "term": "危险",
+      "task": "Hãy báo cho một đồng nghiệp mới rằng khu vực phía trước nguy hiểm.",
+      "frame": "…很危险。",
+      "pinyin": "… hěn wēixiǎn.",
+      "tip": "Thêm vị trí bạn muốn nói đến."
+    },
+    {
+      "term": "进入",
+      "task": "Bạn đang đứng ở lối vào. Hãy hỏi mình có được phép vào đây không.",
+      "frame": "我可以进入…吗？",
+      "pinyin": "Wǒ kěyǐ jìnrù… ma?",
+      "tip": "Thêm tên khu vực."
+    },
+    {
+      "term": "帮助",
+      "task": "Bạn gặp khó khăn khi đọc một thông báo. Hãy nhờ đồng nghiệp giúp.",
+      "frame": "我需要你的帮助，…。",
+      "pinyin": "Wǒ xūyào nǐ de bāngzhù, …",
+      "tip": "Giải thích phần thông báo bạn chưa hiểu."
+    }
+  ],
+  "f07": [
+    {
+      "term": "接班",
+      "task": "Bạn sắp hết ca. Hãy hỏi ai sẽ đến nhận ca tiếp theo.",
+      "frame": "…来接班？",
+      "pinyin": "… lái jiēbān?",
+      "tip": "Đặt từ hỏi người ở đầu câu."
+    },
+    {
+      "term": "发货",
+      "task": "Khách đang đợi hàng. Hãy hỏi bộ phận kho khi nào có thể gửi hàng.",
+      "frame": "…可以发货？",
+      "pinyin": "… kěyǐ fāhuò?",
+      "tip": "Đặt cụm từ hỏi thời gian ở đầu câu."
+    },
+    {
+      "term": "库存",
+      "task": "Bạn đang trao đổi với thủ kho. Hãy hỏi số hàng còn trong kho.",
+      "frame": "还有…库存？",
+      "pinyin": "Hái yǒu… kùcún?",
+      "tip": "Thêm từ hỏi số lượng."
+    }
+  ],
+  "f08": [
+    {
+      "term": "经验",
+      "task": "Trong buổi phỏng vấn, hãy nói bạn có kinh nghiệm ở lĩnh vực nào.",
+      "frame": "我有…方面的经验。",
+      "pinyin": "Wǒ yǒu… fāngmiàn de jīngyàn.",
+      "tip": "Thêm lĩnh vực bạn từng làm."
+    },
+    {
+      "term": "要求",
+      "task": "Bạn muốn tìm hiểu vị trí đang tuyển. Hãy hỏi về yêu cầu ngoại ngữ.",
+      "frame": "这个职位对…有什么要求？",
+      "pinyin": "Zhège zhíwèi duì… yǒu shénme yāoqiú?",
+      "tip": "Thêm kỹ năng ngoại ngữ mà bạn muốn hỏi."
+    },
+    {
+      "term": "重复",
+      "task": "Bạn nghe chưa rõ câu hỏi. Hãy lịch sự nhờ người phỏng vấn nhắc lại.",
+      "frame": "您能重复…吗？",
+      "pinyin": "Nín néng chóngfù… ma?",
+      "tip": "Thêm cụm từ chỉ một lần."
+    }
+  ],
+  "chon-noi-o": [
+    {
+      "term": "安静",
+      "task": "Bạn đi xem nhà. Hãy hỏi buổi tối khu này có yên tĩnh không.",
+      "frame": "这里晚上安静…？",
+      "pinyin": "Zhèli wǎnshang ānjìng…?",
+      "tip": "Thêm trợ từ nghi vấn."
+    },
+    {
+      "term": "方便",
+      "task": "Bạn vừa chuyển nhà. Hãy nói một điều thuận tiện ở nơi mới.",
+      "frame": "这里…很方便。",
+      "pinyin": "Zhèli… hěn fāngbiàn.",
+      "tip": "Thêm một hoạt động hằng ngày, chẳng hạn mua đồ."
+    },
+    {
+      "term": "比",
+      "task": "So sánh hai nơi bạn từng sống về chi phí hoặc thời gian đi lại.",
+      "frame": "这里比…更便宜。",
+      "pinyin": "Zhèli bǐ… gèng piányi.",
+      "tip": "Thêm nơi bạn muốn so sánh chi phí."
+    }
+  ],
+  "bao-cao": [
+    {
+      "term": "根据",
+      "task": "Mở đầu một nhận xét bằng cách nêu kết quả khảo sát làm căn cứ.",
+      "frame": "根据调查，…。",
+      "pinyin": "Gēnjù diàochá, …",
+      "tip": "Thêm điều bạn rút ra từ khảo sát."
+    },
+    {
+      "term": "影响",
+      "task": "Hãy giải thích một thay đổi trong lịch làm việc ảnh hưởng tới bạn ra sao.",
+      "frame": "这会影响我的…。",
+      "pinyin": "Zhè huì yǐngxiǎng wǒ de…",
+      "tip": "Thêm việc bị ảnh hưởng."
+    },
+    {
+      "term": "建议",
+      "task": "Cuối buổi họp, hãy đề xuất một cách giảm thời gian chờ.",
+      "frame": "我建议…。",
+      "pinyin": "Wǒ jiànyì…",
+      "tip": "Nêu hành động cụ thể mà bạn đề xuất."
+    }
+  ],
+  "phan-tich": [
+    {
+      "term": "数据",
+      "task": "Bạn cần kiểm chứng một nhận định. Hãy hỏi nguồn của dữ liệu.",
+      "frame": "这些数据来自…？",
+      "pinyin": "Zhèxiē shùjù láizì…?",
+      "tip": "Hỏi dữ liệu đến từ đâu."
+    },
+    {
+      "term": "因素",
+      "task": "Hãy nêu một yếu tố có thể ảnh hưởng đến kết quả học của bạn.",
+      "frame": "…是影响学习效果的一个因素。",
+      "pinyin": "… shì yǐngxiǎng xuéxí xiàoguǒ de yí ge yīnsù.",
+      "tip": "Thêm một yếu tố, chẳng hạn giấc ngủ."
+    },
+    {
+      "term": "证据",
+      "task": "Có người vừa nêu một kết luận. Hãy hỏi họ có bằng chứng nào ủng hộ nó.",
+      "frame": "有什么证据支持…？",
+      "pinyin": "Yǒu shénme zhèngjù zhīchí…?",
+      "tip": "Nêu kết luận bạn muốn kiểm chứng."
+    }
+  ],
+  "bien-tap": [
+    {
+      "term": "版本",
+      "task": "Bạn nhận được hai bản thảo. Hãy hỏi bản nào là phiên bản mới nhất.",
+      "frame": "哪个版本是…？",
+      "pinyin": "Nǎ ge bǎnběn shì…?",
+      "tip": "Thêm cụm “mới nhất” và kết thúc bằng 的 (de)."
+    },
+    {
+      "term": "表达",
+      "task": "Bạn đọc thấy một câu khó hiểu. Hãy đề nghị tác giả diễn đạt đơn giản hơn.",
+      "frame": "能用更简单的话表达…吗？",
+      "pinyin": "Néng yòng gèng jiǎndān de huà biǎodá… ma?",
+      "tip": "Thêm ý bạn muốn tác giả nói rõ."
+    },
+    {
+      "term": "读者",
+      "task": "Bạn đang biên tập một bài viết. Hãy hỏi tác giả muốn hướng tới nhóm độc giả nào.",
+      "frame": "这篇文章的目标读者是…？",
+      "pinyin": "Zhè piān wénzhāng de mùbiāo dúzhě shì…?",
+      "tip": "Thêm từ hỏi người."
+    }
+  ],
+  "lap-luan": [
+    {
+      "term": "阐述",
+      "task": "Trong buổi thảo luận, mời người trình bày giải thích rõ hơn lý do lựa chọn.",
+      "frame": "能否进一步阐述…？",
+      "pinyin": "Néngfǒu jìnyíbù chǎnshù…?",
+      "tip": "Nêu điều bạn muốn diễn giả giải thích."
+    },
+    {
+      "term": "观点",
+      "task": "Bạn đồng ý một phần với diễn giả. Hãy nêu quan điểm riêng về cách học ngoại ngữ.",
+      "frame": "我的观点是，…。",
+      "pinyin": "Wǒ de guāndiǎn shì, …",
+      "tip": "Nêu ý kiến riêng về cách học ngoại ngữ."
+    },
+    {
+      "term": "概括",
+      "task": "Cuối cuộc trao đổi, hãy đề nghị đồng nghiệp tóm tắt ý chính trong một câu.",
+      "frame": "请用一句话概括…。",
+      "pinyin": "Qǐng yòng yí jù huà gàikuò…",
+      "tip": "Nói rõ nội dung cần tóm tắt."
+    }
+  ]
+}

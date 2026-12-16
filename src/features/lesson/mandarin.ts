@@ -36,6 +36,10 @@ type Options = {
 };
 let stopActive: (() => void) | undefined;
 
+export function stopMandarin() {
+  stopActive?.();
+}
+
 // A new card or another speaker button always takes over the current output.
 export function playMandarin({
   text,

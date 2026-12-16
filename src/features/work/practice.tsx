@@ -1,16 +1,39 @@
 "use client";
 import { useContext, useState, useRef, useEffect } from "react";
 import { Contour } from "./contour";
+import { Coach, useCoaching } from "@/features/pronunciation/coach";
+import { stopMandarin } from "@/features/lesson/mandarin";
+import type { Target } from "@/features/pronunciation/reading";
+import type { Source, Receipt } from "@/features/pronunciation/progress";
 import { AudioButton, MediaSettings } from "@/features/lesson/audio";
 import { Mic, Square, Trash2 } from "lucide-react";
 import { api, notify } from "@/lib/client";
 import { toast } from "sonner";
 import type { Phrase } from "@/features/lesson/model";
-export function Recorder({ id }: { id: string }) {
+export function Recorder({
+  id,
+  compact = false,
+  target,
+  source,
+  onSaved,
+  revealed = true,
+}: {
+  id: string;
+  compact?: boolean;
+  target?: Target;
+  source?: Source;
+  onSaved?: (receipt: Receipt) => void;
+  revealed?: boolean;
+}) {
   const [recording, setRecording] = useState(false),
     [url, setUrl] = useState(""),
+    [requestId, setRequestId] = useState(""),
     [error, err] = useState(""),
     [pending, wait] = useState(false);
+  const enabled = useCoaching();
+  const limit = target && enabled ? 25 : 60;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const player = useRef<HTMLAudioElement>(null);
   const ref = useRef<MediaRecorder | null>(null),
     stream = useRef<MediaStream | null>(null),
     alive = useRef(false),
@@ -37,6 +60,9 @@ export function Recorder({ id }: { id: string }) {
     setRecording(false);
   }
   async function start() {
+    if (pending || recording) return;
+    stopMandarin();
+    player.current?.pause();
     err("");
     wait(true);
     try {
@@ -61,6 +87,7 @@ export function Recorder({ id }: { id: string }) {
       r.onstop = () => {
         audio.getTracks().forEach((t) => t.stop());
         if (alive.current) {
+          setRequestId(crypto.randomUUID());
           setRecording(false);
           setUrl(URL.createObjectURL(new Blob(chunks, { type: r.mimeType })));
         }
@@ -73,7 +100,7 @@ export function Recorder({ id }: { id: string }) {
       ref.current = r;
       setUrl("");
       setRecording(true);
-      timeout.current = window.setTimeout(stop, 60000);
+      timeout.current = window.setTimeout(stop, limit * 1000);
     } catch {
       stop();
       err("Chưa dùng được micro. Kiểm tra quyền thu âm hoặc tự đọc theo mẫu.");
@@ -82,10 +109,11 @@ export function Recorder({ id }: { id: string }) {
     }
   }
   return (
-    <div className="stack">
+    <div className="stack w-full">
       <div className="row">
         <button
-          className="btn"
+          ref={trigger}
+          className={compact && !recording ? "btn outline" : "btn"}
           disabled={pending}
           onClick={recording ? stop : start}
         >
@@ -97,16 +125,16 @@ export function Recorder({ id }: { id: string }) {
           ) : (
             <>
               <Mic />
-              Ghi âm
+              {compact ? "Ghi âm thử" : "Ghi âm"}
             </>
           )}
         </button>
-        <small>Tối đa 60 giây · Chỉ trên thiết bị này</small>
+        <small>Tối đa {limit} giây · Chỉ trên thiết bị này</small>
       </div>
       {error && <p role="alert">{error}</p>}
       {url && (
         <div className="row">
-          <audio controls className="max-w-full" src={url} />
+          <audio ref={player} controls className="max-w-full" src={url} />
           <button
             className="icon"
             aria-label="Xóa bản ghi"
@@ -116,41 +144,67 @@ export function Recorder({ id }: { id: string }) {
           </button>
         </div>
       )}
-      {url && <Contour key={url} url={url} />}
-      <small>
-        Tự nghe lại và so sánh âm đầu, vần, thanh điệu và nhịp ngắt.
-      </small>
-      <div className="rail">
-        {["Cần luyện thêm", "Nói được khi nhìn mẫu", "Tự nói được"].map(
-          (label) => (
-            <button
-              key={label}
-              onClick={() =>
-                api("me/events", {
-                  type: "speak",
-                  subject: id,
-                  detail: label,
-                  requestId: crypto.randomUUID(),
-                })
-                  .then(() => toast.success("Đã lưu tự đánh giá"))
-                  .catch(notify)
-              }
-            >
-              {label}
-            </button>
-          ),
-        )}
-      </div>
+      {target && (
+        <Coach
+          source={source}
+          requestId={requestId}
+          onSaved={onSaved}
+          on={enabled}
+          target={target}
+          url={url}
+          revealed={revealed}
+          onRetry={
+            pending
+              ? undefined
+              : () => {
+                  trigger.current?.focus({ preventScroll: true });
+                  trigger.current?.scrollIntoView({ block: "center" });
+                  void start();
+                }
+          }
+        />
+      )}
+      {url && !compact && <Contour key={url} url={url} />}
+      {!compact && (
+        <>
+          <small>
+            Tự nghe lại và so sánh âm đầu, vần, thanh điệu và nhịp ngắt.
+          </small>
+          <div className="rail">
+            {["Cần luyện thêm", "Nói được khi nhìn mẫu", "Tự nói được"].map(
+              (label) => (
+                <button
+                  key={label}
+                  onClick={() =>
+                    api("me/events", {
+                      type: "speak",
+                      subject: id,
+                      detail: label,
+                      requestId: crypto.randomUUID(),
+                    })
+                      .then(() => toast.success("Đã lưu tự đánh giá"))
+                      .catch(notify)
+                  }
+                >
+                  {label}
+                </button>
+              ),
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
 export function Script({
   lines,
+  versionId,
   id,
   initial,
   speaking = false,
 }: {
   lines: Phrase[];
+  versionId: string;
   id: string;
   initial: number;
   speaking?: boolean;
@@ -264,7 +318,13 @@ export function Script({
             )}
           </div>
         )}
-        <Recorder id={id + "-" + position} key={position} />
+        <Recorder
+          id={id + "-" + position}
+          key={position}
+          target={line}
+          source={{ kind: "line", id: versionId, position }}
+          revealed={!mine || hint}
+        />
         <div className="between">
           <button className="textlink" onClick={() => advance(0)}>
             Từ đầu

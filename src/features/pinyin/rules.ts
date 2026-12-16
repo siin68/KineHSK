@@ -7,10 +7,27 @@ export type Duration = z.infer<typeof duration>;
 export type Result = "correct" | "wrong" | "tone" | "skip";
 export type Reading = { pinyin: string; pinyinNumbered: string };
 
+export const maxPicks = 500;
+export const picks = z
+  .array(
+    z
+      .object({
+        source: z.enum(["favorite", "speech", "typing"]),
+        id: z.string().trim().min(1).max(128),
+      })
+      .strict(),
+  )
+  .min(1)
+  .max(maxPicks);
+export type PickedWord = z.infer<typeof picks>[number];
+
 function compact(raw: string) {
   return nfc(raw)
     .replace(/[\s’']/gu, "")
     .replace(/ü|u:/g, "v");
+}
+export function typingKeys(word: Reading, tones: boolean) {
+  return tones ? compact(word.pinyinNumbered) : latinKeys(word.pinyin);
 }
 export function latinKeys(raw: string) {
   return compact(raw)

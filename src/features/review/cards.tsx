@@ -7,6 +7,8 @@ import type { due } from "@/server/services/reviews";
 import { Heading, Empty } from "@/components/common";
 import { api, message, ApiError } from "@/lib/client";
 import { AudioButton } from "@/features/lesson/audio";
+import { examplesFor } from "@/features/lesson/memory-model";
+import { Recorder } from "@/features/work/practice";
 import { local } from "@/features/lesson/local";
 import { toast } from "sonner";
 import { Save } from "@/features/lesson/actions";
@@ -66,6 +68,14 @@ export function Review({
   const id = useRef(""),
     card = ready[0],
     s = card?.sense;
+  const speech =
+    card?.direction === "SAY" ? examplesFor(s.word.simplified, s.examples) : [];
+  const phrase = speech.length
+    ? speech[Math.max(0, card.version - 1) % speech.length]
+    : null;
+  const offline = ready.filter(
+    (c) => c.direction === "READ" || c.direction === "RECALL",
+  );
   async function act(rating: number) {
     const target = rating === 0 ? last : card;
     if (busy || !target || (rating && !open)) return;
@@ -123,6 +133,8 @@ export function Review({
       e.metaKey ||
       e.altKey ||
       e.repeat ||
+      (card?.direction === "SAY" &&
+        !!(e.target as HTMLElement).closest("audio, button")) ||
       ["INPUT", "SELECT", "TEXTAREA"].includes(
         (e.target as HTMLElement).tagName,
       )
@@ -197,13 +209,34 @@ export function Review({
           <section className="panel task stack">
             <small>
               FSRS ·{" "}
-              {card.direction === "READ"
-                ? "Đọc chữ và nhớ nghĩa"
-                : card.direction === "RECALL"
-                  ? "Nhớ chữ Hán"
-                  : "Nghe và nhớ nghĩa"}
+              {card.direction === "SAY"
+                ? "Nói trọn câu"
+                : card.direction === "READ"
+                  ? "Đọc chữ và nhớ nghĩa"
+                  : card.direction === "RECALL"
+                    ? "Nhớ chữ Hán"
+                    : "Nghe và nhớ nghĩa"}
             </small>
-            {card.direction === "LISTEN" ? (
+            {card.direction === "SAY" ? (
+              <>
+                <h2>{phrase?.translationVi ?? s.meaningVi}</h2>
+                <p>
+                  {phrase
+                    ? "Nói với từ mang nghĩa “" +
+                      s.meaningVi +
+                      "” rồi lật thẻ để đối chiếu."
+                    : "Hãy đặt câu với từ có nghĩa này."}
+                </p>
+                <Recorder
+                  compact
+                  key={card.id}
+                  id={s.id}
+                  target={phrase ?? undefined}
+                  source={{ kind: "example", id: s.id }}
+                  revealed={open}
+                />
+              </>
+            ) : card.direction === "LISTEN" ? (
               <AudioButton full text={s.word.simplified} />
             ) : card.direction === "RECALL" ? (
               <h2>{s.meaningVi}</h2>
@@ -223,12 +256,24 @@ export function Review({
                   <AudioButton text={s.word.simplified} />
                 </div>
                 <h3>{s.meaningVi}</h3>
-                {s.examples[0] && (
-                  <p>
-                    {s.examples[0].text}
-                    <br />
-                    {s.examples[0].translationVi}
-                  </p>
+                {phrase ? (
+                  <>
+                    <h2 lang="zh">{phrase.text}</h2>
+                    <p>{phrase.pinyin}</p>
+                    <AudioButton text={phrase.text} full />
+                    <small>
+                      Tự đánh giá câu bạn vừa nói. Có thể diễn đạt khác nếu đúng
+                      ý và dùng được từ này.
+                    </small>
+                  </>
+                ) : (
+                  s.examples[0] && (
+                    <p>
+                      {s.examples[0].text}
+                      <br />
+                      {s.examples[0].translationVi}
+                    </p>
+                  )
                 )}
                 <Save id={s.id} />
               </motion.div>
@@ -238,28 +283,26 @@ export function Review({
               </button>
             )}
           </section>
-          {!open && ready.some((c) => c.direction !== "LISTEN") && (
+          {!open && offline.length > 0 && (
             <button
               className="textlink"
               onClick={async () => {
                 try {
-                  const deck = ready
-                    .filter((c) => c.direction !== "LISTEN")
-                    .map((c) => {
-                      const s = c.sense;
-                      return {
-                        userId,
-                        cardId: c.id,
-                        version: c.version,
-                        front:
-                          c.direction === "READ"
-                            ? s.word.simplified
-                            : s.meaningVi,
-                        back: [s.word.simplified, s.pinyin, s.meaningVi].join(
-                          " · ",
-                        ),
-                      };
-                    });
+                  const deck = offline.map((c) => {
+                    const s = c.sense;
+                    return {
+                      userId,
+                      cardId: c.id,
+                      version: c.version,
+                      front:
+                        c.direction === "READ"
+                          ? s.word.simplified
+                          : s.meaningVi,
+                      back: [s.word.simplified, s.pinyin, s.meaningVi].join(
+                        " · ",
+                      ),
+                    };
+                  });
                   await local.decks.bulkPut(deck);
                   toast.success(
                     "Đã tải " +

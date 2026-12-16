@@ -3,6 +3,8 @@ import { db } from "@/server/repositories/db";
 import { search } from "@/server/services/catalog";
 import { WordBrowser } from "./browser";
 import { Heading } from "@/components/common";
+import Link from "next/link";
+import { Heart } from "lucide-react";
 export async function Library({
   path,
   filters,
@@ -35,7 +37,11 @@ export async function Library({
             ? "Tra chữ Hán, Pinyin có hoặc không dấu và nghĩa tiếng Việt."
             : "Chọn các từ muốn ôn để tạo một bộ thẻ."
         }
-      />
+      >
+        <Link className="btn alt" href="/notebook">
+          <Heart size={18} /> Yêu thích · {saved.length}
+        </Link>
+      </Heading>
       <WordBrowser
         path={path}
         filters={filters}

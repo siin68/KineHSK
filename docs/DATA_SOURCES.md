@@ -1,6 +1,14 @@
-# Học liệu và nguồn · 13/12/2026
+# Học liệu và nguồn · 16/12/2026
 
 ## Phạm vi sử dụng
+
+### Nhận dạng giọng nói · 16/12/2026
+
+[Vosk small CN 0.22](https://alphacephei.com/vosk/models) do Alpha Cephei phân phối theo Apache-2.0. ZIP gốc có SHA-256 `3af8b0e7e0f835ae9d414ce5df580237a3cfb08d586c9fbbb0f7ff29ad5b14ba`. [Script đóng gói](../scripts/pack-mandarin-asr.py) giữ nguyên nội dung tệp, thay thư mục gốc và chuẩn hóa siêu dữ liệu cho WebAssembly. Tệp tar.gz 43.890.423 byte trong repo có SHA-256 `7ce29fab8769515dc679a88f4a26347c0e9dc500ea0d0bb7237937bfcd21af8e`. Xem [thông báo nguồn](../public/speech/NOTICE.txt) và [giấy phép](../public/speech/LICENSE.txt). Codex kiểm tra kỹ thuật bằng bộ MP3 hiện có, chưa có giáo viên thẩm định kết quả trên người học. Không bổ sung giọng thật của người dùng làm dữ liệu huấn luyện.
+
+### Học liệu
+
+[Nhớ từ, nói câu](MEMORY.md) sử dụng 270 mục từ trong 27 bài, câu đã gắn với từng nghĩa và tệp âm thanh có sẵn. Bổ sung 81 tình huống, khung câu giản thể có chỗ trống, Pinyin và hướng dẫn tiếng Việt tự biên soạn cho KineHSK với hỗ trợ AI. Nguồn tự sở hữu KineHSK. Codex kiểm tra kỹ thuật, chưa có giáo viên độc lập thẩm định. Khung câu chỉ dùng để gợi ý trong lượt vận dụng. Không thêm từ vào danh mục HSK hoặc thay đổi trạng thái duyệt trong DB.
 
 Đợt bổ sung 15/12/2026 có [tệp phát âm tổng hợp](AUDIO.md) cho bộ bài có sẵn. MP3 từ cedict-tts theo CC0 1.0 và các mẫu tổng hợp cục bộ bằng Kokoro v1.1-zh. Không thay đổi trạng thái thẩm định của học liệu.
 
@@ -8,6 +16,7 @@ Nghĩa tiếng Việt, mục tiêu, ngữ pháp, hội thoại, câu hỏi và �
 
 | Thành phần | Bản và nguồn | SHA-256 của đầu vào |
 |---|---|---|
+| Tình huống và khung câu | [KineHSK 2026.12.16.1](../content/speaking.json) | A9FC9B88542F9246CA45B010B2EE0F436E7B7A5F2D5000D13906823A6266E28D |
 | Bài, nghĩa, câu hỏi | [KineHSK 2026.12.2](../content/lessons.json), lời giải tạo theo [quy tắc](../prisma/questions.ts) | 6571EB64691F76C94AD204D6FF3A9BC66C9EB678740F41D78E32EDB9666005BC |
 | Câu bổ sung cho 96 nghĩa | [KineHSK 2026.12.3](../content/usage.json) | FD4803914BE603721980CFA961905AA4D615EA2458FFDED86E58D66B3B066006 |
 | Ba đoạn đọc, dịch và lập luận | [KineHSK 2026.12.3](../content/academic.json) | C1460C590AC7C1AE23E92C17A5205EC3BBFD82CA905EB2C9DA903D9544715F9B |

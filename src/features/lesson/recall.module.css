@@ -1,0 +1,234 @@
+.deck.deck {
+  padding: 20px;
+  container-type: inline-size;
+}
+.deck h2 {
+  font-size: 1.16rem;
+}
+.deck h2 span {
+  vertical-align: middle;
+}
+.tabs {
+  display: flex;
+  background: var(--muted);
+  padding: 3px;
+  border-radius: 14px;
+  gap: 2px;
+}
+.tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0 13px;
+  min-height: 44px;
+  border-radius: 11px;
+  color: var(--muted-foreground);
+}
+.tabs button[aria-pressed="true"] {
+  background: var(--card);
+  color: var(--primary);
+  box-shadow: 0 2px 6px #14140c0e;
+}
+.tabs svg,
+.tracker svg {
+  width: 16px;
+  height: 16px;
+}
+.tracker,
+.tools,
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+}
+.tracker {
+  margin: 10px 0 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tracker button {
+  font-size: 0.82rem;
+  gap: 8px;
+}
+.tracker > span,
+.tracker button {
+  flex: none;
+}
+.tracker [role="progressbar"] {
+  height: 6px;
+}
+.card {
+  position: relative;
+  isolation: isolate;
+  background: var(--paper);
+  border-radius: 18px;
+  border: 1px solid color-mix(in srgb, var(--amber) 17%, transparent);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 301px;
+  justify-content: center;
+  padding-bottom: 20px;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(to right, var(--amber) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--amber) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
+  opacity: 0.11;
+  mask-image: linear-gradient(
+    105deg,
+    black,
+    transparent 46%,
+    transparent 65%,
+    black
+  );
+}
+.face,
+.content {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+.face {
+  width: 100%;
+  padding: 22px 14px 14px;
+  flex: 1;
+  border-radius: inherit;
+}
+.face:focus-visible {
+  outline-offset: -4px;
+}
+.content {
+  gap: 3px;
+}
+.content b {
+  font-size: 1.38rem;
+}
+.content strong {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.reveal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--card);
+  border-radius: 60px;
+  border: 1px solid var(--border);
+  min-width: 152px;
+  min-height: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.face:hover .reveal {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.tools {
+  padding: 0 10px;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.tools button {
+  font-size: 0.86rem;
+}
+.tools > span {
+  justify-content: center;
+  text-align: center;
+}
+.grades {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.grades button {
+  min-height: 48px;
+}
+.grades button:last-child {
+  background: var(--jade);
+  color: var(--card);
+}
+.instruction {
+  font-size: 0.84rem;
+  text-align: center;
+  margin-top: 14px;
+}
+.summary {
+  flex-direction: column;
+  margin-top: 14px;
+  text-align: center;
+  padding: 24px 14px;
+  background: var(--paper);
+  border-radius: 18px;
+}
+.summary > div {
+  justify-content: center;
+}
+.summary [lang="zh"] {
+  font-size: 1.2rem;
+}
+@container (max-width:435px) {
+  .tabs svg {
+    display: none;
+  }
+  .tabs button {
+    font-size: 0.8rem;
+    padding-inline: 10px;
+  }
+  .deck h2 {
+    font-size: 1.05rem;
+  }
+  .grades button {
+    padding-inline: 8px;
+    gap: 6px;
+    font-size: 0.86rem;
+  }
+  .tools button {
+    font-size: 0.8rem;
+    padding-inline: 10px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .tracker {
+    margin: 4px 0;
+    gap: 10px;
+  }
+  .face > span:first-child {
+    font-size: 0.7rem;
+  }
+}
+@container (max-width:305px) {
+  .deck h2 span {
+    display: none;
+  }
+  .tabs button {
+    padding-inline: 8px;
+  }
+  .tracker {
+    gap: 6px;
+  }
+  .tracker button {
+    font-size: 0.77rem;
+  }
+}
+@media (max-width: 560px) {
+  .deck.deck {
+    padding: 14px;
+  }
+}

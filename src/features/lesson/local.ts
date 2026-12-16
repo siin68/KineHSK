@@ -53,6 +53,7 @@ export async function purge() {
     local.decks.clear(),
   ]);
   for (const name of Object.keys(sessionStorage))
-    if (name.startsWith("kine-draft-")) sessionStorage.removeItem(name);
+    if (name.startsWith("kine-draft-") || name.startsWith("kine-memory-"))
+      sessionStorage.removeItem(name);
   localStorage.removeItem("kine-user");
 }

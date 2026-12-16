@@ -32,6 +32,12 @@ import {
 import { rate, due } from "@/server/services/reviews";
 import { stats } from "@/server/services/stats";
 import { gameLobby, getRound, play, starter } from "@/server/services/pinyin";
+import { playAdvance } from "@/server/services/advance";
+import { memoryAction } from "@/server/services/memory";
+import {
+  pronunciationResult,
+  pronunciationList,
+} from "@/server/services/pronunciation";
 import { check, Problem, permit, throttle } from "@/server/services/security";
 const logger = pino({ redact: ["password", "token", "audio", "answer"] });
 const noStore = { "Cache-Control": "private, no-store" };
@@ -107,6 +113,10 @@ async function execute(req: NextRequest, path: string[]) {
   const user = await current();
   check(user, 401, "Phiên đã hết hạn. Hãy đăng nhập lại.");
   const uid = user.id;
+  if (route === "POST me/pronunciation") return pronunciationResult(uid, body);
+  if (route === "GET me/pronunciation") return pronunciationList(uid);
+  if (route === "POST me/memory") return memoryAction(uid, body);
+  if (route === "POST me/advance") return playAdvance(uid, body);
   if (route === "GET me/pinyin") return gameLobby(uid);
   if (route === "GET me/pinyin/starter") return starter();
   if (route === "POST me/pinyin") return play(uid, body);
@@ -141,6 +151,13 @@ async function execute(req: NextRequest, path: string[]) {
   if (route === "POST me/restore") return restorePersonal(uid, body);
   if (route === "DELETE me/account") return forget(uid, body);
   if (route === "POST me/events") return activity(uid, body);
+  if (route === "GET me/saved-words")
+    return (
+      await db.savedWord.findMany({
+        where: { userId: uid, sense: { reviewStatus: "PUBLISHED" } },
+        select: { senseId: true },
+      })
+    ).map((w) => w.senseId);
   if (
     root === "me" &&
     key === "saved-words" &&

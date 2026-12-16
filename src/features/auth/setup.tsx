@@ -1,25 +1,67 @@
 "use client";
 import type { UserSettings } from "@/generated/prisma/client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Image from "next/image";
 import {
+  ArrowLeft,
+  ArrowRight,
   Check,
+  Clock3,
   School,
   Building2,
   Factory,
   Languages,
-  BookOpen,
   AudioLines,
   MessagesSquare,
   Sprout,
+  ListChecks,
+  Headphones,
+  ScanText,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/providers";
 import { Brand } from "@/components/common";
-import { Progress } from "@/components/ui/progress";
+import { GoalPicker } from "@/components/goal-picker";
 import { Begin } from "@/features/lesson/actions";
-import { tracks } from "@/lib/validation";
+import { goalTracks, goals, tracks } from "@/lib/validation";
 import { api, message } from "@/lib/client";
+import styles from "./setup.module.css";
+
+const steps = [
+  [
+    "Mục tiêu",
+    "Bạn học tiếng Trung để làm gì?",
+    "Chọn một hoặc nhiều mục tiêu để nhận gợi ý bài học phù hợp.",
+  ],
+  [
+    "Trình độ",
+    "Bạn bắt đầu từ đâu?",
+    "Chọn mức hiện tại và quỹ thời gian bạn có thể dành cho mỗi ngày.",
+  ],
+  [
+    "Đánh giá",
+    "Kiểm tra đầu vào",
+    "Làm 12 câu ngắn để tìm điểm bắt đầu. Bạn có thể bỏ qua và tự chọn lộ trình.",
+  ],
+  [
+    "Lộ trình",
+    "Bạn muốn học gì trước?",
+    "Chọn một lộ trình ưu tiên. Các mục tiêu khác vẫn có trong Phòng học.",
+  ],
+];
+const symbols = {
+  pinyin: AudioLines,
+  hsk: School,
+  daily: MessagesSquare,
+  hanzi: Languages,
+  office: Building2,
+  factory: Factory,
+};
+const levels = [
+  { title: "Bắt đầu từ số 0", text: "Học âm và thanh điệu", Icon: Sprout },
+  { title: "Đã biết Pinyin", text: "Luyện từ và mẫu câu", Icon: AudioLines },
+];
+
 export function Setup({
   prefs,
   recommend,
@@ -28,170 +70,245 @@ export function Setup({
   recommend?: string;
 }) {
   const router = useRouter();
+  const suggestion =
+    recommend === "hanzi" || recommend === "pinyin" ? recommend : null;
   const [form, set] = useState({
     ...prefs,
-    onboarding: recommend ? 3 : prefs.onboarding % 4,
-    track:
-      recommend === "hanzi" || recommend === "pinyin" ? recommend : prefs.track,
+    onboarding: suggestion ? 3 : prefs.onboarding % steps.length,
+    track: suggestion ?? prefs.track,
   });
-  const [pending, wait] = useState(false),
-    [error, err] = useState("");
   const step = form.onboarding;
-  async function update(data: Partial<UserSettings>) {
+  const [pending, wait] = useState(false);
+  const [error, err] = useState("");
+  const heading = useRef<HTMLHeadingElement>(null);
+  const queue = useRef(Promise.resolve());
+  const valid = !!form.goals.length;
+  const matches = goals
+    .filter((g) => form.goals.includes(g))
+    .map((g) => goalTracks[g]);
+
+  // Gửi theo thứ tự chạm để phản hồi cũ không ghi đè lựa chọn mới.
+  function save(draft: UserSettings) {
+    const { goals, knownPinyin, track, dailyGoalMinutes, onboarding } = draft;
+    const request = queue.current.then(async () => {
+      await api(
+        "me/settings",
+        { goals, knownPinyin, track, dailyGoalMinutes, onboarding },
+        "PATCH",
+      );
+    });
+    queue.current = request.catch(() => {});
+    return request;
+  }
+
+  function change(data: Partial<UserSettings>) {
+    const draft = { ...form, ...data };
+    set(draft);
+    err("");
+    if (draft.goals.length) void save(draft).catch((e) => err(message(e)));
+  }
+
+  async function move(to: number, exit = false) {
     wait(true);
     err("");
+    const draft = { ...form, onboarding: to };
+    if (step === 2 && to === 3) {
+      if (!form.knownPinyin) draft.track = "pinyin";
+      else if (!matches.some((t) => t === form.track)) draft.track = matches[0];
+    }
     try {
-      await api("me/settings", data, "PATCH");
-      set({ ...form, ...data });
-      if (data.onboarding === 4) router.push("/dashboard");
+      await save(draft);
+      if (exit || to === steps.length) {
+        router.push("/dashboard");
+        return;
+      }
+      set(draft);
+      requestAnimationFrame(() => heading.current?.focus());
     } catch (e) {
       err(message(e));
-    } finally {
-      wait(false);
     }
+    wait(false);
   }
-  const options =
-    step === 0
-      ? ["Giao tiếp", "Thi HSK", "Đi làm", "Nhà máy"]
-      : step === 1
-        ? ["Bắt đầu từ số 0", "Đã biết Pinyin"]
-        : Object.values(tracks);
+
   return (
-    <main className="focus setup">
-      <div className="between">
+    <main className={styles.setup}>
+      <header className="between">
         <Brand />
         <div className="row">
           <ThemeToggle />
-          <Link href="/dashboard" className="textlink">
-            Lưu và thoát
-          </Link>
-        </div>
-      </div>
-      <div className="panel stack">
-        <div className="eyebrow">
-          <span /> Bước {step + 1} / 4
-        </div>
-        <Progress value={25 * (step + 1)} aria-label="Thiết lập" />
-        <h1>
-          {
-            [
-              "Bạn học tiếng Trung để làm gì?",
-              "Bạn bắt đầu từ đâu?",
-              "Kiểm tra đầu vào",
-              "Chọn lộ trình đầu tiên",
-            ][step]
-          }
-        </h1>
-        {step === 2 ? (
-          <>
-            <p>
-              12 câu về Pinyin, chữ Hán, nghe hiểu và cách dùng câu. Bạn có thể
-              bỏ qua, hệ thống sẽ không tự công nhận kiến thức đã học.
-            </p>
-            <Begin examId="placement" label="Làm bài kiểm tra" />
-          </>
-        ) : (
-          <div className="answers">
-            {options.map((o, i) => {
-              const Icon = (
-                step === 0
-                  ? [MessagesSquare, School, Building2, Factory]
-                  : step === 1
-                    ? [Sprout, AudioLines]
-                    : [
-                        AudioLines,
-                        BookOpen,
-                        MessagesSquare,
-                        Languages,
-                        Building2,
-                        Factory,
-                      ]
-              )[i];
-              const key = Object.keys(tracks)[i],
-                picked =
-                  step === 0
-                    ? form.goal === o
-                    : step === 1
-                      ? form.knownPinyin === !!i
-                      : form.track === key;
-              return (
-                <button
-                  key={o}
-                  disabled={pending}
-                  className="option"
-                  aria-pressed={picked}
-                  onClick={() =>
-                    update(
-                      step === 0
-                        ? {
-                            goal: o,
-                            track: ["daily", "hsk", "office", "factory"][i],
-                          }
-                        : step === 1
-                          ? { knownPinyin: !!i }
-                          : { track: key },
-                    )
-                  }
-                >
-                  <Icon />
-                  <span className="grow">{o}</span>
-                  {picked && <Check size={18} />}
-                </button>
-              );
-            })}
-          </div>
-        )}
-        {step === 1 && (
-          <>
-            <h3>Thời gian mỗi ngày</h3>
-            <div className="rail">
-              {[10, 15, 30, 45].map((n) => (
-                <button
-                  className={form.dailyGoalMinutes === n ? "active" : ""}
-                  disabled={pending}
-                  key={n}
-                  onClick={() => update({ dailyGoalMinutes: n })}
-                >
-                  {n} phút
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        {step === 3 && (
-          <p>
-            Bạn có thể đổi chủ đề trong Cài đặt. Kết quả kiểm tra chỉ dùng để
-            gợi ý.
-          </p>
-        )}
-        {error && <p role="alert">{error}</p>}
-        <div className="between">
-          {step > 0 && (
-            <button
-              className="textlink"
-              disabled={pending}
-              onClick={() => update({ onboarding: step - 1 })}
-            >
-              Quay lại
-            </button>
-          )}
           <button
-            className="btn ml-auto"
-            disabled={pending}
-            onClick={() =>
-              update({
-                onboarding: step + 1,
-                ...(step === 2 && !form.knownPinyin
-                  ? { track: "pinyin" }
-                  : step === 3
-                    ? { track: form.track }
-                    : {}),
-              })
-            }
+            className="textlink"
+            disabled={!valid || pending}
+            onClick={() => move(step, true)}
           >
-            {step === 2 ? "Bỏ qua" : step === 3 ? "Bắt đầu học" : "Tiếp tục"}
+            Lưu và thoát
           </button>
         </div>
+      </header>
+      <div className={styles.frame}>
+        <aside className={styles.journey}>
+          <Image
+            src="/song-li.png"
+            fill
+            sizes="(max-width: 800px) 1px, 900px"
+            alt=""
+          />
+          <div className="eyebrow">Bước {step + 1} / 4</div>
+          <ol aria-label="Thiết lập kế hoạch">
+            {steps.map(([name], i) => (
+              <li
+                key={name}
+                aria-current={i === step ? "step" : undefined}
+                data-done={i < step}
+              >
+                <span>{i < step ? <Check size={17} /> : i + 1}</span>
+                {name}
+              </li>
+            ))}
+          </ol>
+        </aside>
+        <section className={styles.body}>
+          <div>
+            <h1 ref={heading} tabIndex={-1}>
+              {steps[step][1]}
+            </h1>
+            <p>{steps[step][2]}</p>
+          </div>
+          {step === 0 && (
+            <GoalPicker
+              value={form.goals}
+              disabled={pending}
+              onChange={(goals) =>
+                change({
+                  goals,
+                  ...(goals.length &&
+                  !goals.some((g) => goalTracks[g] === form.track)
+                    ? { track: goalTracks[goals[0]] }
+                    : {}),
+                })
+              }
+            />
+          )}
+          {step === 1 && (
+            <>
+              <div className={styles.options}>
+                {levels.map(({ title, text, Icon }, i) => (
+                  <button
+                    key={title}
+                    className="option"
+                    disabled={pending}
+                    aria-pressed={form.knownPinyin === !!i}
+                    onClick={() => change({ knownPinyin: !!i })}
+                  >
+                    <Icon />
+                    <span className="grow">
+                      <b>{title}</b>
+                      <small>{text}</small>
+                    </span>
+                    {form.knownPinyin === !!i && <Check />}
+                  </button>
+                ))}
+              </div>
+              <div>
+                <h2 className="row">
+                  <Clock3 size={19} />
+                  Thời gian mỗi ngày
+                </h2>
+                <div className={styles.minutes}>
+                  {[10, 15, 30, 45].map((n) => (
+                    <button
+                      key={n}
+                      aria-pressed={form.dailyGoalMinutes === n}
+                      disabled={pending}
+                      onClick={() => change({ dailyGoalMinutes: n })}
+                    >
+                      {n} phút
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+          {step === 2 && (
+            <div className={styles.exam}>
+              <div className="row">
+                <AudioLines />
+                Pinyin và thanh điệu
+              </div>
+              <div className="row">
+                <ScanText />
+                Nhận diện chữ Hán
+              </div>
+              <div className="row">
+                <Headphones />
+                Nghe hiểu và cách dùng câu
+              </div>
+              <Begin examId="placement" label="Làm bài kiểm tra" />
+            </div>
+          )}
+          {step === 3 && (
+            <div className={styles.options}>
+              {(Object.keys(tracks) as Array<keyof typeof tracks>).map(
+                (key) => {
+                  const Icon = symbols[key];
+                  const recommended =
+                    suggestion === key ||
+                    (!suggestion && !form.knownPinyin && key === "pinyin");
+                  return (
+                    <button
+                      className="option"
+                      key={key}
+                      disabled={pending}
+                      aria-pressed={form.track === key}
+                      onClick={() => change({ track: key })}
+                    >
+                      <Icon />
+                      <span className="grow">
+                        {tracks[key]}
+                        {recommended ? (
+                          <small>Gợi ý cho bạn</small>
+                        ) : (
+                          matches.some((t) => t === key) && (
+                            <small>Theo mục tiêu</small>
+                          )
+                        )}
+                      </span>
+                      {form.track === key && <Check />}
+                    </button>
+                  );
+                },
+              )}
+            </div>
+          )}
+          {error && <p role="alert">{error} Hãy thử lưu lại.</p>}
+          <div className={styles.actions}>
+            {step === 0 ? (
+              <span role="status" className="row">
+                <ListChecks size={19} />
+                {valid
+                  ? "Đã chọn " + form.goals.length + " mục tiêu"
+                  : "Chọn ít nhất 1 mục tiêu"}
+              </span>
+            ) : (
+              <button
+                className="textlink"
+                disabled={pending}
+                onClick={() => move(step - 1)}
+              >
+                <ArrowLeft />
+                Quay lại
+              </button>
+            )}
+            <button
+              className={step === 2 ? "btn outline" : "btn"}
+              disabled={pending || !valid}
+              onClick={() => move(step + 1)}
+            >
+              {step === 2 ? "Bỏ qua" : step === 3 ? "Bắt đầu học" : "Tiếp tục"}
+              <ArrowRight />
+            </button>
+          </div>
+        </section>
       </div>
     </main>
   );

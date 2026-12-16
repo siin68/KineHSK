@@ -1,5 +1,41 @@
 # Ảnh nghiệm thu
 
+## Gõ lại từ sai · 16/12/2026
+
+[Kết quả ván](pinyin-set-result.jpg) và [Sổ tay nền tối](pinyin-set-mistakes.jpg) ở 390 px. [Ba loại lỗi trên desktop](pinyin-set-mistakes-wide.jpg) ở 1280 px và [chọn riêng một lỗi thanh](pinyin-set-mistakes-pick.jpg) ở 320 px. Dữ liệu từ [kịch bản chơi trên Chrome](../../tests/e2e/notebook-game.spec.ts) với phiên học thử riêng.
+
+## Chọn từ chơi Pinyin · 16/12/2026
+
+Chọn hai [từ yêu thích ở 390 px](pinyin-set-favorites.jpg), thêm một [từ cần sửa ở 320 px](pinyin-set-speech.jpg) rồi vào [màn hình chọn thời gian ở 1280 px](pinyin-set-lobby.jpg). Danh sách có một từ trùng giữa hai nguồn. [Kịch bản Chrome](../../tests/e2e/notebook-game.spec.ts) kiểm tra đủ ba từ sau hai ván liên tiếp, đổi bộ và chơi với số thanh.
+
+## Sổ tay · 16/12/2026
+
+Chrome ở 390 px với thẻ [Yêu thích](notebook-favorites.jpg) nền sáng, danh sách [Cần sửa lọc theo lỗi âm](notebook-queue.jpg) và [luyện 你 trong câu](notebook-sentence.jpg) nền tối. Kết quả đến từ luồng chấm MP3 của bài trên DB thử nghiệm riêng.
+
+Trong cùng kịch bản, [màn hình 1440 px](notebook-wide.jpg) có 妈 với một lượt đúng. Sau khi luyện thêm một lần, [màn hình 320 px](notebook-fixed.jpg) hiển thị từ này trong Đã sửa.
+
+## Chấm phát âm · 16/12/2026
+
+[Đối chiếu hai âm khác câu mẫu](pronunciation-word.jpg) ở 390 px và [gợi ý sửa thanh khi đọc 妈](pronunciation-tone.jpg) ở 320 px, nền tối. Bài thử Chrome phát MP3 có sẵn qua luồng micro mô phỏng và chạy Vosk cục bộ.
+
+## Nhớ từ, nói câu · 16/12/2026
+
+- [Nghe mẫu ở 390 px](memory-listen.jpg), [điền từ ở 320 px](memory-recall.jpg), [nói trước khi lật mẫu](memory-speak.jpg) và [đối chiếu khi đã xin gợi ý](memory-compare.jpg).
+- [Vận dụng có khung câu](memory-apply.jpg) và [kết quả kèm lịch ôn](memory-summary.jpg) ở 1280 px. Ảnh từ tài khoản thử cục bộ.
+
+## Học vượt · 16/12/2026
+
+- [Nút trong bài đang làm](advance-entry.jpg), [quy tắc](advance-preview.jpg), [câu hỏi khi đã sai hai lần](advance-question.jpg), [thử lại](advance-retry.jpg) và [qua chặng](advance-passed.jpg).
+- [Đề tích lũy HSK 1 và 2](advance-hsk-wide.jpg) và [bốn chặng Nhà máy ở 320 px](advance-factory-320.jpg). Ảnh dùng tài khoản thử, không chứa dữ liệu người học thật.
+
+## Học theo mục tiêu · 16/12/2026
+
+- Chọn ba mục tiêu trên [máy tính](plan-setup-wide.jpg), [điện thoại 390 px](plan-setup-mobile.jpg) và [màn hình 320 px](plan-setup-small.jpg).
+- Phòng học ở [chế độ sáng](plan-home-wide.jpg), [chế độ tối](plan-home-mobile.jpg) và [danh sách các mục tiêu](plan-paths-wide.jpg).
+- [Thẻ sau khi hiện chữ](plan-recall-mobile.jpg) và [đối chiếu câu trả lời sai](plan-result-mobile.jpg). Bài kiểm thử cố ý chọn một đáp án sai rồi bỏ qua các câu còn lại.
+
+## Bộ ảnh các đợt trước
+
 Các hàng khớp mã màn hình trong [TASKS](../TASKS.md). Bộ ảnh chụp Chrome trên Windows, 1440 × 960 và 390 × 844. Màu theo chế độ hệ điều hành mô phỏng.
 
 | UI | Màn hình | Desktop sáng | Desktop tối | Mobile sáng | Mobile tối |

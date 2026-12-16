@@ -38,7 +38,8 @@
 | next-themes | 0.4.6 | MIT | Thành phần shadcn, giao diện và phản hồi tương tác | HTML, CSS, SVG thủ công | typecheck, build UI |
 | pg | 8.23.1 | MIT | Migration, kiểu truy vấn, giao dịch PostgreSQL | Drizzle | migration, integration |
 | pino | 10.4.0 | MIT | Ghi lỗi theo requestId | console JSON | build máy chủ |
-| pinyin-pro | 3.29.5 | MIT | Đổi dấu thành số cho dữ liệu nhập | bảng quy tắc tự viết | integration import |
+| pinyin-pro | 3.29.5 | MIT | Đổi dấu thành số khi nhập, đối chiếu âm tiết | bảng quy tắc tự viết | kiểm tra nhập và 465 mẫu |
+| vosk-browser | 0.0.8 | Apache-2.0 | Nhận dạng Quan thoại trong worker, lấy thời gian từ để đo thanh trên thiết bị | nhận dạng đám mây | Chrome, model thật, không tải âm thanh lên |
 | radix-ui | 1.8.4 | MIT | Thành phần shadcn, giao diện và phản hồi tương tác | HTML, CSS, SVG thủ công | typecheck, build UI |
 | react-hook-form | 7.93.0 | MIT | Kiểm tra biểu mẫu và hợp đồng dữ liệu | Valibot, form gốc | unit, E2E |
 | react-is | 19.3.1 | MIT | Hiển thị độ chính xác theo kỹ năng | SVG tự viết | E2E tiến độ |
