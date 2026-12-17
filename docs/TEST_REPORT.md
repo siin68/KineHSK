@@ -4,6 +4,8 @@ Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đố
 
 ## Phát hành APK từ web · 17/12/2026
 
+- Sau lần đẩy đầu, GitHub Actions dừng ở bước chạy unit. Tái hiện bằng một thư mục thử độc lập chỉ có thư viện web. Vite không tìm thấy `expo/tsconfig.base` khi nạp hàm kiểm tra đường dẫn. Đã ghi trực tiếp các tùy chọn tương ứng Expo SDK 54 vào `mobile/tsconfig.json`. Hai kiểm thử của module này đạt trong thư mục thử mới, cả 68 kiểm thử đơn vị đạt ở gốc. Kiểm tra kiểu TypeScript ở cả hai dự án và lint web đều đạt. Mã ứng dụng và tệp APK giữ nguyên.
+
 - Codex kiểm tra bản React Native 1.0.0. Chạy `pnpm mobile:prepare-download` với bản HTTPS đã cài trên máy ảo. Tệp [KineHSK-Mobile.apk](../public/downloads/KineHSK-Mobile.apk) có cùng mã SHA-256 và dung lượng với bản ghi bên dưới.
 - Đạt `pnpm lint`, `pnpm typecheck`, `pnpm build`, 68/68 kiểm thử đơn vị và 26/26 kiểm thử tích hợp. Playwright 9/9 với `android.spec.ts`, `google.spec.ts`, `mobile-menu.spec.ts` trong Chrome. Vẫn có cảnh báo pg về truy vấn đồng thời. Chưa chạy lại toàn bộ bộ kiểm thử trình duyệt trong đợt này.
 - [Kiểm thử tải tệp](../tests/e2e/android.spec.ts) kiểm tra nút ở trang chủ, đăng nhập và cài đặt. Mở hướng dẫn, kiểm tra HTTP 200, loại tệp, tên, dung lượng và so SHA-256 sau khi bấm tải trong phiên chưa đăng nhập. Không tràn ngang khi mở phần mã kiểm tra ở 320, 360, 390, 768, 1024 và 1440 px. [Ảnh chụp trên web](screenshots/README.md). Kết quả này dùng máy chủ cục bộ, chưa kiểm tra cài trực tiếp từ Chrome trên thiết bị thật.

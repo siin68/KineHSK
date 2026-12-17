@@ -1,6 +1,17 @@
 {
-  "extends": "expo/tsconfig.base",
+  // Keep the Expo SDK 54 options local. Web CI imports src/links.ts without installing Expo.
   "compilerOptions": {
+    "allowJs": true,
+    "esModuleInterop": true,
+    "jsx": "react-native",
+    "lib": ["DOM", "ESNext"],
+    "module": "preserve",
+    "moduleDetection": "force",
+    "moduleResolution": "bundler",
+    "customConditions": ["react-native"],
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "target": "ESNext",
     "strict": true,
     "noEmit": true,
     "types": ["react", "react-native"]
