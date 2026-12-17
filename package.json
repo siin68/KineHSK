@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "android:build": "powershell.exe -NoProfile -NonInteractive -File ./android/build.ps1",
+    "mobile:build": "powershell.exe -NoProfile -NonInteractive -File ./mobile/build.ps1",
+    "mobile:prepare-download": "powershell.exe -NoProfile -NonInteractive -File ./mobile/prepare-download.ps1",
     "data:import": "tsx scripts/import/index.ts",
     "start": "next start",
     "db:generate": "prisma generate",

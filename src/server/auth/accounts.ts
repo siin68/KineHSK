@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { db } from "@/server/repositories/db";
 import { signup, login, recovery } from "@/lib/validation";
 import { throttle, check, digest } from "@/server/services/security";
+import { redeemMobileCode } from "./mobile";
 const encode = (value: string) =>
   hash(value, { memoryCost: 19456, timeCost: 3, parallelism: 1 });
 export async function createAccount(body: unknown, guestId?: string) {
@@ -45,6 +46,7 @@ export async function resetPassword(body: unknown) {
   return { code: replacement };
 }
 export async function authorize(credentials: Partial<Record<string, unknown>>) {
+  if ("mobileCode" in credentials) return redeemMobileCode(credentials);
   if (credentials.guest === "true") {
     await throttle("guest", 40);
     return db.user.create({

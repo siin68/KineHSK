@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Brand } from "@/components/common";
+import { AndroidDownload } from "@/components/android-download";
 import { ThemeToggle } from "@/components/providers";
 import { AccountForm } from "@/features/auth/form";
 import { googleCredentials } from "@/server/auth/google";
@@ -63,6 +64,9 @@ export default async function Auth({
             <Trial next={next}>Học với tư cách khách</Trial>
           )}
           {user && q.error === "AccountConflict" && <Logout />}
+          {action === "login" && !next.startsWith("/mobile/connect") && (
+            <AndroidDownload compact />
+          )}
         </div>
       </div>
     </main>

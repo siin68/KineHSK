@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "KineHSK Mobile",
+    "slug": "kinehsk-mobile",
+    "scheme": "kinehskmobile",
+    "version": "1.0.0",
+    "icon": "./generated/icon.png",
+    "newArchEnabled": false,
+    "splash": {
+      "image": "./generated/splash.png",
+      "backgroundColor": "#F8F4EB",
+      "resizeMode": "contain"
+    },
+    "android": {
+      "package": "app.kinehsk.mobile",
+      "versionCode": 1,
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "foregroundImage": "./generated/book.png",
+        "backgroundColor": "#C43826"
+      },
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO"
+      ]
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-web-browser",
+      ["expo-audio", { "enableBackgroundPlayback": false }],
+      [
+        "expo-build-properties",
+        { "android": { "usesCleartextTraffic": false } }
+      ]
+    ]
+  }
+}

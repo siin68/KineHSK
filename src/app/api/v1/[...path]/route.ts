@@ -87,6 +87,7 @@ async function execute(req: NextRequest, path: string[]) {
     await db.$queryRaw`SELECT 1`;
     return { ok: true };
   }
+  if (route === "GET mobile") return { connect: 1 };
   if (route === "POST register" || route === "POST recovery") {
     await throttle("signup", 35);
     if (root === "recovery") return resetPassword(body);
@@ -113,6 +114,22 @@ async function execute(req: NextRequest, path: string[]) {
   const user = await current();
   check(user, 401, "Phiên đã hết hạn. Hãy đăng nhập lại.");
   const uid = user.id;
+  if (route === "GET me/mobile") {
+    const { saved } = await import("@/server/services/personal");
+    const { typingList } = await import("@/server/services/pinyin-mistakes");
+    const [words, pronunciation, typingMistakes] = await Promise.all([
+      saved(uid),
+      pronunciationList(uid),
+      typingList(uid),
+    ]);
+    return {
+      settings: user.settings,
+      role: user.role,
+      words,
+      pronunciation,
+      typingMistakes,
+    };
+  }
   if (route === "POST me/pronunciation") return pronunciationResult(uid, body);
   if (route === "GET me/pronunciation") return pronunciationList(uid);
   if (route === "POST me/memory") return memoryAction(uid, body);

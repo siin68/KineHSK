@@ -11,6 +11,11 @@
 *.tar.gz binary
 *.tsv.gz binary
 *.bin binary
+*.jar binary
+*.apk binary
+android/gradlew text eol=lf
+android/gradlew.bat text eol=crlf
+android/app/src/main/assets/Apache-2.0.txt -text -whitespace
 public/speech/LICENSE.txt -text -whitespace
 # Preserve the upstream license byte for byte, including its spacing.
 public/ARPHICPL.TXT -text -whitespace

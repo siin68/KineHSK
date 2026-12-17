@@ -1,0 +1,8 @@
+KineHSK for Android
+
+Android Browser Helper, Copyright Google LLC.
+AndroidX, Copyright The Android Open Source Project.
+Guava, Copyright Google LLC. Kotlin, Copyright JetBrains s.r.o. and contributors.
+
+These components are distributed under the Apache License 2.0.
+See Apache-2.0.txt and https://kine-hsk.vercel.app/sources for learning materials.

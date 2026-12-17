@@ -14,6 +14,7 @@ import { voices } from "@/features/lesson/mandarin";
 import { Logout } from "@/features/lesson/actions";
 import { purge } from "@/features/lesson/local";
 import type { UserSettings } from "@/generated/prisma/client";
+import { AndroidDownload } from "@/components/android-download";
 import { tracks } from "@/lib/validation";
 export function Settings({
   prefs,
@@ -63,6 +64,11 @@ export function Settings({
     <div className="narrow">
       <Heading title="Hồ sơ và cài đặt" sub={name} />
       <div className="stack">
+        <section className="panel">
+          <h2>KineHSK Mobile</h2>
+          <p>Học trên Android và tiếp tục bài đang làm với cùng tài khoản.</p>
+          <AndroidDownload />
+        </section>
         {guest && (
           <Link href="/register" className="btn">
             Tạo tài khoản

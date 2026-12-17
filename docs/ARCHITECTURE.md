@@ -1,5 +1,9 @@
 # Kiến trúc KineHSK
 
+## Phát hành Android từ web
+
+Trang [cài đặt](../src/app/android/page.tsx) và nút tải ở trang chủ, đăng nhập và cài đặt dùng chung thông tin [bản phát hành](../src/lib/android-release.json). Tệp APK là tài nguyên tĩnh công khai của Next.js, tải thẳng từ cùng tên miền, không qua hàm API, không phụ thuộc phiên hoặc cơ sở dữ liệu. Trình duyệt phải kiểm tra lại bản mới khi dùng URL cố định. [Quy trình chuẩn bị](../mobile/prepare-download.ps1) so chữ ký, mã gói, phiên bản và địa chỉ máy chủ trước khi xuất APK kèm mã SHA-256. Khóa ký nằm ngoài dự án.
+
 ## Tra cứu mở rộng và viết tay
 
 - `/dictionary`, `/vocabulary` và `GET /api/v1/words` dùng [search](../src/server/services/catalog.ts). Học liệu đã xuất bản giữ nguyên `items` và `next`. Khi có từ khóa trên trang đầu và không có bộ lọc học liệu, `reference` trả thêm kết quả CVDICT cùng ghi công, trang và tổng số mục. Dùng `source=cvdict` để chỉ tra nguồn mở, `refPage` từ 1 cho từng trang 10 mục. Khớp toàn bộ được ưu tiên rồi đến đầu từ. Loại mục trùng chữ và cách đọc với học liệu trên trang đang hiển thị. Các mục tham khảo không có ID học liệu.
@@ -85,6 +89,15 @@ Auth.js tạo JWT có mã phiên ngẫu nhiên, tra lại Session và thời h�
 ## Danh tính Google
 
 Khi có đủ hai biến cấu hình trên máy chủ, Auth.js đăng ký Google OIDC cùng Credentials. Sau khi Auth.js xác thực, callback `signIn` kiểm tra Google `sub`, email và trạng thái xác minh. Service `acceptGoogle` dùng giao dịch PostgreSQL và khóa theo danh tính, email và người học để tạo mới hoặc liên kết. Prisma Adapter đọc lại Account đã có. Luồng liên kết ngầm bị chặn. Khi chuyển từ khách hoặc liên kết chủ tài khoản mật khẩu, thu hồi phiên cũ trước khi phát hành phiên mới. Xem [cách vận hành và giới hạn](UI_REFRESH.md).
+
+### KineHSK Mobile
+
+Ứng dụng [React Native + Expo](../mobile/README.md) là một client độc lập. Dùng cùng cookie HttpOnly do Auth.js cấp qua trình quản lý cookie của Android cho cả fetch và màn tích hợp WebView trên cùng tên miền. Không chia sẻ cookie Chrome với app. Phía ứng dụng không giữ mật khẩu hoặc khóa API. Thư mục mobile là workspace pnpm tách riêng để tránh nạp React 19.3.1 vào React Native 0.81.5.
+
+- Đăng ký, đặt lại mật khẩu, đăng nhập bằng mật khẩu hoặc khách qua luồng CSRF và credentials hiện có. Mở lại xác minh phiên, tải dashboard, ID yêu thích và cài đặt. Với web cũ, PATCH me/settings truyền đối tượng trống để lấy tùy chọn, không đổi trường nào. Dữ liệu cá nhân chỉ giữ trong bộ nhớ ứng dụng khi dùng phiên hiện tại.
+- [Kết nối qua trình duyệt](../src/app/mobile/connect/page.tsx) dùng thử thách SHA-256 từ chuỗi ngẫu nhiên 32 byte của app, đăng nhập bằng luồng web hiện có và yêu cầu xác nhận tài khoản. [Máy chủ](../src/server/auth/mobile.ts) chỉ lưu băm của mã dùng một lần kèm thử thách trong VerificationToken, hết hạn sau 90 giây. App giữ bí mật đối chiếu tối đa 10 phút trong SecureStore, nhận mã qua liên kết kinehskmobile, đổi bằng credentials có CSRF. Chỉ một lệnh xóa có điều kiện được phép cấp phiên. Khách không thể đổi mã. Không gửi JWT qua liên kết. Không đổi cấu hình callback Google.
+- GET /api/v1/mobile thông báo tính năng kết nối. GET /api/v1/me/mobile tổng hợp Sổ tay thuộc chủ phiên. Khi web cũ chưa hỗ trợ, chỉ khi mở Sổ tay app mới đọc bản xuất của chính người học, giữ các phần cần thiết trong bộ nhớ và tra mã từ gõ sai theo nhóm năm từ. Trang quản lý Sổ tay vẫn cho phép xem bộ từ và các lỗi chi tiết.
+- Bài tập, lưu đáp án, cờ, con trỏ, chấm điểm, kỳ hạn, game và ôn tập dùng dịch vụ hiện có. Cập nhật lại khi vào app, sau các tác vụ liên quan và khi kéo để làm mới. Chỉ đọc học liệu công khai đã đóng gói khi học ngoại tuyến. Không tự chấm bài offline.
 
 ## Tính nhất quán
 

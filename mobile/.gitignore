@@ -1,0 +1,13 @@
+node_modules/
+android/
+ios/
+dist/
+build/
+.expo/
+.env*
+*.p12
+*.keystore
+*.jks
+*.apk
+*.aab
+generated/

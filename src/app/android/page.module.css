@@ -1,0 +1,125 @@
+.page {
+  min-height: 100svh;
+  background: var(--paper);
+  padding-bottom: 36px;
+}
+.page header {
+  padding-block: 20px;
+}
+.main {
+  width: min(1040px, 92%);
+  margin: clamp(8px, 3vh, 42px) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  border-radius: 28px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  box-shadow: 0 14px 52px rgb(var(--shadow-color) / 0.08);
+}
+.intro {
+  padding: clamp(26px, 4vw, 52px);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 30px;
+  padding: 6px 12px;
+  color: var(--jade);
+  background: var(--mint);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.intro h1 {
+  font-size: clamp(1.8rem, 4vw, 2.75rem);
+  margin: 12px 0 8px;
+}
+.intro > a:first-of-type {
+  margin-top: 22px;
+  width: 100%;
+  min-height: 54px;
+}
+.meta {
+  text-align: center;
+  font-size: 0.84rem;
+  margin-top: 10px;
+}
+.intro h2 {
+  margin: 26px 0 12px;
+  font-size: 1.15rem;
+}
+.intro ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+}
+.intro li {
+  margin-bottom: 12px;
+  padding-left: 5px;
+  font-size: 0.94rem;
+}
+.intro li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+.note {
+  font-size: 0.85rem;
+}
+.verify {
+  padding: 14px 0;
+  margin: 18px 0;
+  border-block: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+.verify summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 32px;
+}
+.verify p {
+  margin: 10px 0 4px;
+}
+.verify code {
+  word-break: break-all;
+  user-select: all;
+}
+.preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 38px;
+}
+.bg {
+  object-fit: cover;
+  object-position: 78% center;
+  z-index: -1;
+}
+.phone {
+  width: min(100%, 255px);
+  height: auto;
+  border-radius: 32px;
+  border: 7px solid #182528;
+  box-shadow: 0 22px 50px #101b2166;
+}
+@media (max-width: 800px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 550px;
+    margin-top: 0;
+    border-radius: 22px;
+  }
+  .intro {
+    padding: 24px 18px;
+  }
+  .page header {
+    padding-block: 14px;
+  }
+  .phone {
+    width: 202px;
+  }
+}

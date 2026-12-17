@@ -1,8 +1,17 @@
 # KineHSK · Kế hoạch triển khai ngày 13/12/2026
 
+## Bản di động cá nhân · 17/12/2026
+
+1. Cố định phiên bản [Expo và React Native](../mobile/package.json), tách React của Next, giữ nguyên bản Android trước. Build cục bộ bằng bộ Android SDK của chủ dự án.
+2. Tận dụng phiên Auth.js và API v1, thêm xác nhận mở app trong trình duyệt cho Google. Kiểm tra một lần, chống phát lại, thời hạn, phân tách tài khoản và tiếp tục đúng câu.
+3. Viết các màn học chính bằng React Native, dùng dịch vụ chấm bài hiện tại. Giữ màn web chuyên sâu trong app, có nút trở về và tải lại. Chi tiết phạm vi ở [mobile](../mobile/README.md).
+4. Đóng gói bản đọc, mẫu âm thanh và dữ liệu nét công khai. Kiểm tra chế độ máy bay, bàn phím Latin, thao tác trên màn cảm ứng giả lập và sáng tối.
+5. Cài bản thử chỉ kết nối DB kiểm thử, sau đó build riêng bản HTTPS cho điện thoại. Xác minh chữ ký, dữ liệu đi kèm, mạng, cài đặt và khởi động. Ghi lại [kết quả](TEST_REPORT.md) và các giới hạn.
+6. Theo yêu cầu bổ sung của chủ dự án, đưa APK React Native đã ký lên web cùng trang cài đặt Android. Kiểm tra tải không cần tài khoản, đẩy bản đã kiểm tra lên nhánh chính, kiểm tra API kết nối và so mã SHA-256 tải từ tên miền thật.
+
 ## Kiểm kê và phạm vi
 
-Đã đọc 80 trang, SHA256 8D14BA98BAFED1C15F12482CB0C2334431FE5C005FEF24D57DDD6833017EC256 khớp tệp của chủ dự án. Tệp V4 chứa hướng dẫn V3 trang 1–24, V2 trang 25–66 và V1 trang 67–80. V3 quyết định kỹ thuật và ngưỡng nội dung, V2 quy định nghiệp vụ, V1 bổ sung. Tên chính thức KineHSK. Không MES, không dùng dịch vụ trả tiền, không phát hành ra ngoài.
+Đã đọc 80 trang, SHA256 8D14BA98BAFED1C15F12482CB0C2334431FE5C005FEF24D57DDD6833017EC256 khớp tệp của chủ dự án. Tệp V4 chứa hướng dẫn V3 trang 1–24, V2 trang 25–66 và V1 trang 67–80. V3 quyết định kỹ thuật và ngưỡng nội dung, V2 quy định nghiệp vụ, V1 bổ sung. Tên chính thức KineHSK. Không MES, không dùng dịch vụ trả tiền, chỉ phát hành khi có yêu cầu của chủ dự án.
 
 Nhánh main ban đầu có Create Next App, chưa có API, DB, auth, test hay học liệu. Tệp PDF chưa được git theo dõi, giữ nguyên. Node 22.23.5, pnpm 12.29.0, Next 16.5.1, React 19.3.1, TypeScript strict, Tailwind 4.3.3, Docker Desktop hoạt động. Không scaffold lại. Đã đọc các hướng dẫn cục bộ về route, layout, cache, component, auth, PWA và Playwright.
 

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { db } from "../../src/server/repositories/db";
 import { createAccount } from "../../src/server/auth/accounts";
 
@@ -49,6 +49,76 @@ async function google(
 test.beforeEach(() => {
   if (!new URL(process.env.DATABASE_URL!).pathname.endsWith("_test"))
     throw Error("Chỉ chạy trong DB test");
+});
+
+test("Google trên web cấp một phiên riêng cho mobile và đồng bộ hai chiều", async ({
+  page,
+  request,
+}) => {
+  const verifier = randomBytes(32).toString("hex");
+  const challenge = createHash("sha256").update(verifier).digest("hex");
+  await page.goto("/mobile/connect?challenge=" + challenge);
+  await google(page, randomUUID());
+  await page
+    .getByRole("button", { name: "Cho phép đăng nhập trên điện thoại" })
+    .click();
+  const link = page.getByRole("link", { name: "Trở về KineHSK Mobile" });
+  await expect(link).toHaveAttribute(
+    "href",
+    /^kinehskmobile:\/\/connect\?code=[a-f0-9]{64}$/,
+  );
+  const mobileCode = new URL(
+    (await link.getAttribute("href"))!,
+  ).searchParams.get("code")!;
+  const { csrfToken } = await (await request.get("/api/auth/csrf")).json();
+  const response = await request.post("/api/auth/callback/credentials", {
+    headers: { "X-Auth-Return-Redirect": "1" },
+    form: {
+      csrfToken,
+      mobileCode,
+      verifier,
+      callbackUrl: "http://localhost:3100/dashboard",
+    },
+  });
+  expect((await response.json()).url).toBe("http://localhost:3100/dashboard");
+  const web = page.context().request;
+  const user = async (client: typeof request) =>
+    (await (await client.get("/api/auth/session")).json()).user.id;
+  expect(await user(request)).toBe(await user(web));
+  const headers = { "x-kine": "1" };
+  const { data: lesson } = await (
+    await request.get("/api/v1/lessons/chao-hoi")
+  ).json();
+  const id = lesson.senses[0].id;
+  expect(
+    (
+      await request.post("/api/v1/me/saved-words/" + id, { headers, data: {} })
+    ).ok(),
+  ).toBeTruthy();
+  expect(
+    (await (await web.get("/api/v1/me/saved-words")).json()).data,
+  ).toContain(id);
+  const { data: attempt } = await (
+    await web.post("/api/v1/attempts", {
+      headers,
+      data: { lessonId: lesson.lessonId },
+    })
+  ).json();
+  expect(
+    (
+      await request.put("/api/v1/attempts/" + attempt.id + "/progress", {
+        headers,
+        data: { cursor: 2 },
+      })
+    ).ok(),
+  ).toBeTruthy();
+  expect(
+    (await (await web.get("/api/v1/attempts/" + attempt.id)).json()).data
+      .cursor,
+  ).toBe(2);
+  expect(
+    (await (await request.get("/api/v1/me/dashboard")).json()).data.open.id,
+  ).toBe(attempt.id);
 });
 
 test.describe("Biểu mẫu chưa có JavaScript", () => {

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.kinehsk.android",
+      "sha256_cert_fingerprints": [
+        "7E:95:63:C2:BF:8B:36:1A:F2:AB:10:40:7D:3B:DF:4E:F2:AC:D1:6A:C1:D9:5E:E1:62:13:34:0A:FF:60:2B:96"
+      ]
+    }
+  }
+]

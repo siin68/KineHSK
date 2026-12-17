@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "out/**",
     "build/**",
+    "android/**",
+    "mobile/**",
     "next-env.d.ts",
   ]),
 ]);

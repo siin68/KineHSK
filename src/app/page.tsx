@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { current } from "@/server/auth";
 import { Brand } from "@/components/common";
+import { AndroidDownload } from "@/components/android-download";
 import { ThemeToggle } from "@/components/providers";
 import { Trial } from "@/features/lesson/actions";
 import { AudioButton } from "@/features/lesson/audio";
@@ -28,13 +29,11 @@ export default async function Home() {
     catalog(),
   ]);
   const words =
-    sample?.senses
-      .slice(0, 5)
-      .map((s) => ({
-        text: s.word.simplified,
-        pinyin: s.pinyin,
-        meaning: s.meaningVi,
-      })) ?? [];
+    sample?.senses.slice(0, 5).map((s) => ({
+      text: s.word.simplified,
+      pinyin: s.pinyin,
+      meaning: s.meaningVi,
+    })) ?? [];
   return (
     <div className="landing">
       <header className="homebar">
@@ -128,6 +127,7 @@ export default async function Home() {
                   <CircleCheck size={16} /> Học thử không cần tài khoản
                 </small>
               )}
+              <AndroidDownload />
             </div>
             <WordDeck cards={words} />
           </div>

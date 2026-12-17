@@ -1,5 +1,19 @@
 # Ảnh nghiệm thu
 
+## Tải ứng dụng Android · 17/12/2026
+
+[Trang chủ 390 px](download-home.jpg) và [hướng dẫn cài ở chế độ tối](download-android.jpg). Tạo lại với `KINE_DOWNLOAD_IMAGES=1` khi chạy [Playwright cho Android](../../tests/e2e/android.spec.ts) trên bản build mới. Ảnh bảng viết trên trang cài đặt lấy từ [APK bản ký](mobile-ink.jpg).
+
+## React Native + Expo · 17/12/2026
+
+[Đăng nhập trên APK HTTPS](mobile-login.jpg). Bản này dùng tên miền công khai của KineHSK. Trên bản cuối, tắt mạng để [vẽ bốn nét](mobile-ink.jpg), [tra từ chứa 口](mobile-lookup.jpg), [chọn lộ trình](mobile-road.jpg) và [xem câu mẫu](mobile-phrases.jpg).
+
+Máy ảo Android 14, bản thử trỏ về máy chủ thử nghiệm. Xem [Hôm nay](mobile-home.jpg), [lật mặt Pinyin và lưu từ](mobile-lesson.jpg), [trả lời đúng trong giao diện tối](mobile-quiz.jpg), [học tiếp ở câu 2](mobile-resume.jpg) và [gõ Pinyin từ Sổ tay](mobile-pinyin.jpg). Ảnh chụp trước các chỉnh sửa nhỏ về nhãn, vị trí cuộn và nút bị vô hiệu hóa.
+
+## KineHSK cho Android · 17/12/2026
+
+[APK release trên máy ảo Android 14](android-emulator.jpg) mở website công khai, hiển thị thanh địa chỉ khi chưa xác minh tên miền. [Trang đăng nhập cục bộ trên Chrome mô phỏng 390 × 844](android-login.jpg) dùng cho kiểm thử luồng khách. Hai ảnh chụp trước khi đăng nhập.
+
 ## Tra chữ viết tay và từ điển mở · 17/12/2026
 
 Viết [水 bằng chuột ở 1440 px](dictionary-ink-desktop.jpg) và 口 bằng cảm ứng mô phỏng ở [390 px](dictionary-ink-mobile.jpg) và [320 px](dictionary-ink-small.jpg). Bảng viết hiển thị số nét và tối đa 12 gợi ý. Chọn từng chữ để ghép rồi bấm **Tra từ**.

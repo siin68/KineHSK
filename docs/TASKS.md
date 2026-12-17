@@ -137,6 +137,28 @@ Các mã UI tương ứng trang 30–54. Mọi màn cần trạng thái chờ, r
 - [x] [Thử trên Chrome](../tests/e2e/dictionary.spec.ts) với chuột và cảm ứng mô phỏng. Xem [ảnh giao diện](screenshots/README.md) và [kết quả](TEST_REPORT.md).
 - [ ] Đối chiếu thêm với chữ viết tự do của người học trên thiết bị thật và thẩm định ngôn ngữ độc lập các nghĩa mở rộng trước khi dùng làm học liệu.
 
+## Bản APK dùng cá nhân · 17/12/2026
+
+- [x] Tạo [dự án Android](../android/README.md) và biểu tượng, cấu hình mở Phòng học qua trình duyệt, khóa phiên bản thư viện, cài bộ công cụ cục bộ.
+- [x] Build bản release, ký bằng khóa ngoài Git, đối chiếu vân tay với tệp xác minh, kiểm tra chữ ký và căn chỉnh APK.
+- [x] Cài mới, mở từ launcher và cài đè trên Android 14 giả lập. [Kiểm thử web](../tests/e2e/android.spec.ts) kiểm tra tệp liên kết và luồng khách. Xem [kết quả](TEST_REPORT.md) và [ảnh](screenshots/README.md).
+- [ ] Kiểm tra chế độ ẩn thanh địa chỉ, đăng nhập tài khoản Google thật, micro và nghe trên điện thoại vật lý.
+
+## React Native + Expo · 17/12/2026
+
+- [x] [Dự án mobile](../mobile/README.md), khóa phiên bản pnpm, quy trình Expo Prebuild, ký ngoài Git. Giữ nguyên APK Trusted Web Activity trước đó.
+- [x] Bài tập gửi lên API hiện có, đồng bộ mở lại đúng câu và tài khoản. Kiểm thử Google mô phỏng hai phiên riêng, bảo vệ mã dùng một lần, khách, mã hết hạn và tranh chấp. Xem [kiểm thử](../tests/e2e/google.spec.ts) và [tích hợp](../tests/integration/mobile.test.ts).
+- [x] Chạy máy ảo Android 14 với bản thử riêng. Lật thẻ, lưu từ, làm bài, tắt mở, truy cập Sổ tay ở cả hai giao diện, chọn 你好 và chơi game.
+- [x] Xác minh đúng bản release HTTPS trên máy ảo, thử bảng viết 口, tra từ trên máy và mở mẫu câu khi tắt mạng. Kiểm tra chữ ký và đối chiếu mã SHA-256 của tệp đã cài.
+- [ ] Kiểm tra trên điện thoại thật, đăng nhập Google production, kiểm định đủ màn hình, file tải xuống, mic, chấm giọng, đồng bộ ngoại tuyến và quản trị trên thiết bị. Một số màn dùng giao diện web tích hợp.
+
+## Tải APK từ web · 17/12/2026
+
+- [x] Nút tải ở trang chủ, đăng nhập và cài đặt. Trang hướng dẫn chung tại `/android`, hiển thị phiên bản, kích thước và mã SHA-256 từ cùng bản ký React Native.
+- [x] Chỉ xuất bản HTTPS, kiểm tra đúng chứng chỉ và gói `app.kinehsk.mobile`. Không đưa khóa ký, bản chạy thử hoặc bộ công cụ vào repository.
+- [x] Kiểm tra tải thật bằng Chrome trên máy chủ cục bộ và so mã SHA-256. Thử trang hướng dẫn tại sáu độ rộng, kể cả khi mở phần kiểm tra tệp.
+- [ ] Kiểm tra tải và cài trực tiếp từ trình duyệt trên điện thoại Android thật.
+
 ## Bằng chứng theo nhóm
 
 - [UI01–23](../tests/e2e/learning.spec.ts) gồm học trọn bài, đăng nhập, trạng thái chờ và lỗi, quyền, ôn, offline, micro, dịch, tra cứu, theme và thi. [UI24–25](../tests/e2e/admin.spec.ts) có ba tài khoản tách biệt.
