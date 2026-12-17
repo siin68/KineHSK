@@ -123,6 +123,20 @@ Các mã UI tương ứng trang 30–54. Mọi màn cần trạng thái chờ, r
 - [x] Thử thoát khi đang chơi, mở lại danh sách, chọn một từ sai thanh rồi gõ đúng các từ còn lại bằng phím Latin.
 - [ ] Thử thiết bị di động vật lý với bàn phím tiếng Việt.
 
+## Nút thao tác và màn học · 17/12/2026
+
+- [x] Thống nhất nút chính, nút phụ, trạng thái chờ, âm thanh đang phát, từ yêu thích và phản hồi khi chọn đáp án.
+- [x] [Kiểm tra](../tests/e2e/interaction.spec.ts) hiệu ứng nhấn, tùy chọn giảm chuyển động và kích thước nút nghe, lưu trên Chrome từ 320 px đến 1024 px.
+- [ ] Kiểm tra trên điện thoại vật lý và trình đọc màn hình.
+
+## Tra chữ viết tay và từ điển mở · 17/12/2026
+
+- [x] Mở bảng viết ở /dictionary và /vocabulary, nhận dạng ngay trên thiết bị mỗi khi nhấc bút. Lùi nét, xóa bảng, chọn chữ, ghép từ, xóa chữ cuối và tra từ.
+- [x] [Kiểm tra mẫu nét và từ khóa](../tests/unit/dictionary.test.ts) gồm chữ viết chưa xong, 口 theo ba kiểu viết, 水, 日, 木, 人, 十, chữ phồn thể, Pinyin và nghĩa tiếng Việt.
+- [x] [Kiểm tra phân tách nguồn](../tests/integration/dictionary.test.ts) giữa từ đã xuất bản và CVDICT. Ghi công, giấy phép và cách đóng gói trong [hồ sơ nguồn](DATA_SOURCES.md).
+- [x] [Thử trên Chrome](../tests/e2e/dictionary.spec.ts) với chuột và cảm ứng mô phỏng. Xem [ảnh giao diện](screenshots/README.md) và [kết quả](TEST_REPORT.md).
+- [ ] Đối chiếu thêm với chữ viết tự do của người học trên thiết bị thật và thẩm định ngôn ngữ độc lập các nghĩa mở rộng trước khi dùng làm học liệu.
+
 ## Bằng chứng theo nhóm
 
 - [UI01–23](../tests/e2e/learning.spec.ts) gồm học trọn bài, đăng nhập, trạng thái chờ và lỗi, quyền, ôn, offline, micro, dịch, tra cứu, theme và thi. [UI24–25](../tests/e2e/admin.spec.ts) có ba tài khoản tách biệt.

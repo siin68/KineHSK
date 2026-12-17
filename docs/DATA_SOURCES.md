@@ -1,6 +1,14 @@
-# Học liệu và nguồn · 16/12/2026
+# Học liệu và nguồn · 17/12/2026
 
 ## Phạm vi sử dụng
+
+### Từ điển mở và nhận dạng chữ viết tay · 17/12/2026
+
+[CVDICT 1.0.1 của Phong Phan](https://github.com/ph0ngp/CVDICT/tree/c379d909e308343a247e51619f7839a2060a271c) dựa trên [CC-CEDICT của MDBG](https://www.mdbg.net/chinese/dictionary?page=cc-cedict), CEDICT © 1997, 1998 Paul Andrew Denisowski. Bản dịch có hỗ trợ AI. Dữ liệu đã chuyển đổi được chia sẻ theo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Xem [phiên bản, nguồn và SHA-256](../content/cvdict/manifest.json). Dữ liệu này chỉ dùng để tra cứu, không nhập vào WordSense, bài học hay đề thi. Codex kiểm tra kỹ thuật, chưa có người thẩm định độc lập cho toàn bộ bản dịch.
+
+Tệp gốc ngày 02/12/2024 ghi 122.591 mục ở tiêu đề. Đếm thực tế có 122.597 dòng dữ liệu và 119.044 dạng giản thể riêng biệt. [Script đóng gói](../scripts/pack-cvdict.ts) kiểm tra SHA-256 nguồn, sửa cặp ngoặc thừa ở 澳洲广播电台, đổi Pinyin số sang dấu, chuyển tham chiếu về dạng giản thể, tách lượng từ, lập chỉ mục và nén. Giữ các âm khác nhau và nghĩa đồng âm. Có thể chạy lại bằng `pnpm exec tsx scripts/pack-cvdict.ts` hoặc truyền đường dẫn tệp CVDICT.u8 đã tải làm đối số đầu. Bản đóng gói đi cùng ứng dụng, không tải từ GitHub khi triển khai hoặc tra từ.
+
+[Mẫu viết tay](../public/handwriting-v1.bin) dùng đường giữa của 9.574 chữ trong hanzi-writer-data 2.0.1 từ [Make Me a Hanzi](https://github.com/skishore/makemeahanzi), © 1999 Arphic Technology. Ngày 17/12/2026, KineHSK lấy 8 điểm cách đều dọc mỗi nét, đổi trục dọc và lượng tử hóa tọa độ trên lưới 16 × 16. Tệp có thông báo thay đổi ở đầu, phân phối lại theo [Arphic Public License](../public/ARPHICPL.TXT), không kèm bảo hành. Tạo lại bằng `pnpm exec tsx scripts/pack-handwriting.ts`. Kích thước 949.056 byte, SHA-256 `60d6584cf2d637579ace8c03b1fb34b06f1d4ddcdf7874c7fc4912ee667f3c3f`. Một số dạng hình khối được KineHSK dựng thêm trong thuật toán để hỗ trợ cách nhấc bút khác nhau. Số chữ có mẫu và số mục từ là hai thước đo khác nhau.
 
 ### Nhận dạng giọng nói · 16/12/2026
 
@@ -55,4 +63,4 @@ pnpm data:import --batch-id $batchId --actor $email
 pnpm data:import --batch-id $batchId --actor $email --rollback
 ```
 
-Các giấy phép nhập hiện được phép chọn là CC0-1.0, CC-BY-4.0 và nội dung tự sở hữu KineHSK. Khai báo license không tự xác minh tư cách sử dụng. Chưa tích hợp Tatoeba hoặc thư viện từ vựng nguyên bộ của bên thứ ba.
+Các giấy phép nhập học liệu hiện được phép chọn là CC0-1.0, CC-BY-4.0 và nội dung tự sở hữu KineHSK. Khai báo license không tự xác minh tư cách sử dụng. CVDICT được phân phối riêng cho tính năng tra cứu. Chưa tích hợp Tatoeba.

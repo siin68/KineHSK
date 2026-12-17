@@ -44,16 +44,32 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px;
+  padding: 6px 14px;
   border-radius: 99px;
   color: var(--primary);
   background: var(--tint);
+  box-shadow: 0 2px color-mix(in srgb, currentColor 24%, transparent);
+  transition:
+    background 180ms,
+    color 180ms,
+    box-shadow 180ms;
   font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .flip:is(:hover, :focus-visible) .hint {
-  box-shadow: inset 0 0 0 1px currentColor;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 2px var(--action-edge);
+}
+.flip:active .hint {
+  box-shadow: none;
+}
+.hint svg {
+  transition: transform 400ms;
+}
+.flip[data-flipped="true"] .hint svg {
+  transform: rotateY(180deg);
 }
 
 .flip[data-compact="true"] {

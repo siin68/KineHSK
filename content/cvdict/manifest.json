@@ -1,0 +1,16 @@
+{
+  "name": "CVDICT",
+  "author": "Phong Phan",
+  "version": "1.0.1",
+  "revision": "c379d909e308343a247e51619f7839a2060a271c",
+  "source": "https://raw.githubusercontent.com/ph0ngp/CVDICT/c379d909e308343a247e51619f7839a2060a271c/CVDICT.u8",
+  "sourceSha256": "4dde4b204193efa9c192d7f7daeab1bb579c8ccd7c41ed90d1b6caee22ba0948",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "derivedFrom": "CC-CEDICT · MDBG, CEDICT © 1997, 1998 Paul Andrew Denisowski",
+  "origin": "https://www.mdbg.net/chinese/dictionary?page=cc-cedict",
+  "changes": "Chuyển Pinyin sang dấu thanh, chuẩn hóa tham chiếu chữ, tách lượng từ, sửa ngoặc và lập chỉ mục.",
+  "entries": 122597,
+  "headwords": 119044,
+  "sha256": "6721746063271d0515de463352aaa5bce5809ad10f09f0f9ccbbc834be377b55"
+}

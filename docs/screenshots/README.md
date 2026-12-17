@@ -1,5 +1,19 @@
 # Ảnh nghiệm thu
 
+## Tra chữ viết tay và từ điển mở · 17/12/2026
+
+Viết [水 bằng chuột ở 1440 px](dictionary-ink-desktop.jpg) và 口 bằng cảm ứng mô phỏng ở [390 px](dictionary-ink-mobile.jpg) và [320 px](dictionary-ink-small.jpg). Bảng viết hiển thị số nét và tối đa 12 gợi ý. Chọn từng chữ để ghép rồi bấm **Tra từ**.
+
+Kết quả [tra `tu lanh` trên máy tính](dictionary-lookup-desktop.jpg) và tra phồn thể 圖書館 trên điện thoại ở [390 px](dictionary-lookup-mobile.jpg) và [320 px](dictionary-lookup-small.jpg). Chạy `pnpm build`, đặt `$env:KINE_DICTIONARY_IMAGES="1"` rồi chạy `pnpm test:e2e dictionary.spec.ts` để tạo lại bằng Chrome với DB thử nghiệm riêng.
+
+## Nút thao tác và màn học · 17/12/2026
+
+[Phòng học trên máy tính](polish-dashboard-desktop.jpg) và thẻ từ “你好” ở [1440 px, nền sáng](polish-lesson-desktop.jpg) và [390 px, nền tối](polish-lesson-mobile.jpg). [Thư viện từ vựng](polish-vocabulary-mobile.jpg) đặt nút tìm cạnh ô nhập, bộ lọc bên dưới và nút nghe, lưu cạnh từng từ.
+
+Trong bài tập ở [1440 px](polish-exercise-desktop.jpg) và [390 px](polish-exercise-mobile.jpg), màu nhấn cho biết lựa chọn hiện tại trước khi chấm. Pinyin vẫn ẩn cho đến khi người học lật chữ. Trong [bài thi có giờ](polish-exam-mobile.jpg), câu đầu có cả dấu đã trả lời và cờ xem lại, vẫn hiển thị sau khi tải lại.
+
+Chụp lại bằng `$env:KINE_UI_IMAGES="1"` và `pnpm test:e2e interaction.spec.ts learning.spec.ts` sau khi build, với PostgreSQL thử nghiệm riêng.
+
 ## Ẩn và hiện điều hướng · 16/12/2026
 
 Ở 1440 px, so sánh [menu mở](sidebar-open.jpg) và [menu ẩn](sidebar-hidden.jpg) trên cùng trang Lộ trình. [Màn hình 1024 px](sidebar-tablet.jpg) dùng nền sáng. Ở 390 px, mở [menu ☰](mobile-menu.jpg) để ẩn hay hiện lối tắt. [Phòng học khi ẩn lối tắt](mobile-shortcuts-hidden.jpg) vẫn có nút ☰ ở góc trên trái.

@@ -118,9 +118,6 @@
   font-size: 1rem;
   border-radius: 14px;
 }
-.intro .btn:not(.outline) {
-  box-shadow: 0 5px 14px #9f291821;
-}
 .intro .btn.outline {
   border-color: color-mix(in srgb, var(--border) 78%, var(--muted-foreground));
   background: color-mix(in srgb, var(--card) 80%, transparent);

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffectEvent, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "motion/react";
+import { TaskCard } from "@/features/lesson/task-card";
 import { Undo2 } from "lucide-react";
 import type { due } from "@/server/services/reviews";
 import { Heading, Empty } from "@/components/common";
@@ -206,7 +206,7 @@ export function Review({
         />
       ) : (
         <div className="stack">
-          <section className="panel task stack">
+          <TaskCard>
             <small>
               FSRS ·{" "}
               {card.direction === "SAY"
@@ -244,11 +244,7 @@ export function Review({
               <div className="han">{s.word.simplified}</div>
             )}
             {open ? (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="stack items-center"
-              >
+              <div className="stack items-center review-answer">
                 <div className="row">
                   <h2>
                     {s.word.simplified} · {s.pinyin}
@@ -276,13 +272,13 @@ export function Review({
                   )
                 )}
                 <Save id={s.id} />
-              </motion.div>
+              </div>
             ) : (
               <button className="btn" onClick={() => flip(true)}>
                 Lật thẻ · Space
               </button>
             )}
-          </section>
+          </TaskCard>
           {!open && offline.length > 0 && (
             <button
               className="textlink"
@@ -320,7 +316,7 @@ export function Review({
             </button>
           )}
           {open && (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="review-grades grid grid-cols-2 sm:grid-cols-4 gap-3">
               {["Học lại", "Khó", "Nhớ", "Dễ"].map((label, i) => (
                 <button
                   key={label}

@@ -4,6 +4,7 @@ import {
   Check,
   ChevronRight,
   Eye,
+  EyeOff,
   Layers,
   List,
   RefreshCw,
@@ -115,7 +116,7 @@ export function Recall({
                     ? "Bạn nhớ chữ nào?"
                     : "Từ này nghĩa là gì?"}
               </span>
-              <span aria-live="polite" className={styles.content}>
+              <span key={item.id} aria-live="polite" className={styles.content}>
                 {showWord && (
                   <span className="han" lang="zh">
                     {item.word.simplified}
@@ -143,10 +144,11 @@ export function Recall({
                 <Save id={item.id} />
                 {!flipped && (
                   <button
-                    className="textlink"
+                    className={"textlink " + styles.hint}
                     aria-pressed={hint}
                     onClick={() => setHint(!hint)}
                   >
+                    {hint ? <EyeOff /> : <Eye />}
                     {hint ? "Ẩn Pinyin" : "Hiện Pinyin"}
                   </button>
                 )}

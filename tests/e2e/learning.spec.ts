@@ -275,6 +275,7 @@ test("HSK 2.0, nâng cấp phiên khách và giữ từ", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Bỏ lưu" })).toHaveCount(1);
 });
 test("Tự lưu bài thi, cờ sau tải lại và nộp một lần", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await guest(page);
   await page.goto("/exams");
   await page.getByRole("button", { name: "Thi có giờ" }).first().click();
@@ -282,10 +283,41 @@ test("Tự lưu bài thi, cờ sau tải lại và nộp một lần", async ({ 
   await option.click();
   await expect(page.getByText("Đã lưu đáp án")).toBeVisible();
   await page.getByRole("button", { name: "Đánh dấu" }).click();
+  await expect(page.getByRole("button", { name: "Đánh dấu" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(
+    page.getByLabel("Câu 1", { exact: true }),
+  ).toHaveAccessibleDescription("Đã trả lời, đã đánh dấu");
   await expect(page.getByLabel("Câu 1", { exact: true })).toContainText("⚑");
   await page.reload();
   await expect(option).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("Câu 1", { exact: true })).toContainText("⚑");
+  await expect(page.getByRole("button", { name: "Đánh dấu" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.getByRole("button", { name: "Tiếp tục" })).toBeInViewport({
+    ratio: 1,
+  });
+  if (process.env.KINE_AXE === "1") {
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+      .analyze();
+    expect(violations).toEqual([]);
+  }
+  if (process.env.KINE_UI_IMAGES === "1") {
+    await page.evaluate(() => document.fonts.ready);
+    await page
+      .locator(".task-landscape")
+      .evaluate((el) => (el as HTMLImageElement).decode());
+    await page.screenshot({
+      path: "docs/screenshots/polish-exam-mobile.jpg",
+      quality: 85,
+      animations: "disabled",
+    });
+  }
   await expect(page.getByText("Chính xác!")).toHaveCount(0);
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Nộp bài" }).click();

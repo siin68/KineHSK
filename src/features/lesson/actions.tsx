@@ -3,7 +3,15 @@ import { signIn, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { api, ApiError, message, notify } from "@/lib/client";
-import { ArrowRight, Heart, Check, LogOut, Play, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  Heart,
+  Check,
+  LoaderCircle,
+  LogOut,
+  Play,
+  Plus,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { purge } from "./local";
@@ -52,11 +60,16 @@ export function Trial({
           link ? "textlink" : card ? "topic" : primary ? "btn" : "btn outline"
         }
         disabled={!ready || pending}
+        aria-busy={pending}
         onClick={go}
       >
-        {!primary && !link && !card && <Play size={17} fill="currentColor" />}
+        {pending ? (
+          <LoaderCircle />
+        ) : (
+          !primary && !link && !card && <Play size={17} fill="currentColor" />
+        )}
         {pending ? "Đang mở…" : children}
-        {primary && <ArrowRight size={19} />}
+        {primary && !pending && <ArrowRight size={19} />}
       </button>
       {error && <p role="alert">{error}</p>}
     </div>
@@ -105,11 +118,12 @@ export function Begin({
     <div>
       <button
         className={secondary ? "btn alt" : "btn"}
+        aria-busy={m.isPending}
         disabled={m.isPending}
         onClick={() => m.mutate()}
       >
         {m.isPending ? "Đang mở…" : label}
-        <ArrowRight size={18} />
+        {m.isPending ? <LoaderCircle /> : <ArrowRight size={18} />}
       </button>
       {m.error && <p role="alert">{message(m.error)} Nhấn lại để thử.</p>}
     </div>
@@ -169,12 +183,17 @@ export function Save({
       type="button"
       disabled={m.isPending}
       onClick={() => m.mutate(saved)}
-      className={saved ? "icon tint" : "icon"}
+      className="icon save-word"
+      aria-busy={m.isPending}
       aria-pressed={saved}
       title={saved ? "Bỏ thích" : "Thích từ này"}
       aria-label={saved ? "Bỏ lưu khỏi từ yêu thích" : "Lưu từ yêu thích"}
     >
-      <Heart size={21} fill={saved ? "currentColor" : "none"} />
+      {m.isPending ? (
+        <LoaderCircle />
+      ) : (
+        <Heart size={21} fill={saved ? "currentColor" : "none"} />
+      )}
     </button>
   );
 }
@@ -211,8 +230,9 @@ export function Enroll({
         className="btn alt"
         onClick={() => m.mutate()}
         disabled={m.isPending || m.isSuccess}
+        aria-busy={m.isPending}
       >
-        {m.isSuccess ? <Check /> : <Plus />}
+        {m.isPending ? <LoaderCircle /> : m.isSuccess ? <Check /> : <Plus />}
         {m.isSuccess ? "Đã thêm" : "Thêm vào ôn tập"}
       </button>
     </div>

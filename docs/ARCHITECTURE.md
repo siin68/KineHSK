@@ -1,5 +1,11 @@
 # Kiến trúc KineHSK
 
+## Tra cứu mở rộng và viết tay
+
+- `/dictionary`, `/vocabulary` và `GET /api/v1/words` dùng [search](../src/server/services/catalog.ts). Học liệu đã xuất bản giữ nguyên `items` và `next`. Khi có từ khóa trên trang đầu và không có bộ lọc học liệu, `reference` trả thêm kết quả CVDICT cùng ghi công, trang và tổng số mục. Dùng `source=cvdict` để chỉ tra nguồn mở, `refPage` từ 1 cho từng trang 10 mục. Khớp toàn bộ được ưu tiên rồi đến đầu từ. Loại mục trùng chữ và cách đọc với học liệu trên trang đang hiển thị. Các mục tham khảo không có ID học liệu.
+- [Dịch vụ tra từ](../src/server/services/cvdict.ts) chỉ nạp chỉ mục công khai sau lần tra mở rộng đầu tiên trong tiến trình Node. Kiểm tra SHA-256 và cấu trúc trước khi dùng chung. Không lưu từ khóa hay kết quả cá nhân vào bộ nhớ dùng chung. Khi chỉ mục lỗi, giữ kết quả bài học và hiện nút thử lại.
+- [Bảng viết](../src/features/dictionary/ink-input.tsx) tải mẫu lần đầu mở. Sau mỗi lần nhấc bút, [bộ nhận dạng](../src/features/dictionary/handwriting.ts) so hình dạng, độ phủ hai chiều, số nét và thứ tự gần đúng, dành chỗ cho chữ chưa viết xong. Nét chỉ ở bộ nhớ của hộp thoại. Chọn gợi ý để ghép chữ và nhấn Tra từ mới gửi chuỗi đã chọn qua luồng tra từ hiện có. Không gọi API nhận dạng.
+
 ## Chấm phát âm
 
 - [Coach](../src/features/pronunciation/coach.tsx) nhận văn bản và Pinyin của câu đã có mẫu. Chỉ sau khi bật mới nạp [engine](../src/features/pronunciation/engine.ts) và vosk-browser bằng import động. Gói model cùng origin được giải nén vào hệ thống tệp ảo và có thể được giữ trong IndexedDB. Hết năm phút không sử dụng, ứng dụng giải phóng worker. Khi rời câu hoặc hủy chấm, bỏ kết quả cũ và gỡ bộ nhận dạng của bản ghi.

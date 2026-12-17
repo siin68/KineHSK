@@ -2,12 +2,23 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { create } from "zustand";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
-import { CheckCircle2, ChevronsUp, Flag, Info, X, XCircle } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronsUp,
+  Flag,
+  Info,
+  LoaderCircle,
+  SkipForward,
+  X,
+  XCircle,
+} from "lucide-react";
 import type { advanceLink } from "@/lib/stages";
 import { api, ApiError, message } from "@/lib/client";
 import { AudioButton } from "./audio";
 import { WordCue } from "./word-cue";
+import { TaskCard } from "./task-card";
 import { AnswerReview, Explanation } from "./answer-review";
 import { Progress } from "@/components/ui/progress";
 import { ThemeToggle } from "@/components/providers";
@@ -78,7 +89,10 @@ function Input({
           { id: "again", label: "Cần luyện thêm" },
         ];
   return (
-    <div className="answers">
+    <div
+      className="answers"
+      data-short={choices.every((o) => o.label.length <= 12)}
+    >
       {choices.map((o, i) => (
         <button
           key={o.id}
@@ -87,7 +101,9 @@ function Input({
           onClick={() => change(o.id)}
         >
           <span className="number">{String.fromCharCode(65 + i)}</span>
-          {o.label}
+          <span lang={/\p{Script=Han}/u.test(o.label) ? "zh-Hans" : undefined}>
+            {o.label}
+          </span>
         </button>
       ))}
     </div>
@@ -369,44 +385,35 @@ export function Player({
         <ThemeToggle />
       </header>
       {exam && (
-        <div className="rail">
+        <nav
+          className="rail questions"
+          aria-label="Danh sách câu hỏi"
+          data-long={items.length > 12}
+        >
           {items.map((i, n) => (
             <button
               aria-label={"Câu " + (n + 1)}
+              aria-current={cursor === n ? "step" : undefined}
+              aria-describedby={"question-status-" + n}
+              data-answered={i.answered}
               className={cursor === n ? "active" : ""}
               key={i.id}
               disabled={busy}
               onClick={() => step(n)}
             >
               {n + 1}
-              {i.answered ? " ✓" : ""}
-              {flags.includes(i.id) ? " ⚑" : ""}
+              {i.answered && <span className="answered">✓</span>}
+              {flags.includes(i.id) && <span className="flagged">⚑</span>}
+              <span id={"question-status-" + n} className="sr-only">
+                {i.answered ? "Đã trả lời" : "Chưa trả lời"}
+                {flags.includes(i.id) && ", đã đánh dấu"}
+              </span>
             </button>
           ))}
-          <button
-            disabled={busy}
-            onClick={() =>
-              step(
-                cursor,
-                flags.includes(item.id)
-                  ? flags.filter((id) => id !== item.id)
-                  : [...flags, item.id],
-              )
-            }
-          >
-            <Flag size={16} />
-            Đánh dấu
-          </button>
-        </div>
+        </nav>
       )}
-      <motion.section
-        key={item.id}
-        className="stack"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.18 }}
-      >
-        <div className="panel task stack">
+      <section key={item.id} className="stack exercise">
+        <TaskCard>
           <div className="eyebrow">{labels[q.type]}</div>
           <h1 tabIndex={-1} ref={heading}>
             {q.question}
@@ -431,22 +438,51 @@ export function Player({
               </div>
             )
           )}
-        </div>
+        </TaskCard>
         {!feedback && (
           <fieldset className="min-w-0" disabled={busy}>
             <Input q={q} value={value} change={change} />
           </fieldset>
         )}
         {exam && (
-          <small role="status">
-            {busy
-              ? "Đang lưu…"
-              : saved
-                ? "Đã lưu đáp án"
-                : valid
-                  ? "Chưa lưu"
-                  : "Chọn đủ đáp án để tự động lưu"}
-          </small>
+          <div className="between exam-tools">
+            <small
+              role="status"
+              className={saved && !busy ? "saved" : undefined}
+            >
+              {busy ? (
+                <LoaderCircle size={16} />
+              ) : (
+                saved && <CheckCircle2 size={16} />
+              )}
+              {busy
+                ? "Đang lưu…"
+                : saved
+                  ? "Đã lưu đáp án"
+                  : valid
+                    ? "Chưa lưu"
+                    : "Chọn đủ đáp án để tự động lưu"}
+            </small>
+            <button
+              className="choice"
+              disabled={busy}
+              aria-pressed={flags.includes(item.id)}
+              onClick={() =>
+                step(
+                  cursor,
+                  flags.includes(item.id)
+                    ? flags.filter((id) => id !== item.id)
+                    : [...flags, item.id],
+                )
+              }
+            >
+              <Flag
+                size={16}
+                fill={flags.includes(item.id) ? "currentColor" : "none"}
+              />
+              Đánh dấu
+            </button>
+          </div>
         )}
         {feedback && (
           <div
@@ -492,7 +528,7 @@ export function Player({
             )}
           </div>
         )}
-      </motion.section>
+      </section>
       {failed && <p role="alert">{failed} Nhấn lại để thử.</p>}
       {conflict && (
         <div className="panel stack">
@@ -518,11 +554,15 @@ export function Player({
             disabled={busy}
             onClick={() => submit({ type: noAudio ? "unavailable" : "skip" })}
           >
-            {noAudio ? "Đổi câu, không tính điểm" : "Bỏ qua"}
+            <SkipForward /> {noAudio ? "Đổi câu, không tính điểm" : "Bỏ qua"}
           </button>
         )}
         {exam && (
-          <button className="textlink" disabled={busy} onClick={() => finish()}>
+          <button
+            className="btn outline"
+            disabled={busy}
+            onClick={() => finish()}
+          >
             Nộp bài
           </button>
         )}
@@ -540,8 +580,10 @@ export function Player({
             <button
               className="btn ml-auto"
               disabled={busy || !valid}
+              aria-busy={busy}
               onClick={() => submit({ type: q.type, value })}
             >
+              {busy ? <LoaderCircle /> : <Check />}
               {busy ? "Đang lưu…" : exam ? "Lưu đáp án" : "Kiểm tra"}
             </button>
           )}
@@ -554,6 +596,7 @@ export function Player({
             }
           >
             {cursor === items.length - 1 ? "Hoàn thành" : "Tiếp tục"}
+            {busy ? <LoaderCircle /> : <ArrowRight />}
           </button>
         )}
       </footer>

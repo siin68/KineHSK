@@ -6,6 +6,7 @@ import { id } from "@/lib/validation";
 import { check } from "./security";
 import { lessonBody } from "@/features/lesson/model";
 import { Prisma } from "@/generated/prisma/client";
+import { lookupReference } from "./cvdict";
 const live = {
   status: "PUBLISHED",
   currentVersionId: { not: null },
@@ -73,9 +74,19 @@ const searchSchema = z.object({
   tag: id.optional(),
   level: id.optional(),
   source: id.optional(),
+  refPage: z.coerce.number().int().min(1).max(125000).default(1),
 });
 export async function search(raw: unknown) {
-  const { q, cursor, limit, pos, tag, level, source } = searchSchema.parse(raw);
+  const { q, cursor, limit, pos, tag, level, source, refPage } =
+    searchSchema.parse(raw);
+  const filtered = !!(level || tag || pos);
+  if (source === "cvdict") {
+    return {
+      items: [],
+      next: null,
+      reference: filtered ? null : await lookupReference(q, refPage, []),
+    };
+  }
   const vi = vietnamese(q),
     py = searchable(q);
   let after = "";
@@ -102,8 +113,13 @@ export async function search(raw: unknown) {
     orderBy: { id: "asc" },
     take: limit + 1,
   });
+  const items = rows.slice(0, limit);
   return {
-    items: rows.slice(0, limit),
+    items,
+    reference:
+      q.trim() && !filtered && !cursor && !source
+        ? await lookupReference(q, refPage, items)
+        : null,
     next:
       rows.length > limit
         ? Buffer.from(rows[limit - 1].id).toString("base64url")

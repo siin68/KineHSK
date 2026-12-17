@@ -1,10 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useRef } from "react";
-import { Copy, Search } from "lucide-react";
+import { useEffect, useState, useRef, useTransition } from "react";
+import { LoaderCircle, Search } from "lucide-react";
+import { InkInput } from "./ink-input";
+import { CopyWord, ReferenceResults } from "./reference";
+import type { ReferencePage } from "@/server/services/cvdict";
 import { WordLine, type Entry } from "./words";
-import { Empty } from "@/components/common";
 import { tracks } from "@/lib/validation";
 import { toast } from "sonner";
 import { api, notify } from "@/lib/client";
@@ -18,7 +20,11 @@ export function WordBrowser({
   saved,
   show,
 }: {
-  result: { items: Entry[]; next: string | null };
+  result: {
+    items: Entry[];
+    next: string | null;
+    reference: ReferencePage | null;
+  };
   filters: Record<string, string>;
   path: string;
   parts: string[];
@@ -31,13 +37,48 @@ export function WordBrowser({
   const [q, input] = useState(filters.q ?? ""),
     [selected, pick] = useState<string[]>([]);
   const [name, set] = useState("");
+  const [pending, navigate] = useTransition();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const vocabulary = path === "/vocabulary";
-  useEffect(() => {
-    if (q === (filters.q ?? "")) return;
-    const timer = setTimeout(() => form.current?.requestSubmit(), 350);
-    return () => clearTimeout(timer);
-  }, [q, filters]);
+  const { reference } = result;
+  const local = result.items.length > 0;
+  const queryText = filters.q?.trim() ?? "";
+  const restricted = !!(
+    filters.level ||
+    filters.tag ||
+    filters.pos ||
+    (filters.source && filters.source !== "cvdict")
+  );
+  const openFirst =
+    !local ||
+    !!(
+      reference?.exact &&
+      !result.items.some((item) => item.word.simplified === queryText) &&
+      result.items.length >= 5
+    );
+  const extended = reference && (
+    <ReferenceResults
+      key={queryText}
+      data={reference}
+      show={show}
+      path={path}
+      filters={filters}
+    />
+  );
+  function submit(text: string) {
+    if (!form.current) return;
+    clearTimeout(timer.current);
+    const query = new URLSearchParams();
+    new FormData(form.current).forEach((v, k) => {
+      const value = k === "q" ? text : String(v);
+      if (value) query.set(k, value);
+    });
+    const url = path + (query.size ? "?" + query.toString() : "");
+    navigate(() => router.replace(url, { scroll: false }));
+  }
   const next = new URLSearchParams(filters);
+  next.delete("refPage");
   if (result.next) next.set("cursor", result.next);
   return (
     <div className="stack">
@@ -46,23 +87,45 @@ export function WordBrowser({
         className="filters sticky top-0 z-10 bg-background py-2"
         onSubmit={(e) => {
           e.preventDefault();
-          const query = new URLSearchParams();
-          new FormData(e.currentTarget).forEach((v, k) => {
-            if (v) query.set(k, String(v));
-          });
-          router.replace(path + "?" + query.toString(), { scroll: false });
+          submit(q);
         }}
       >
-        <input
-          name="q"
-          type="search"
-          value={q}
-          onChange={(e) => input(e.target.value)}
-          aria-label="Tra từ"
-          placeholder="Nhập 工作, gōngzuò, gongzuo, làm việc…"
-        />
+        <div className="lookup">
+          <input
+            name="q"
+            type="search"
+            maxLength={100}
+            value={q}
+            onChange={(e) => {
+              input(e.target.value);
+              clearTimeout(timer.current);
+              timer.current = setTimeout(
+                () => form.current?.requestSubmit(),
+                350,
+              );
+            }}
+            aria-label="Tra từ"
+            placeholder="Chữ Hán, Pinyin, nghĩa Việt…"
+          />
+          <InkInput
+            onSearch={(word) => {
+              input(word);
+              submit(word);
+            }}
+          />
+          <button
+            className="btn"
+            aria-label="Tìm"
+            type="submit"
+            aria-busy={pending}
+          >
+            {pending ? <LoaderCircle /> : <Search />}
+          </button>
+        </div>
         <select
           name="level"
+          key={"level" + filters.level}
+          disabled={filters.source === "cvdict"}
           aria-label="Cấp HSK"
           defaultValue={filters.level}
           onChange={() => form.current?.requestSubmit()}
@@ -76,6 +139,8 @@ export function WordBrowser({
         </select>
         <select
           name="tag"
+          key={"tag" + filters.tag}
+          disabled={filters.source === "cvdict"}
           aria-label="Chủ đề"
           defaultValue={filters.tag}
           onChange={() => form.current?.requestSubmit()}
@@ -90,6 +155,7 @@ export function WordBrowser({
         {vocabulary ? (
           <select
             name="pos"
+            key={"pos" + filters.pos}
             aria-label="Từ loại"
             defaultValue={filters.pos}
             onChange={() => form.current?.requestSubmit()}
@@ -102,11 +168,20 @@ export function WordBrowser({
         ) : (
           <select
             name="source"
+            key={"source" + filters.source}
             aria-label="Nguồn"
             defaultValue={filters.source}
-            onChange={() => form.current?.requestSubmit()}
+            onChange={(event) => {
+              if (event.target.value === "cvdict") {
+                clearTimeout(timer.current);
+                const params = new URLSearchParams({ source: "cvdict" });
+                if (q) params.set("q", q);
+                router.replace(path + "?" + params, { scroll: false });
+              } else form.current?.requestSubmit();
+            }}
           >
             <option value="">Nguồn</option>
+            <option value="cvdict">CVDICT</option>
             {sources.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.attribution.split(" · ")[0]} · {s.revision}
@@ -114,10 +189,21 @@ export function WordBrowser({
             ))}
           </select>
         )}
-        <button className="btn" aria-label="Tìm">
-          <Search />
-        </button>
       </form>
+      {queryText && restricted && (
+        <p className="sub">
+          Bạn đang lọc học liệu.{" "}
+          <Link
+            className="textlink"
+            href={
+              "/dictionary?" +
+              new URLSearchParams({ q: queryText, source: "cvdict" })
+            }
+          >
+            Tra thêm trong CVDICT
+          </Link>
+        </p>
+      )}
       {vocabulary && selected.length > 0 && (
         <div className="panel stack">
           <h3>Đã chọn {selected.length} từ</h3>
@@ -150,8 +236,10 @@ export function WordBrowser({
           </div>
         </div>
       )}
-      {result.items.length ? (
+      {openFirst && extended}
+      {local ? (
         <div className="panel">
+          {queryText && <h2 className="text-lg">Trong bài học</h2>}
           {result.items.map((w) => (
             <WordLine
               sense={w}
@@ -173,50 +261,55 @@ export function WordBrowser({
                   }
                 />
               ) : (
-                <button
-                  className="icon"
-                  aria-label="Sao chép"
-                  onClick={() =>
-                    navigator.clipboard
-                      .writeText(w.word.simplified)
-                      .then(() => toast.success("Đã sao chép"))
-                      .catch(() => toast.error("Trình duyệt chặn sao chép."))
-                  }
-                >
-                  <Copy />
-                </button>
+                <CopyWord text={w.word.simplified} />
               )}
             </WordLine>
           ))}
         </div>
-      ) : (
-        <Empty
-          text="Chưa tìm thấy. Thử gõ Pinyin không dấu hoặc bỏ bớt bộ lọc."
-          href={path}
-          action="Xóa bộ lọc"
-        />
-      )}
-      <div className="between">
-        {filters.cursor && (
-          <Link
-            className="btn outline"
-            href={
-              path +
-              "?" +
-              new URLSearchParams({ ...filters, cursor: "" })
-                .toString()
-                .replace(/&?cursor=/, "")
-            }
+      ) : reference?.items.length || reference?.unavailable ? null : (
+        <div className="panel empty stack">
+          <p role="status">
+            {!queryText && filters.source === "cvdict"
+              ? "Nhập từ hoặc chọn Viết tay để tra trong CVDICT."
+              : "Chưa tìm thấy. Thử viết từng chữ, gõ Pinyin không dấu hoặc bỏ bớt bộ lọc."}
+          </p>
+          <button
+            type="button"
+            className="btn alt"
+            onClick={() => {
+              clearTimeout(timer.current);
+              input("");
+              navigate(() => router.replace(path, { scroll: false }));
+            }}
           >
-            Trang đầu
-          </Link>
-        )}
-        {result.next && (
-          <Link href={path + "?" + next.toString()} className="btn">
-            Trang sau
-          </Link>
-        )}
-      </div>
+            Xóa bộ lọc
+          </button>
+        </div>
+      )}
+      {(filters.cursor || result.next) && (
+        <div className="between">
+          {filters.cursor && (
+            <Link
+              className="btn outline"
+              href={
+                path +
+                "?" +
+                new URLSearchParams({ ...filters, cursor: "" })
+                  .toString()
+                  .replace(/&?cursor=/, "")
+              }
+            >
+              Trang đầu
+            </Link>
+          )}
+          {result.next && (
+            <Link href={path + "?" + next.toString()} className="btn">
+              Trang sau
+            </Link>
+          )}
+        </div>
+      )}
+      {!openFirst && extended}
     </div>
   );
 }

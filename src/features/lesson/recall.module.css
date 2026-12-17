@@ -30,7 +30,10 @@
 .tabs button[aria-pressed="true"] {
   background: var(--card);
   color: var(--primary);
-  box-shadow: 0 2px 6px #14140c0e;
+  box-shadow: 0 2px 6px rgb(var(--shadow-color) / 12%);
+}
+.tabs button:hover {
+  color: var(--primary);
 }
 .tabs svg,
 .tracker svg {
@@ -65,15 +68,31 @@
 .card {
   position: relative;
   isolation: isolate;
-  background: var(--paper);
-  border-radius: 18px;
+  background: radial-gradient(
+    ellipse at 50% 35%,
+    var(--card),
+    var(--paper) 72%
+  );
+  border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--amber) 17%, transparent);
+  box-shadow:
+    0 4px 0 -1px var(--paper),
+    0 5px 0 -1px color-mix(in srgb, var(--amber) 32%, var(--card)),
+    0 12px 18px -10px rgb(var(--shadow-color) / 16%);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: 301px;
+  min-height: 328px;
   justify-content: center;
   padding-bottom: 20px;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: -1;
+  border-radius: 15px;
+  border: 1px solid color-mix(in srgb, var(--amber) 12%, transparent);
 }
 .card::after {
   content: "";
@@ -104,7 +123,8 @@
 }
 .face {
   width: 100%;
-  padding: 22px 14px 14px;
+  padding: 26px 14px 20px;
+  gap: 14px;
   flex: 1;
   border-radius: inherit;
 }
@@ -113,6 +133,7 @@
 }
 .content {
   gap: 3px;
+  line-height: 1.5;
 }
 .content b {
   font-size: 1.38rem;
@@ -126,17 +147,48 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: var(--card);
-  border-radius: 60px;
-  border: 1px solid var(--border);
+  background: linear-gradient(var(--action-top), var(--action-base));
+  color: var(--primary-foreground);
+  border-radius: 14px;
+  box-shadow:
+    0 3px var(--action-edge),
+    0 8px 16px -6px color-mix(in srgb, var(--primary) 32%, transparent);
+  transition:
+    translate 160ms ease-out,
+    box-shadow 160ms ease-out;
   min-width: 152px;
   min-height: 44px;
   font-size: 0.9rem;
   font-weight: 600;
 }
-.face:hover .reveal {
-  border-color: var(--primary);
-  color: var(--primary);
+.face:active .reveal {
+  box-shadow: none;
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .content > *,
+  .grades {
+    animation: reveal 200ms ease-out;
+  }
+  @media (hover: hover) {
+    .face:hover .reveal {
+      translate: 0 -2px;
+    }
+    .tracker button svg {
+      transition: rotate 0.3s;
+    }
+    .tracker button:hover svg {
+      rotate: 90deg;
+    }
+  }
+  .face:active .reveal {
+    translate: 0 2px;
+  }
 }
 .tools {
   padding: 0 10px;
@@ -146,6 +198,16 @@
 .tools button {
   font-size: 0.86rem;
 }
+.tools .hint {
+  padding: 8px 12px;
+  color: var(--indigo);
+  background: var(--sky);
+  border-radius: 12px;
+  gap: 6px;
+}
+.tools .hint svg {
+  width: 17px;
+}
 .tools > span {
   justify-content: center;
   text-align: center;
@@ -154,19 +216,21 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 22px;
 }
 .grades button {
   min-height: 48px;
 }
 .grades button:last-child {
+  --edge: color-mix(in srgb, var(--jade) 72%, black);
+  --glow: color-mix(in srgb, var(--jade) 30%, transparent);
   background: var(--jade);
   color: var(--card);
 }
 .instruction {
   font-size: 0.84rem;
   text-align: center;
-  margin-top: 14px;
+  margin-top: 20px;
 }
 .summary {
   flex-direction: column;
@@ -183,6 +247,9 @@
   font-size: 1.2rem;
 }
 @container (max-width:435px) {
+  .card {
+    min-height: 306px;
+  }
   .tabs svg {
     display: none;
   }
@@ -198,9 +265,11 @@
     gap: 6px;
     font-size: 0.86rem;
   }
-  .tools button {
+  .tools button,
+  .tools .hint {
     font-size: 0.8rem;
-    padding-inline: 10px;
+    padding-inline: 8px;
+    gap: 5px;
   }
   .tools {
     gap: 6px;
@@ -214,6 +283,12 @@
   }
 }
 @container (max-width:305px) {
+  .tools .hint svg {
+    display: none;
+  }
+  .tools .hint {
+    padding-inline: 5px;
+  }
   .deck h2 span {
     display: none;
   }

@@ -81,9 +81,14 @@ export function AudioButton({
               : (label ?? "Nghe phát âm")
         }
         className={full || label ? "btn alt" : "icon tint"}
+        data-playing={playing}
         onClick={play}
       >
-        {playing ? <Square size={18} /> : <Volume2 size={20} />}
+        {playing ? (
+          <Square size={18} fill="currentColor" />
+        ) : (
+          <Volume2 size={20} />
+        )}
         {(full || label) && (playing ? "Dừng nghe" : (label ?? "Nghe mẫu"))}
       </button>
       {full && (

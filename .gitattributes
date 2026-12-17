@@ -9,6 +9,8 @@
 *.jpg binary
 *.mp3 binary
 *.tar.gz binary
+*.tsv.gz binary
+*.bin binary
 public/speech/LICENSE.txt -text -whitespace
 # Preserve the upstream license byte for byte, including its spacing.
 public/ARPHICPL.TXT -text -whitespace

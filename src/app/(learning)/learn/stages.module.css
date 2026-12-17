@@ -32,6 +32,7 @@
 }
 .stages a {
   padding: 14px;
+  box-shadow: 0 2px var(--border);
   font-size: 0.9rem;
   background: var(--card);
   border: 1px solid var(--border);
@@ -40,15 +41,23 @@
   border-color: var(--primary);
 }
 .stages [aria-current] {
+  box-shadow: 0 2px var(--primary);
+  font-weight: 600;
   background: var(--tint);
   color: var(--primary);
   border-color: var(--primary);
 }
 .advance {
-  background: var(--background);
+  background: linear-gradient(125deg, var(--sky), var(--card));
   border: 1px solid var(--border);
   padding: 14px 18px;
   margin: 20px 0 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stages a:active {
+    translate: 0 2px;
+    box-shadow: none;
+  }
 }
 .advance a {
   flex: none;

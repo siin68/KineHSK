@@ -20,6 +20,7 @@ import { Progress } from "@/components/ui/progress";
 import { api, message } from "@/lib/client";
 import { missLimit } from "@/lib/stages";
 import { WordCue } from "./word-cue";
+import { TaskCard } from "./task-card";
 import type {
   AdvanceCommand,
   AdvancePage,
@@ -187,7 +188,7 @@ export function Challenge({ data }: { data: AdvancePage }) {
               aria-label="Tiến độ học vượt"
             />
           </div>
-          <div className={"panel task stack " + styles.task}>
+          <TaskCard className={styles.task}>
             <div className="eyebrow">Học vượt · {data.title}</div>
             <h1 tabIndex={-1} ref={title}>
               {
@@ -213,7 +214,7 @@ export function Challenge({ data }: { data: AdvancePage }) {
                 {question.cue}
               </span>
             )}
-          </div>
+          </TaskCard>
           <fieldset
             className={"answers " + styles.options}
             disabled={busy || !!error}

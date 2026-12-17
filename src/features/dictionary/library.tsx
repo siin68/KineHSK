@@ -34,8 +34,8 @@ export async function Library({
         }
         sub={
           path === "/dictionary"
-            ? "Tra chữ Hán, Pinyin có hoặc không dấu và nghĩa tiếng Việt."
-            : "Chọn các từ muốn ôn để tạo một bộ thẻ."
+            ? "Viết tay hoặc nhập chữ Hán, Pinyin hay nghĩa tiếng Việt."
+            : "Tra từ hoặc chọn từ trong bài học để tạo bộ thẻ."
         }
       >
         <Link className="btn alt" href="/notebook">

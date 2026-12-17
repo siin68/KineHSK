@@ -22,7 +22,7 @@ export function WordLine({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="line">
+    <div className="line word-row">
       {children}
       <Link className="grow" href={"/words/" + s.id}>
         <div className="row">
@@ -34,8 +34,10 @@ export function WordLine({
           {s.meaningVi} <small>· {s.pos}</small>
         </p>
       </Link>
-      <AudioButton text={s.word.simplified} />
-      <Save id={s.id} initial={saved} />
+      <div className="word-tools">
+        <AudioButton text={s.word.simplified} />
+        <Save id={s.id} initial={saved} />
+      </div>
     </div>
   );
 }

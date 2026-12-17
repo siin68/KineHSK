@@ -1,6 +1,25 @@
-# Báo cáo kiểm thử KineHSK · 16/12/2026
+# Báo cáo kiểm thử KineHSK · 17/12/2026
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng. Ứng dụng chạy production cục bộ, chưa phát hành ra ngoài.
+
+## Tra chữ viết tay và từ điển mở · 17/12/2026
+
+- Codex kiểm tra kỹ thuật với Chrome, Node và PostgreSQL thử nghiệm riêng. Lint, typecheck, Prettier cho các tệp mã đã sửa trong đợt này, `git diff --check` và build đạt. Tệp nén CVDICT có trong danh sách tệp phụ thuộc của bản build cho /dictionary, /vocabulary và API v1. Xem [nguồn dữ liệu và giới hạn](DATA_SOURCES.md).
+- Unit **66/66**, integration **25/25**. [Kiểm thử nhận dạng](../tests/unit/dictionary.test.ts) có 9.574 chữ khác nhau trong bộ mẫu. Với mẫu 水, danh sách thay đổi sau từng nét, có 水 ở nét thứ ba và đứng đầu ở nét thứ tư. Cả ba kiểu viết 口 đều được nhận ra trong ba gợi ý đầu. Các mẫu này chưa đủ để ước tính độ chính xác trên chữ viết tự do.
+- [Kiểm thử chữ viết và tra cứu](../tests/e2e/dictionary.spec.ts) gồm vẽ chuột, cảm ứng mô phỏng, hoàn tác, xóa, ghép chữ, tải mẫu một lần khi mở bảng, lọc nguồn, phân trang, tra phồn thể, xóa bộ lọc và kiểm tra API. Khi viết và ghép chữ không phát sinh yêu cầu ghi lên máy chủ. Lượt đầu phát hiện cụm “từ lãnh đạo” khớp nhầm khi tìm `tu lanh`. Đã hạ ưu tiên của phần khớp không trọn nghĩa trong nghĩa phụ khi có kết quả chính xác và bổ sung kiểm thử hồi quy.
+- E2E chọn lọc **7/7** trên bản build mới gồm hai kịch bản từ điển, tương tác thẻ, đăng ký, menu cảm ứng, yêu thích từ và ẩn hiện thanh bên. Bật `KINE_AXE=1` và `KINE_DICTIONARY_IMAGES=1` khi chạy. Axe không phát hiện vi phạm WCAG 2.0 và 2.1 mức A, AA trong [sáu trạng thái bảng viết và kết quả](screenshots/README.md) ở 320, 390 và 1440 px. Chưa kiểm tra điện thoại vật lý, trình đọc màn hình hoặc triển khai Vercel. Nghĩa mở rộng có sử dụng dịch máy và chưa qua thẩm định độc lập.
+
+- Chạy riêng [kiểm thử giao diện](../tests/e2e/visual.spec.ts) **1/1** sau khi sửa tra cứu, gồm 26 màn sáng và tối ở 360, 390, 768, 1024 và 1440 px. Không có tràn ngang hay lỗi JavaScript chưa xử lý. Lượt này không bật Axe. Trình điều khiển PostgreSQL vẫn cảnh báo truy vấn đồng thời trên một client trong kiểm thử tích hợp và giao diện.
+
+## Nút thao tác và màn học · 17/12/2026
+
+- Codex kiểm tra kỹ thuật trên Chrome và PostgreSQL thử nghiệm riêng. Dùng lại nền `public/song-li.png` trong kho qua Next Image. Không thêm bộ tranh, thư viện, dịch vụ ngoài, học liệu hay migration. Giữ nguyên quy tắc chấm và cách lật chữ để xem Pinyin.
+- [Kiểm thử tương tác](../tests/e2e/interaction.spec.ts) kiểm tra hiệu ứng di chuột và nhấn, giảm chuyển động, nút kiểm tra trước và sau khi chọn đáp án, vùng chạm nghe và lưu tối thiểu 44 × 44 px tại 320, 390, 640, 768 và 1024 px. [Ảnh đối chiếu](screenshots/README.md).
+- Lint, typecheck, Prettier, build và `git diff --check` đạt. Unit **64/64**, integration **24/24**. Trình điều khiển PostgreSQL cảnh báo về truy vấn đồng thời trên cùng client khi chạy kiểm thử. Chưa kiểm tra trên điện thoại vật lý, với trình đọc màn hình hoặc trên Vercel.
+- Lượt đầu phát hiện hàng đáp án dịch khoảng 0,84 px khi lật Pinyin lúc câu hỏi đang hiện. Đã bỏ dịch chuyển dọc khi vào câu, giữ hiệu ứng hiện dần. [Kiểm tra lật và tự lưu](../tests/e2e/learning.spec.ts) đạt, gồm so vị trí trước và sau khi lật ở 320, 390, 1440 px và trạng thái cờ sau khi tải lại bài thi 20 câu.
+- Build lại và chạy trọn bộ E2E **37/37** đạt. [Ma trận giao diện](../tests/e2e/visual.spec.ts) gồm 26 màn, sáng và tối, ở 360, 390, 768, 1024 và 1440 px. Không ghi nhận tràn ngang và lỗi JavaScript chưa xử lý. Lượt đầu có bật `KINE_AXE=1` ở 390 và 1440 px, không phát hiện vi phạm trong các màn đã quét.
+
+- Chạy lại **2/2** kịch bản trên bản cuối với axe tại 390 px. Cả trạng thái chọn đáp án ở nền tối và tải lại câu đã đánh dấu ở nền sáng đều không có vi phạm được công cụ phát hiện.
 
 ## Ẩn và hiện điều hướng · 16/12/2026
 

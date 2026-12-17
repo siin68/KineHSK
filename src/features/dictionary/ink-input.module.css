@@ -1,0 +1,185 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: #0f1a2bb0;
+  backdrop-filter: blur(4px);
+  z-index: 50;
+}
+.dialog {
+  position: fixed;
+  z-index: 51;
+  inset: 0;
+  margin: auto;
+  width: min(666px, calc(100% - 24px));
+  height: fit-content;
+  max-height: calc(100dvh - 20px);
+  padding: 20px 24px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  background: var(--card);
+  border-radius: 24px;
+  box-shadow: 0 24px 72px #05101f42;
+}
+.header,
+.header h2,
+.caption,
+.tools,
+.footer,
+.composed,
+.workspace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.header,
+.caption,
+.tools {
+  justify-content: space-between;
+}
+.header h2 {
+  font-size: 1.24rem;
+}
+.header h2 svg {
+  color: var(--primary);
+}
+.dialog p {
+  font-size: 0.88rem;
+}
+.workspace {
+  gap: 22px;
+  margin: 16px 0;
+}
+.pad {
+  width: 276px;
+  max-width: 100%;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--border));
+}
+.pad svg {
+  width: 100%;
+  aspect-ratio: 1;
+  display: block;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.pad span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.2rem;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+.pick {
+  min-width: 0;
+  flex: 1;
+}
+.caption {
+  margin: 12px 0 8px;
+}
+.matches {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.matches button {
+  font-size: 1.42rem;
+  font-weight: 500;
+  padding: 0;
+  line-height: 1;
+  min-height: 48px;
+}
+.matches button:first-child {
+  border-color: var(--primary);
+  background: var(--tint);
+  color: var(--primary);
+}
+.empty {
+  display: grid;
+  min-height: 102px;
+  place-items: center;
+  text-align: center;
+  background: var(--muted);
+  border-radius: 14px;
+}
+.composed {
+  min-width: 0;
+  flex: 1;
+  padding: 2px 2px 2px 12px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  border-radius: 14px;
+  justify-content: space-between;
+}
+.composed output {
+  font-size: 1.3rem;
+  max-height: 68px;
+  overflow: auto;
+}
+.trigger.trigger {
+  padding: 10px 14px;
+  gap: 6px;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .workspace {
+    flex-direction: column;
+    gap: 4px;
+    margin: 10px 0 14px;
+  }
+  .dialog {
+    padding: 10px 14px max(16px, env(safe-area-inset-bottom));
+    border-radius: 18px;
+  }
+  .header h2 {
+    font-size: 1.08rem;
+  }
+  .dialog p {
+    font-size: 0.83rem;
+  }
+  .pad {
+    width: min(100%, 300px, 38dvh);
+    min-width: 180px;
+  }
+  .pick {
+    width: 100%;
+  }
+  .caption {
+    margin: 0 0 6px;
+  }
+  .matches {
+    gap: 4px;
+  }
+  .matches button {
+    min-height: 44px;
+  }
+  .empty {
+    min-height: 92px;
+  }
+  .trigger.trigger {
+    font-size: 0.83rem;
+    padding: 8px;
+    gap: 4px;
+  }
+  .trigger.trigger svg {
+    width: 17px;
+  }
+}
+@media (max-width: 359px) {
+  .trigger.trigger svg {
+    display: none;
+  }
+  .dialog {
+    width: calc(100% - 12px);
+    padding-inline: 10px;
+  }
+  .composed small {
+    font-size: 0.76rem;
+  }
+}
