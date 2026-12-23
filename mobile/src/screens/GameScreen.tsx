@@ -1,9 +1,11 @@
-import lantern_night_png from "../generated/lantern-night.png";
-import React, { useEffect, useRef, useState } from "react";
+import lanternNightImg from "../../generated/lantern-night.webp";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { AppState, ImageBackground, Keyboard, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { api, uid } from "./api";
-import { type Sense } from "./model";
+import { api, uid } from "../services/api";
+import { type Sense } from "../types/model";
+import { useApp, useLoad } from "../state/app-context";
+import { PinyinPad } from "../components/pinyin-pad";
 import {
   B,
   Bar,
@@ -18,9 +20,8 @@ import {
   Sub,
   T,
   Wait,
-  useApp,
-  useLoad,
-} from "./ui";
+} from "../components/ui";
+
 type Turn = {
   id: string;
   hanzi: string;
@@ -53,7 +54,10 @@ type Lobby = {
   records: { seconds: number; tones: boolean; score: number }[];
   recent: Round | null;
 };
+
 const url = "me/pinyin";
+const MAX_INPUT = 96;
+
 function Answer({ entry: x }: { entry: Turn }) {
   const { p } = useApp();
   return (
@@ -87,44 +91,56 @@ function Answer({ entry: x }: { entry: Turn }) {
     </Card>
   );
 }
-export function Game() {
+
+export function GameScreen() {
   const { p, route, run, busy, go, refresh, setError } = useApp();
   const lobby = useLoad<Lobby>(url);
-  const [seconds, set] = useState(60),
-    [tones, toggle] = useState(route.arg === "tones"),
-    [round, show] = useState<Round>(),
-    [input, type] = useState(""),
-    [left, time] = useState(0);
-  const [deck, cards] = useState<{ versionId: string; cards: Sense[] }>(),
-    [i, step] = useState(0);
+  const [seconds, set] = useState(60);
+  const [tones, toggle] = useState(route.arg === "tones");
+  // Default to the built-in Latin pad so Vietnamese Telex IME does not mangle Pinyin letters.
+  const [latinPad, setLatinPad] = useState(true);
+  const [round, show] = useState<Round>();
+  const [input, type] = useState("");
+  const [left, time] = useState(0);
+  const [deck, cards] = useState<{ versionId: string; cards: Sense[] }>();
+  const [i, step] = useState(0);
   const [waiting, wait] = useState(false);
-  const startKey = useRef<string | undefined>(undefined),
-    request = useRef<{ key: string; id: string } | undefined>(undefined);
+  const startKey = useRef<string | undefined>(undefined);
+  const request = useRef<{ key: string; id: string } | undefined>(undefined);
   const current = round?.prompt;
-  function present(r: Round) {
-    time(r.remaining);
-    show(r);
-    type("");
-    wait(false);
-    if (!r.prompt) {
-      Keyboard.dismiss();
-      void refresh();
-    }
-  }
-  async function sync(id: string) {
-    try {
-      const r = await api<Round>(url + "/" + id);
-      show((prev) => {
-        if (prev?.id !== id || prev.version > r.version) return prev;
-        return r;
-      });
+
+  const present = useCallback(
+    (r: Round) => {
       time(r.remaining);
+      show(r);
+      type("");
       wait(false);
-    } catch {
-      wait(true);
-      setError("Chưa tải được kết quả. Hãy thử lại.");
-    }
-  }
+      if (!r.prompt) {
+        Keyboard.dismiss();
+        void refresh();
+      }
+    },
+    [refresh],
+  );
+
+  const sync = useCallback(
+    async (id: string) => {
+      try {
+        const r = await api<Round>(url + "/" + id);
+        show((prev) => {
+          if (prev?.id !== id || prev.version > r.version) return prev;
+          return r;
+        });
+        time(r.remaining);
+        wait(false);
+      } catch {
+        wait(true);
+        setError("Chưa tải được kết quả. Hãy thử lại.");
+      }
+    },
+    [setError],
+  );
+
   useEffect(() => {
     if (!round?.prompt) return;
     const end = Date.now() + round.remaining;
@@ -143,7 +159,8 @@ export function Game() {
       clearInterval(clock);
       sub.remove();
     };
-  }, [round]);
+  }, [round, sync]);
+
   function start() {
     void run(async () => {
       startKey.current ??= uid();
@@ -158,6 +175,7 @@ export function Game() {
       present(r);
     });
   }
+
   function send(guess: string | null) {
     if (!round || !left || busy || guess === "") return;
     const key = JSON.stringify([round.id, round.version, guess]);
@@ -174,9 +192,20 @@ export function Game() {
       present(r);
     });
   }
+
+  function appendKey(char: string) {
+    if (!left || busy) return;
+    type((prev) => (prev.length < MAX_INPUT ? prev + char : prev));
+  }
+
+  function backspace() {
+    if (!left || busy) return;
+    type((prev) => prev.slice(0, -1));
+  }
+
   if (round && current)
     return (
-      <Page>
+      <Page style={{ gap: 12 }}>
         <Row style={{ justifyContent: "space-between" }}>
           <T bold color={p.accent} size={22}>
             {Math.ceil(left / 1000)} giây
@@ -184,8 +213,8 @@ export function Game() {
           <T bold>{round.score} điểm</T>
           <Sub>Chuỗi {round.streak}</Sub>
         </Row>
-        <Bar value={left / 1000 / round.seconds} />
-        <Card>
+        <Bar value={left / 1000 / Math.max(1, round.seconds)} />
+        <Card style={{ padding: 15, gap: 10 }}>
           <Sub center>
             {current.characterOnly ? "Đọc chữ" : "Gõ Pinyin"} ·{" "}
             {current.syllables} âm tiết
@@ -193,19 +222,45 @@ export function Game() {
           <T bold center size={25}>
             {current.meaning}
           </T>
-          <Field
-            value={input}
-            onChangeText={type}
-            autoFocus
-            blurOnSubmit={false}
-            returnKeyType="send"
-            onSubmitEditing={() => send(input.trim())}
-            placeholder={
-              round.tones ? "Gõ Pinyin kèm số thanh" : "Gõ Pinyin không dấu"
-            }
-            maxLength={96}
-            style={{ fontSize: 21, textAlign: "center" }}
-          />
+          {latinPad ? (
+            <View
+              style={{
+                minHeight: 52,
+                borderRadius: 16,
+                borderWidth: 1.5,
+                borderColor: input ? p.jade : p.line,
+                backgroundColor: p.bg,
+                justifyContent: "center",
+                paddingHorizontal: 16,
+              }}
+            >
+              <T
+                center
+                bold={!!input}
+                size={input ? 22 : 15}
+                color={input ? p.ink : p.muted}
+              >
+                {input ||
+                  (round.tones
+                    ? "Gõ Pinyin kèm số thanh (1–5)"
+                    : "Gõ Pinyin không dấu")}
+              </T>
+            </View>
+          ) : (
+            <Field
+              value={input}
+              onChangeText={type}
+              autoFocus
+              blurOnSubmit={false}
+              returnKeyType="send"
+              onSubmitEditing={() => send(input.trim())}
+              placeholder={
+                round.tones ? "Gõ Pinyin kèm số thanh" : "Gõ Pinyin không dấu"
+              }
+              maxLength={MAX_INPUT}
+              style={{ fontSize: 21, textAlign: "center" }}
+            />
+          )}
           <Row>
             <B
               title="Bỏ qua"
@@ -222,12 +277,30 @@ export function Game() {
             />
           </Row>
         </Card>
+        {latinPad && (
+          <PinyinPad
+            tones={round.tones}
+            disabled={!left || busy}
+            onKey={appendKey}
+            onBackspace={backspace}
+          />
+        )}
+        <B
+          kind="ghost"
+          icon="type"
+          title={latinPad ? "Chuyển sang bàn phím máy" : "Dùng bàn phím Latin"}
+          on={() => {
+            if (!latinPad) Keyboard.dismiss();
+            setLatinPad(!latinPad);
+          }}
+        />
         {round.last && <Answer entry={round.last} />}
         {(waiting || !left) && (
           <B title="Xem kết quả" on={() => void sync(round.id)} />
         )}
       </Page>
     );
+
   if (round)
     return (
       <Page>
@@ -255,11 +328,12 @@ export function Game() {
             }}
           />
         </Card>
-        {round.answers.map((x, i) => (
-          <Answer key={i} entry={x} />
+        {round.answers.map((x, idx) => (
+          <Answer key={idx} entry={x} />
         ))}
       </Page>
     );
+
   if (deck) {
     const w = deck.cards[i];
     return (
@@ -292,7 +366,7 @@ export function Game() {
                   action: "study",
                   requestId: uid(),
                   versionId: deck.versionId,
-                  ids: deck.cards.map((w) => w.id),
+                  ids: deck.cards.map((card) => card.id),
                 });
                 cards(undefined);
                 lobby.reload();
@@ -303,16 +377,19 @@ export function Game() {
       </Page>
     );
   }
+
   const data = lobby.data;
-  if (!data) return <Wait {...lobby} />;
-  const recent = data.recent,
-    record = data.records.find(
-      (x) => x.tones === tones && x.seconds === seconds,
-    );
+  if (!data) return <Wait error={lobby.error} reload={lobby.reload} />;
+
+  const recent = data.recent;
+  const record = data.records.find(
+    (x) => x.tones === tones && x.seconds === seconds,
+  );
+
   return (
     <Page>
       <ImageBackground
-        source={lantern_night_png}
+        source={lanternNightImg}
         style={{ overflow: "hidden", borderRadius: 22 }}
       >
         <LinearGradient
@@ -341,7 +418,7 @@ export function Game() {
           active={seconds + " giây"}
           on={(x) => {
             startKey.current = undefined;
-            set(parseInt(x));
+            set(parseInt(x, 10));
           }}
         />
         <Head>Kiểu gõ</Head>
@@ -355,8 +432,8 @@ export function Game() {
         />
         <Sub>
           {tones
-            ? "Gõ ni3hao3 cho 你好. Dùng v thay cho ü."
-            : "Gõ nihao cho 你好. Dùng v thay cho ü."}
+            ? "Gõ ni3hao3 cho 你好. Dùng v thay cho ü. Bàn phím Latin chống lỗi bộ gõ Telex đã bật sẵn."
+            : "Gõ nihao cho 你好. Dùng v thay cho ü. Bàn phím Latin chống lỗi bộ gõ Telex đã bật sẵn."}
         </Sub>
         {data.count || route.id ? (
           <B title="Bắt đầu chơi" icon="play" disabled={busy} on={start} />
@@ -379,7 +456,7 @@ export function Game() {
         on={() => go({ page: "books" })}
       />
       <B
-        title="Bàn phím Pinyin và chế độ đầy đủ"
+        title="Mở phiên bản web đầy đủ"
         kind="ghost"
         on={() => go({ page: "web", id: "/games/pinyin", arg: "Pinyin" })}
       />

@@ -1,5 +1,6 @@
 // Use only public material, never the generated questions or their answer keys.
 const fs = require("node:fs");
+const path = require("node:path");
 fs.mkdirSync("generated", { recursive: true });
 const host =
   process.env.EXPO_PUBLIC_KINE_ORIGIN === "http://localhost:3100"
@@ -59,8 +60,17 @@ fs.writeFileSync(
   "generated/audio.d.ts",
   "declare const files:Record<number,number>;export default files;",
 );
-for (const n of ["song-li", "great-wall", "lantern-night"])
-  fs.copyFileSync("../public/" + n + ".png", "generated/" + n + ".png");
+
+// Clean up legacy uncompressed assets if present from previous builds.
+for (const old of [
+  "generated/ink.json",
+  "generated/song-li.png",
+  "generated/great-wall.png",
+  "generated/lantern-night.png",
+]) {
+  if (fs.existsSync(old)) fs.unlinkSync(old);
+}
+
 const svg = fs.readFileSync("../public/kine.svg", "utf8");
 async function raster(name, source) {
   await sharp(Buffer.from(source), { density: 2048 })
@@ -68,6 +78,13 @@ async function raster(name, source) {
     .png()
     .toFile("generated/" + name + ".png");
 }
+async function optimizeBackdrop(name) {
+  await sharp("../public/" + name + ".png")
+    .resize({ width: 1280, withoutEnlargement: true })
+    .webp({ quality: 82 })
+    .toFile("generated/" + name + ".webp");
+}
+
 Promise.all([
   raster("icon", svg),
   raster(
@@ -75,20 +92,19 @@ Promise.all([
     svg.replace(/<rect[^>]*\/>/, "").replace("0 0 48 48", "-10 -10 68 68"),
   ),
   raster("splash", svg.replace("0 0 48 48", "-80 -80 208 208")),
+  ...["song-li", "great-wall", "lantern-night"].map(optimizeBackdrop),
 ]).catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });
+
 fs.copyFileSync(
   "../src/features/dictionary/handwriting.ts",
   "generated/handwriting.ts",
 );
-fs.writeFileSync(
-  "generated/ink.json",
-  JSON.stringify({
-    data: fs.readFileSync("../public/handwriting-v1.bin", "base64"),
-  }),
-);
+// Bundle the binary template file directly as an Expo asset instead of base64 JSON in JS.
+fs.copyFileSync("../public/handwriting-v1.bin", "generated/handwriting.bin");
+
 const notices = [
   "../public/ARPHICPL.TXT",
   "../docs/THIRD_PARTY_NOTICES.md",
@@ -96,7 +112,7 @@ const notices = [
 ];
 fs.mkdirSync("generated/notices", { recursive: true });
 for (const f of notices)
-  fs.copyFileSync(f, "generated/notices/" + require("node:path").basename(f));
+  fs.copyFileSync(f, "generated/notices/" + path.basename(f));
 const licenses = [];
 for (const name of Object.keys(require("./package.json").dependencies)) {
   const dir = "node_modules/" + name;

@@ -1,26 +1,44 @@
-import ink_json from "../generated/ink.json";
-import React, { useMemo, useRef, useState } from "react";
+import handwritingBin from "../../generated/handwriting.bin";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Modal,
   View,
   useWindowDimensions,
   type GestureResponderEvent,
 } from "react-native";
+import { Asset } from "expo-asset";
+import { File } from "expo-file-system";
 import Svg, { Path, Polyline } from "react-native-svg";
-import { toByteArray } from "base64-js";
 import {
   readTemplates,
   recognize,
   type Stroke,
-} from "../generated/handwriting";
-import { B, Card, Row, Sub, T, Tap, useApp } from "./ui";
-let templates: ReturnType<typeof readTemplates> | undefined;
-function suggestions(strokes: Stroke[]) {
-  if (!strokes.length) return [];
-  templates ??= readTemplates(toByteArray(ink_json.data));
-  return recognize(templates, strokes);
+} from "../../generated/handwriting";
+import { useApp } from "../state/app-context";
+import { B, Card, Row, Sub, T, Tap } from "./ui";
+
+type Templates = ReturnType<typeof readTemplates>;
+let cached: Templates | undefined;
+let loadingPromise: Promise<Templates> | undefined;
+
+function loadTemplates(): Promise<Templates> {
+  if (cached) return Promise.resolve(cached);
+  loadingPromise ??= (async () => {
+    const asset = Asset.fromModule(handwritingBin);
+    await asset.downloadAsync();
+    const uri = asset.localUri || asset.uri;
+    const bytes = await new File(uri).bytes();
+    cached = readTemplates(bytes);
+    return cached;
+  })().catch((err) => {
+    loadingPromise = undefined;
+    throw err;
+  });
+  return loadingPromise;
 }
-export function Ink({
+
+export function InkModal({
   choose,
   close,
 }: {
@@ -35,10 +53,33 @@ export function Ink({
     wide ? width * 0.39 : width - 56,
     wide ? height - 70 : height * 0.44,
   );
-  const [done, commit] = useState<Stroke[]>([]),
-    [active, draw] = useState<Stroke>([]);
+  const [templates, setTemplates] = useState<Templates | undefined>(cached);
+  const [loadError, setLoadError] = useState(false);
+  const [done, commit] = useState<Stroke[]>([]);
+  const [active, draw] = useState<Stroke>([]);
   const line = useRef<Stroke>([]);
-  const hits = useMemo(() => suggestions(done), [done]);
+
+  useEffect(() => {
+    if (templates) return;
+    let live = true;
+    setLoadError(false);
+    void loadTemplates()
+      .then((t) => {
+        if (live) setTemplates(t);
+      })
+      .catch(() => {
+        if (live) setLoadError(true);
+      });
+    return () => {
+      live = false;
+    };
+  }, [templates]);
+
+  const hits = useMemo(
+    () => (templates && done.length ? recognize(templates, done) : []),
+    [templates, done],
+  );
+
   function point(e: GestureResponderEvent) {
     const { locationX: x, locationY: y } = e.nativeEvent;
     const last = line.current[line.current.length - 1];
@@ -47,11 +88,13 @@ export function Ink({
       draw([...line.current]);
     }
   }
+
   function clear() {
     commit([]);
     draw([]);
     line.current = [];
   }
+
   return (
     <Modal transparent animationType="fade" onRequestClose={close}>
       <View
@@ -159,7 +202,16 @@ export function Ink({
             </Row>
             {/* Keep the drawing surface still as hints turn into candidate rows. */}
             <View style={{ minHeight: 97, justifyContent: "center" }}>
-              {hits.length ? (
+              {loadError ? (
+                <Sub center>
+                  Chưa nạp được dữ liệu nhận dạng nét. Hãy đóng và mở lại.
+                </Sub>
+              ) : !templates ? (
+                <Row style={{ justifyContent: "center" }}>
+                  <ActivityIndicator color={p.jade} />
+                  <Sub>Đang nạp dữ liệu nét…</Sub>
+                </Row>
+              ) : hits.length ? (
                 <Row wrap style={{ gap: 5 }}>
                   {hits.map((c) => (
                     <Tap

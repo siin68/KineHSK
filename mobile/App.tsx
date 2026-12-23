@@ -1,8 +1,9 @@
-import icon_png from "./generated/icon.png";
+import iconPng from "./generated/icon.png";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
-  AppState,
+  ActivityIndicator,
   Alert,
+  AppState,
   BackHandler,
   Image,
   KeyboardAvoidingView,
@@ -11,30 +12,50 @@ import {
   StatusBar,
   View,
   useColorScheme,
-  ActivityIndicator,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Icon from "@expo/vector-icons/Feather";
-import { api, finishConnect, session, message, HttpError } from "./src/api";
-import { type User, type Stats, type Settings, type Route } from "./src/model";
 import {
-  Context,
-  light,
-  dark,
-  Tap,
-  T,
-  Row,
-  Bubble,
-  silence,
-  type Glyph,
-  useApp,
-} from "./src/ui";
-import { Auth, Profile, StudyGoals, Web } from "./src/account";
-import { Home, Road, Practice, Progress } from "./src/home";
-import { Learn, Dictionary, Books, Review } from "./src/study";
-import { Quiz, Exams } from "./src/quiz";
-import { Game } from "./src/game";
+  api,
+  finishConnect,
+  HttpError,
+  loadSettings,
+  message,
+  mobileInfo,
+  session,
+} from "./src/services/api";
+import { silence } from "./src/services/audio";
+import {
+  type MobileRelease,
+  type Route,
+  type Settings,
+  type StackPage,
+  type Stats,
+  type TabPage,
+  type User,
+} from "./src/types/model";
+import { dark, light } from "./src/state/theme";
+import { AppContext, useApp } from "./src/state/app-context";
+import { Bubble, Row, T, Tap, type Glyph } from "./src/components/ui";
+import { AuthScreen } from "./src/screens/AuthScreen";
+import { HomeScreen } from "./src/screens/HomeScreen";
+import { RoadScreen } from "./src/screens/RoadScreen";
+import { DictionaryScreen } from "./src/screens/DictionaryScreen";
+import { PracticeScreen } from "./src/screens/PracticeScreen";
+import { ProfileScreen } from "./src/screens/ProfileScreen";
+import { LessonScreen } from "./src/screens/LessonScreen";
+import { ReviewScreen } from "./src/screens/ReviewScreen";
+import { NotebookScreen } from "./src/screens/NotebookScreen";
+import { QuizScreen } from "./src/screens/QuizScreen";
+import { ExamsScreen } from "./src/screens/ExamsScreen";
+import { GameScreen } from "./src/screens/GameScreen";
+import { ProgressScreen } from "./src/screens/ProgressScreen";
+import { StudyGoalsScreen } from "./src/screens/StudyGoalsScreen";
+import { WebScreen } from "./src/screens/WebScreen";
+import { AdvanceScreen } from "./src/screens/AdvanceScreen";
+
 const home: Route = { page: "home" };
+
 const names: Record<Route["page"], string> = {
   home: "KineHSK",
   road: "Lộ trình",
@@ -50,38 +71,68 @@ const names: Record<Route["page"], string> = {
   web: "Phòng học",
   goals: "Kế hoạch học",
   exams: "Kiểm tra",
-  audio: "Luyện nghe",
+  advance: "Học vượt",
 };
-const tabs: [Route["page"], string, Glyph][] = [
+
+const tabs: [TabPage, string, Glyph][] = [
   ["home", "Hôm nay", "home"],
   ["road", "Lộ trình", "map"],
   ["search", "Tra từ", "search"],
   ["practice", "Luyện tập", "headphones"],
   ["profile", "Cá nhân", "user"],
 ];
-const screens = {
-  home: Home,
-  road: Road,
-  lesson: Learn,
-  practice: Practice,
-  search: Dictionary,
-  review: Review,
-  game: Game,
-  profile: Profile,
-  quiz: Quiz,
-  books: Books,
-  progress: Progress,
-  web: Web,
-  goals: StudyGoals,
-  exams: Exams,
-  audio: Practice,
+
+const tabScreens: Record<TabPage, React.ComponentType> = {
+  home: HomeScreen,
+  road: RoadScreen,
+  search: DictionaryScreen,
+  practice: PracticeScreen,
+  profile: ProfileScreen,
 };
-function Layout({ start }: { start: boolean }) {
-  const { p, user, offline, route, back, go, error, setError, theme, busy } =
-    useApp();
-  const Screen = screens[route.page];
-  const tab = tabs.some((t) => t[0] === route.page);
+
+const stackScreens: Record<StackPage, React.ComponentType> = {
+  lesson: LessonScreen,
+  review: ReviewScreen,
+  game: GameScreen,
+  quiz: QuizScreen,
+  books: NotebookScreen,
+  progress: ProgressScreen,
+  web: WebScreen,
+  goals: StudyGoalsScreen,
+  exams: ExamsScreen,
+  advance: AdvanceScreen,
+};
+
+function isTabPage(page: Route["page"]): page is TabPage {
+  return page in tabScreens;
+}
+
+function Layout({
+  start,
+  sessionKey,
+  visitedTabs,
+}: {
+  start: boolean;
+  sessionKey: number;
+  visitedTabs: TabPage[];
+}) {
+  const {
+    p,
+    user,
+    offline,
+    route,
+    back,
+    leaveWeb,
+    go,
+    error,
+    setError,
+    theme,
+    busy,
+  } = useApp();
+  const onTab = isTabPage(route.page);
   const signed = user || offline;
+  const StackScreen = onTab ? null : stackScreens[route.page as StackPage];
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: p.bg }}>
       <StatusBar barStyle={p.dark ? "light-content" : "dark-content"} />
@@ -91,9 +142,9 @@ function Layout({ start }: { start: boolean }) {
       >
         {signed && (
           <Row style={{ paddingHorizontal: 18, paddingVertical: 8 }}>
-            {tab ? (
+            {onTab ? (
               <Tap onPress={() => go(home, true)} label="Về hôm nay">
-                <Image source={icon_png} style={{ width: 37, height: 37 }} />
+                <Image source={iconPng} style={{ width: 37, height: 37 }} />
               </Tap>
             ) : (
               <Bubble icon="arrow-left" kind={3} label="Trở lại" on={back} />
@@ -119,9 +170,11 @@ function Layout({ start }: { start: boolean }) {
                 </T>
               )}
             </View>
-            {busy ? (
+            {route.page === "web" ? (
+              <Bubble icon="x" kind={3} label="Đóng trang web" on={leaveWeb} />
+            ) : busy ? (
               <ActivityIndicator color={p.accent} />
-            ) : tab && user ? (
+            ) : onTab && user ? (
               <Bubble
                 label="Mở sổ tay"
                 icon="bookmark"
@@ -152,11 +205,38 @@ function Layout({ start }: { start: boolean }) {
             <T center>Đang mở KineHSK…</T>
           </View>
         ) : !signed ? (
-          <Auth />
+          <AuthScreen />
         ) : (
-          <Screen key={route.page + "-" + route.id + "-" + route.arg} />
+          <View key={sessionKey} style={{ flex: 1 }}>
+            {/* Keep visited primary tabs mounted to preserve search inputs and scroll state. */}
+            {visitedTabs.map((tabPage) => {
+              const TabComponent = tabScreens[tabPage];
+              const active = onTab && route.page === tabPage;
+              return (
+                <View
+                  key={tabPage}
+                  style={{ flex: 1, display: active ? "flex" : "none" }}
+                >
+                  <TabComponent />
+                </View>
+              );
+            })}
+            {StackScreen && (
+              <View style={{ flex: 1 }}>
+                <StackScreen
+                  key={
+                    route.page +
+                    "-" +
+                    (route.id || "") +
+                    "-" +
+                    (route.arg || "")
+                  }
+                />
+              </View>
+            )}
+          </View>
         )}
-        {signed && tab && (
+        {signed && onTab && (
           <Row
             style={{
               paddingTop: 9,
@@ -202,20 +282,31 @@ function Layout({ start }: { start: boolean }) {
     </SafeAreaView>
   );
 }
+
 export default function App() {
   const os = useColorScheme();
-  const [user, setUser] = useState<User | null>(null),
-    [offline, setOffline] = useState(false),
-    [start, setStart] = useState(true),
-    [stats, setStats] = useState<Stats>(),
-    [saved, setSaved] = useState<string[]>([]),
-    [settings, setSettings] = useState<Settings>(),
-    [stack, push] = useState<Route[]>([home]),
-    [error, setError] = useState(""),
-    [busy, mark] = useState(false),
-    [night, override] = useState<boolean>();
-  const lock = useRef(false),
-    generation = useRef(0);
+  const [user, setUser] = useState<User | null>(null);
+  const [offline, setOffline] = useState(false);
+  const [start, setStart] = useState(true);
+  const [stats, setStats] = useState<Stats>();
+  const [saved, setSaved] = useState<string[]>([]);
+  const [settings, setSettings] = useState<Settings>();
+  const [latestRelease, setLatestRelease] = useState<MobileRelease | null>(
+    null,
+  );
+  const [stack, push] = useState<Route[]>([home]);
+  const [visitedTabs, setVisitedTabs] = useState<TabPage[]>(["home"]);
+  const [sessionKey, bumpSession] = useState(0);
+  const [roadTrack, setRoadTrack] = useState<string | null>(null);
+  const [error, setError] = useState("");
+  const [busy, mark] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [night, override] = useState<boolean>();
+
+  const lock = useRef(false);
+  const generation = useRef(0);
+  const webBackRef = useRef<(() => boolean) | null>(null);
+
   const p =
     (night ??
     (settings?.theme && settings.theme !== "system"
@@ -224,6 +315,7 @@ export default function App() {
       ? dark
       : light;
   const route = stack[stack.length - 1];
+
   const login = useCallback((u: User | null, local = false) => {
     generation.current++;
     setUser(u);
@@ -232,10 +324,14 @@ export default function App() {
     setSettings(undefined);
     setStats(undefined);
     setSaved([]);
+    setRoadTrack(null);
     setError("");
     push([home]);
+    setVisitedTabs(["home"]);
+    bumpSession((k) => k + 1);
     silence();
   }, []);
+
   const refresh = useCallback(async () => {
     if (!user) return;
     const id = ++generation.current;
@@ -250,7 +346,7 @@ export default function App() {
       const [s, list, prefs] = await Promise.all([
         api<Stats>("me/dashboard"),
         api<string[]>("me/saved-words"),
-        api<Settings>("me/settings", {}, "PATCH"),
+        loadSettings(),
       ]);
       if (generation.current === id) {
         setStats(s);
@@ -264,6 +360,18 @@ export default function App() {
       setError(message(e));
     }
   }, [user, login]);
+
+  const pullRefresh = useCallback(async () => {
+    if (!user) return;
+    setRefreshing(true);
+    try {
+      await refresh();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [user, refresh]);
+
+  // Handle initial deep link and active-session deep links (e.g. Google connect callback).
   useEffect(() => {
     let live = true;
     void (async () => {
@@ -279,10 +387,29 @@ export default function App() {
         }
       }
     })();
+
+    void mobileInfo()
+      .then((info) => {
+        if (live && info?.latest) setLatestRelease(info.latest);
+      })
+      .catch(() => {});
+
+    const urlSub = Linking.addEventListener("url", ({ url }) => {
+      void finishConnect(url)
+        .then((u) => {
+          if (live && u) login(u);
+        })
+        .catch((e) => {
+          if (live) setError(message(e));
+        });
+    });
+
     return () => {
       live = false;
+      urlSub.remove();
     };
   }, [login]);
+
   useEffect(() => {
     void refresh();
     const sub = AppState.addEventListener("change", (s) => {
@@ -292,99 +419,143 @@ export default function App() {
     });
     return () => sub.remove();
   }, [refresh]);
-  const go = (r: Route, reset = false) => {
+
+  const go = useCallback((r: Route, reset = false) => {
     silence();
     setError("");
+    if (isTabPage(r.page)) {
+      const targetTab = r.page;
+      setVisitedTabs((prev) =>
+        prev.includes(targetTab) ? prev : [...prev, targetTab],
+      );
+    }
     push((prev) => (reset ? [r] : [...prev.slice(-12), r]));
-  };
-  const back = () => {
+  }, []);
+
+  const leaveWeb = useCallback(() => {
     silence();
     setError("");
     push((s) => (s.length > 1 ? s.slice(0, -1) : [home]));
-    if (["web", "goals", "game", "quiz", "review"].includes(route.page))
+    void refresh();
+  }, [refresh]);
+
+  const back = useCallback(() => {
+    if (route.page === "web" && webBackRef.current?.()) {
+      return;
+    }
+    silence();
+    setError("");
+    push((s) => (s.length > 1 ? s.slice(0, -1) : [home]));
+    if (
+      ["web", "goals", "game", "quiz", "review", "advance"].includes(route.page)
+    )
       void refresh();
-  };
+  }, [route.page, refresh]);
+
+  const registerWebBack = useCallback((fn: (() => boolean) | null) => {
+    webBackRef.current = fn;
+  }, []);
+
   useEffect(() => {
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (route.page === "web" && webBackRef.current?.()) return true;
       if (stack.length < 2 && route.page === "home") return false;
       back();
       return true;
     });
     return () => sub.remove();
-  });
-  const run = async (fn: () => Promise<void>) => {
-    if (lock.current) return;
-    lock.current = true;
-    mark(true);
-    setError("");
-    try {
-      await fn();
-    } catch (e) {
-      if (e instanceof HttpError && e.status === 401 && user) login(null);
-      setError(message(e));
-    } finally {
-      mark(false);
-      lock.current = false;
-    }
-  };
-  const favorite = async (id: string) => {
-    const has = saved.includes(id);
-    const update = async (confirm = false) => {
-      await api(
-        "me/saved-words/" + encodeURIComponent(id),
-        has ? { confirm } : {},
-        has ? "DELETE" : "POST",
-      );
-      setSaved((prev) =>
-        has ? prev.filter((x) => x !== id) : [...new Set([...prev, id])],
-      );
-    };
-    await run(async () => {
+  }, [stack.length, route.page, back]);
+
+  const run = useCallback(
+    async (fn: () => Promise<void>) => {
+      if (lock.current) return;
+      lock.current = true;
+      mark(true);
+      setError("");
       try {
-        await update();
+        await fn();
       } catch (e) {
-        if (has && e instanceof HttpError && e.status === 409)
-          Alert.alert("Bỏ yêu thích?", message(e), [
-            { text: "Hủy" },
-            {
-              text: "Bỏ thích",
-              style: "destructive",
-              onPress: () => void run(() => update(true)),
-            },
-          ]);
-        else throw e;
+        if (e instanceof HttpError && e.status === 401 && user) login(null);
+        setError(message(e));
+      } finally {
+        mark(false);
+        lock.current = false;
       }
-    });
-  };
+    },
+    [user, login],
+  );
+
+  const favorite = useCallback(
+    async (id: string) => {
+      const has = saved.includes(id);
+      const update = async (confirm = false) => {
+        await api(
+          "me/saved-words/" + encodeURIComponent(id),
+          has ? { confirm } : {},
+          has ? "DELETE" : "POST",
+        );
+        setSaved((prev) =>
+          has ? prev.filter((x) => x !== id) : [...new Set([...prev, id])],
+        );
+      };
+      await run(async () => {
+        try {
+          await update();
+        } catch (e) {
+          if (has && e instanceof HttpError && e.status === 409)
+            Alert.alert("Bỏ yêu thích?", message(e), [
+              { text: "Hủy" },
+              {
+                text: "Bỏ thích",
+                style: "destructive",
+                onPress: () => void run(() => update(true)),
+              },
+            ]);
+          else throw e;
+        }
+      });
+    },
+    [saved, run],
+  );
+
+  const toggleTheme = useCallback(() => {
+    const next = !p.dark;
+    override(next);
+    if (user)
+      void run(async () => {
+        const updated = await api<Settings>(
+          "me/settings",
+          { theme: next ? "dark" : "light" },
+          "PATCH",
+        );
+        setSettings(updated);
+        override(undefined);
+      });
+  }, [p.dark, user, run]);
+
   return (
     <SafeAreaProvider>
-      <Context.Provider
+      <AppContext.Provider
         value={{
           p,
           user,
           stats,
           settings,
+          latestRelease,
           saved,
           offline,
           route,
+          roadTrack,
+          selectRoadTrack: setRoadTrack,
           go,
           back,
+          leaveWeb,
+          registerWebBack,
           refresh,
+          pullRefresh,
+          refreshing,
           login,
-          theme: () => {
-            const next = !p.dark;
-            override(next);
-            if (user)
-              void run(async () => {
-                const updated = await api<Settings>(
-                  "me/settings",
-                  { theme: next ? "dark" : "light" },
-                  "PATCH",
-                );
-                setSettings(updated);
-                override(undefined);
-              });
-          },
+          theme: toggleTheme,
           favorite,
           busy,
           run,
@@ -392,8 +563,12 @@ export default function App() {
           setError,
         }}
       >
-        <Layout start={start} />
-      </Context.Provider>
+        <Layout
+          start={start}
+          sessionKey={sessionKey}
+          visitedTabs={visitedTabs}
+        />
+      </AppContext.Provider>
     </SafeAreaProvider>
   );
 }

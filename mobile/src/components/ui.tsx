@@ -1,87 +1,23 @@
-import React, {
-  createContext,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import React, { useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Animated,
   Pressable,
+  RefreshControl,
   ScrollView,
   Text,
   TextInput,
   View,
   type TextInputProps,
   type ViewStyle,
-  RefreshControl,
 } from "react-native";
 import Icon from "@expo/vector-icons/Feather";
 import { LinearGradient } from "expo-linear-gradient";
-import { createAudioPlayer } from "expo-audio";
-import * as Speech from "expo-speech";
-import clips from "../generated/audio";
-import {
-  clipId,
-  type User,
-  type Settings,
-  type Stats,
-  type Route,
-} from "./model";
-import { api, HttpError, message } from "./api";
+import { listen } from "../services/audio";
+import { useApp } from "../state/app-context";
+
 export type Glyph = React.ComponentProps<typeof Icon>["name"];
-export const light = {
-  bg: "#F8F6F0",
-  paper: "#FFFFFF",
-  ink: "#182F32",
-  muted: "#566C70",
-  line: "#E2E6DF",
-  accent: "#B63422",
-  wash: "#FCE8DF",
-  jade: "#076E62",
-  mint: "#DBF2EB",
-  gold: "#9E6112",
-  sand: "#FBEDCD",
-  dark: false,
-};
-export const dark = {
-  bg: "#101B21",
-  paper: "#1C2B31",
-  ink: "#FCF8EE",
-  muted: "#B0C4C8",
-  line: "#31464B",
-  accent: "#FF9A80",
-  wash: "#492D2B",
-  jade: "#72D7C2",
-  mint: "#203F3E",
-  gold: "#FFCC78",
-  sand: "#433820",
-  dark: true,
-};
-export type State = {
-  p: typeof light;
-  user: User | null;
-  settings?: Settings;
-  stats?: Stats;
-  saved: string[];
-  offline: boolean;
-  route: Route;
-  go: (to: Route, reset?: boolean) => void;
-  back: () => void;
-  refresh: () => Promise<void>;
-  login: (u: User | null, offline?: boolean) => void;
-  theme: () => void;
-  favorite: (id: string) => Promise<void>;
-  busy: boolean;
-  run: (fn: () => Promise<void>) => Promise<void>;
-  error: string;
-  setError: (s: string) => void;
-};
-export const Context = createContext<State | null>(null);
-export const useApp = () => useContext(Context)!;
+
 export function T({
   children,
   size = 15,
@@ -119,6 +55,7 @@ export function T({
     </Text>
   );
 }
+
 export function Sub({
   children,
   center,
@@ -132,6 +69,7 @@ export function Sub({
     </T>
   );
 }
+
 export function Row({
   children,
   wrap = false,
@@ -157,6 +95,7 @@ export function Row({
     </View>
   );
 }
+
 export function Card({
   children,
   style,
@@ -183,6 +122,7 @@ export function Card({
     </View>
   );
 }
+
 export function Page({
   children,
   refresh,
@@ -192,7 +132,7 @@ export function Page({
   refresh?: boolean;
   style?: ViewStyle;
 }) {
-  const { p, refresh: reload, busy } = useApp();
+  const { p, pullRefresh, refreshing } = useApp();
   return (
     <ScrollView
       keyboardShouldPersistTaps="handled"
@@ -213,8 +153,9 @@ export function Page({
         refresh ? (
           <RefreshControl
             colors={[p.accent]}
-            refreshing={busy}
-            onRefresh={() => void reload()}
+            tintColor={p.accent}
+            refreshing={refreshing}
+            onRefresh={() => void pullRefresh()}
           />
         ) : undefined
       }
@@ -223,6 +164,7 @@ export function Page({
     </ScrollView>
   );
 }
+
 export function Tap({
   children,
   onPress,
@@ -264,6 +206,7 @@ export function Tap({
     </Pressable>
   );
 }
+
 export function B({
   title,
   on,
@@ -337,6 +280,7 @@ export function B({
     </Tap>
   );
 }
+
 export function Bubble({
   icon,
   kind = 0,
@@ -375,6 +319,7 @@ export function Bubble({
     box
   );
 }
+
 export function Item({
   title,
   sub,
@@ -412,6 +357,7 @@ export function Item({
     </Tap>
   );
 }
+
 export function Head({
   children,
   extra,
@@ -428,6 +374,7 @@ export function Head({
     </Row>
   );
 }
+
 export function Field(props: TextInputProps) {
   const { p } = useApp();
   const [focus, set] = useState(false);
@@ -437,8 +384,14 @@ export function Field(props: TextInputProps) {
       autoCorrect={false}
       placeholderTextColor={p.muted}
       {...props}
-      onFocus={() => set(true)}
-      onBlur={() => set(false)}
+      onFocus={(e) => {
+        set(true);
+        props.onFocus?.(e);
+      }}
+      onBlur={(e) => {
+        set(false);
+        props.onBlur?.(e);
+      }}
       style={[
         {
           fontSize: 16,
@@ -455,6 +408,7 @@ export function Field(props: TextInputProps) {
     />
   );
 }
+
 export function Chips({
   items,
   active,
@@ -494,6 +448,7 @@ export function Chips({
     </ScrollView>
   );
 }
+
 export function Bar({ value }: { value: number }) {
   const { p } = useApp();
   return (
@@ -510,34 +465,7 @@ export function Bar({ value }: { value: number }) {
     </View>
   );
 }
-export function useLoad<A>(path: string) {
-  const { login } = useApp();
-  const [state, set] = useState<{ path: string; data?: A; error?: string }>({
-    path: "",
-  });
-  const [epoch, tick] = useState(0);
-  useEffect(() => {
-    if (!path) return;
-    let live = true;
-    set({ path });
-    api<A>(path)
-      .then((data) => {
-        if (live) set({ path, data });
-      })
-      .catch((e) => {
-        if (!live) return;
-        if (e instanceof HttpError && e.status === 401) login(null);
-        else set({ path, error: message(e) });
-      });
-    return () => {
-      live = false;
-    };
-  }, [path, epoch, login]);
-  return {
-    ...(state.path === path ? state : {}),
-    reload: () => tick((n) => n + 1),
-  };
-}
+
 export function Wait({
   error,
   reload,
@@ -566,42 +494,7 @@ export function Wait({
     </View>
   );
 }
-let current: ReturnType<typeof createAudioPlayer> | undefined;
-export function silence() {
-  current?.remove();
-  current = undefined;
-  void Speech.stop();
-}
-export function listen(text: string, rate = 0.9) {
-  silence();
-  const asset = clips[clipId(text)];
-  if (!asset) {
-    Speech.speak(text, {
-      language: "zh-CN",
-      rate,
-      onError: () =>
-        Alert.alert(
-          "Chưa có giọng đọc",
-          "Hãy cài giọng Quan thoại cho thiết bị.",
-        ),
-    });
-    return;
-  }
-  try {
-    const player = createAudioPlayer(asset);
-    current = player;
-    player.addListener("playbackStatusUpdate", (s) => {
-      if (s.didJustFinish && current === player) {
-        current = undefined;
-        player.remove();
-      }
-    });
-    player.setPlaybackRate(rate);
-    player.play();
-  } catch {
-    Alert.alert("Không phát được mẫu âm thanh.");
-  }
-}
+
 export function Ear({ text }: { text: string }) {
   const { settings } = useApp();
   return (
@@ -613,6 +506,7 @@ export function Ear({ text }: { text: string }) {
     />
   );
 }
+
 export function Hanzi({
   text,
   py,

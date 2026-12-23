@@ -1,6 +1,11 @@
 import { describe, it, expect } from "vitest";
 import ids from "../../content/mandarin.json";
-import { clipId, readCode, safePath } from "../../mobile/src/links";
+import {
+  clipId,
+  isSameOriginUrl,
+  readCode,
+  safePath,
+} from "../../mobile/src/links";
 import lessons from "../../content/lessons.json";
 describe("KineHSK Mobile", () => {
   it("maps offline lesson audio to the same Mandarin files", () => {
@@ -27,5 +32,20 @@ describe("KineHSK Mobile", () => {
       "/with space",
     ])
       expect(safePath(url)).toBe(false);
+  });
+  it("matches exact host origin without prefix spoofing", () => {
+    const origin = "https://kine-hsk.vercel.app";
+    expect(isSameOriginUrl(origin, origin)).toBe(true);
+    expect(isSameOriginUrl(origin + "/", origin)).toBe(true);
+    expect(isSameOriginUrl(origin + "/dashboard", origin)).toBe(true);
+    expect(isSameOriginUrl(origin + "?tab=1", origin)).toBe(true);
+    expect(isSameOriginUrl(origin + "#top", origin)).toBe(true);
+    for (const url of [
+      "https://kine-hsk.vercel.app.evil.test/",
+      "https://kine-hsk.vercel.app@evil.test/",
+      "http://kine-hsk.vercel.app/",
+      "https://accounts.google.com/",
+    ])
+      expect(isSameOriginUrl(url, origin)).toBe(false);
   });
 });

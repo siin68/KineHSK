@@ -1,7 +1,9 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
-import { api, uid } from "./api";
-import { labels } from "./model";
+import { api, uid } from "../services/api";
+import { listen } from "../services/audio";
+import { labels } from "../types/model";
+import { useApp, useLoad } from "../state/app-context";
 import {
   B,
   Bar,
@@ -9,18 +11,14 @@ import {
   Chips,
   Field,
   Hanzi,
-  Head,
-  Item,
   Page,
   Row,
   Sub,
   T,
   Tap,
   Wait,
-  useApp,
-  useLoad,
-  listen,
-} from "./ui";
+} from "../components/ui";
+
 type Opt = { id: string; label: string };
 type Feedback = {
   correct: boolean | null;
@@ -57,65 +55,25 @@ type Attempt = {
   done: boolean;
   cursor: number;
 };
-export function Exams() {
-  const { go, run } = useApp();
-  const [mode, set] = useState("Thi thử");
-  function start(examId: string) {
-    void run(async () => {
-      const { id } = await api<{ id: string }>("attempts", {
-        examId,
-        mode:
-          mode === "Luyện tự do" && examId !== "placement"
-            ? "practice"
-            : "exam",
-      });
-      go({ page: "quiz", id });
-    });
-  }
-  return (
-    <Page>
-      <Item
-        icon="compass"
-        title="Xác định điểm bắt đầu"
-        sub="12 câu đánh giá đầu vào"
-        on={() => start("placement")}
-      />
-      <Head>Đề luyện tập</Head>
-      <Chips items={["Thi thử", "Luyện tự do"]} active={mode} on={set} />
-      <Sub>
-        {mode === "Thi thử"
-          ? "Có giới hạn thời gian. Đáp án được mở sau khi nộp."
-          : "Xem giải thích ngay khi trả lời."}
-      </Sub>
-      <Item
-        icon="message-square"
-        kind={1}
-        title="Giao tiếp cơ bản"
-        on={() => start("basic")}
-      />
-      <Item
-        icon="tool"
-        kind={2}
-        title="Trao đổi trong ca làm"
-        on={() => start("work")}
-      />
-      <B
-        kind="outline"
-        title="Thông tin và lịch sử thi"
-        on={() => go({ page: "web", id: "/exams", arg: "Thi thử" })}
-      />
-    </Page>
-  );
+
+function formatAnswer(q: Question) {
+  const value = q.selected?.value;
+  if (!value) return "Bỏ qua";
+  return (Array.isArray(value) ? value : [value])
+    .map((id) => q.prompt.options?.find((x) => x.id === id)?.label || id)
+    .join(" · ");
 }
-export function Quiz() {
+
+export function QuizScreen() {
   const { route } = useApp();
-  const result = useLoad<Attempt>("attempts/" + route.id);
+  const result = useLoad<Attempt>(route.id ? "attempts/" + route.id : "");
   return result.data ? (
     <Round initial={result.data} reload={result.reload} />
   ) : (
-    <Wait {...result} />
+    <Wait error={result.error} reload={result.reload} />
   );
 }
+
 function Round({
   initial: a,
   reload,
@@ -123,22 +81,30 @@ function Round({
   initial: Attempt;
   reload: () => void;
 }) {
-  const { p, run, busy, go, refresh } = useApp();
-  const [questions, update] = useState(a.items),
-    [flags, mark] = useState(a.flags),
-    [index, set] = useState(a.cursor),
-    [value, input] = useState(""),
-    [chosen, pick] = useState<string[]>([]),
-    [left, time] = useState(
-      a.deadline ? Math.max(0, a.deadline - a.now) : null,
-    );
+  const { p, run, busy, go, refresh, settings } = useApp();
+  const [questions, update] = useState(a.items);
+  const [flags, mark] = useState(a.flags);
+  const [index, set] = useState(
+    Math.min(Math.max(0, a.cursor), Math.max(0, a.items.length - 1)),
+  );
+  const [value, input] = useState("");
+  const [chosen, pick] = useState<string[]>([]);
+  const [left, time] = useState(
+    a.deadline ? Math.max(0, a.deadline - a.now) : null,
+  );
   const path = "attempts/" + a.id + "/";
   const retry = useRef<{ payload: string; id: string } | undefined>(undefined);
-  const q = questions[index],
-    m = q.prompt,
-    exam = a.mode === "exam",
-    multi = m.type === "match" || m.type === "order";
-  const options = m.options || [];
+  const submitKey = useRef<string | undefined>(undefined);
+
+  // Sync local state whenever the server returns a freshly loaded attempt snapshot.
+  useEffect(() => {
+    update(a.items);
+    mark(a.flags);
+    set(Math.min(Math.max(0, a.cursor), Math.max(0, a.items.length - 1)));
+    time(a.deadline ? Math.max(0, a.deadline - a.now) : null);
+    submitKey.current = undefined;
+  }, [a]);
+
   useEffect(() => {
     if (!a.deadline || a.done) return;
     const end = Date.now() + a.deadline - a.now;
@@ -151,8 +117,69 @@ function Round({
       }
     }, 500);
     return () => clearInterval(timer);
-  }, [a]);
+  }, [a, reload]);
+
+  if (a.done) {
+    const finalItems = a.items;
+    return (
+      <Page>
+        <Card style={{ backgroundColor: p.mint }}>
+          <T bold center>
+            {a.title}
+          </T>
+          <T bold size={36} color={p.jade} center>
+            {a.score === null ? "Đã nộp" : a.score + " điểm"}
+          </T>
+          <Sub center>
+            {finalItems.filter((x) => x.feedback?.correct).length} câu đúng ·{" "}
+            {finalItems.length} câu
+          </Sub>
+          <B title="Về hôm nay" on={() => go({ page: "home" }, true)} />
+          <B
+            kind="outline"
+            title="Xem phân tích và luyện lại"
+            on={() =>
+              go({
+                page: "web",
+                id: "/session/" + a.id + "/result",
+                arg: "Kết quả",
+              })
+            }
+          />
+        </Card>
+        {finalItems.map((x, i) => (
+          <Card key={x.id}>
+            <T bold color={x.feedback?.correct ? p.jade : p.accent}>
+              {i + 1}. {x.prompt.question}
+            </T>
+            {!!x.prompt.cue && <T>{x.prompt.cue}</T>}
+            <Sub>Đã chọn · {formatAnswer(x)}</Sub>
+            <T bold>{x.feedback?.solution}</T>
+            <Sub>{x.feedback?.explanation}</Sub>
+          </Card>
+        ))}
+      </Page>
+    );
+  }
+
+  const q = questions[index];
+  if (!q) {
+    return (
+      <Page>
+        <Card>
+          <Sub center>Không tìm thấy câu hỏi cho lượt học này.</Sub>
+          <B title="Về hôm nay" on={() => go({ page: "home" }, true)} />
+        </Card>
+      </Page>
+    );
+  }
+
+  const m = q.prompt;
+  const exam = a.mode === "exam";
+  const multi = m.type === "match" || m.type === "order";
+  const options = m.options || [];
   const count = questions.filter((x) => x.answered).length;
+
   async function jump(i: number, f = flags) {
     await api(path + "progress", { cursor: i, flags: f }, "PUT");
     mark(f);
@@ -160,6 +187,7 @@ function Round({
     input("");
     pick([]);
   }
+
   function answer(body: Answer) {
     const payload = JSON.stringify({ exerciseId: q.id, answer: body });
     if (retry.current?.payload !== payload)
@@ -189,6 +217,7 @@ function Round({
       if (exam && index < questions.length - 1) await jump(index + 1);
     });
   }
+
   function submit() {
     Alert.alert(
       "Nộp bài?",
@@ -201,7 +230,9 @@ function Round({
           text: "Nộp bài",
           onPress: () =>
             run(async () => {
-              await api(path + "submit", { requestId: uid() });
+              submitKey.current ??= uid();
+              await api(path + "submit", { requestId: submitKey.current });
+              submitKey.current = undefined;
               reload();
               void refresh();
             }),
@@ -209,48 +240,10 @@ function Round({
       ],
     );
   }
-  const navigate = (i: number) => (a.done ? set(i) : void run(() => jump(i)));
-  if (a.done)
-    return (
-      <Page>
-        <Card style={{ backgroundColor: p.mint }}>
-          <T bold center>
-            {a.title}
-          </T>
-          <T bold size={36} color={p.jade} center>
-            {a.score === null ? "Đã nộp" : a.score + " điểm"}
-          </T>
-          <Sub center>
-            {questions.filter((x) => x.feedback?.correct).length} câu đúng ·{" "}
-            {questions.length} câu
-          </Sub>
-          <B title="Về hôm nay" on={() => go({ page: "home" }, true)} />
-          <B
-            kind="outline"
-            title="Xem phân tích và luyện lại"
-            on={() =>
-              go({
-                page: "web",
-                id: "/session/" + a.id + "/result",
-                arg: "Kết quả",
-              })
-            }
-          />
-        </Card>
-        {questions.map((x, i) => (
-          <Card key={x.id}>
-            <T bold color={x.feedback?.correct ? p.jade : p.accent}>
-              {i + 1}. {x.prompt.question}
-            </T>
-            {!!x.prompt.cue && <T>{x.prompt.cue}</T>}
-            <Sub>Đã chọn · {format(x)}</Sub>
-            <T bold>{x.feedback?.solution}</T>
-            <Sub>{x.feedback?.explanation}</Sub>
-          </Card>
-        ))}
-      </Page>
-    );
+
+  const navigate = (i: number) => void run(() => jump(i));
   const selected = q.selected?.value;
+
   return (
     <Page key={q.id}>
       <Row style={{ justifyContent: "space-between" }}>
@@ -267,7 +260,7 @@ function Round({
           {count}/{questions.length}
         </Sub>
       </Row>
-      <Bar value={count / questions.length} />
+      <Bar value={count / Math.max(1, questions.length)} />
       <Chips
         items={questions.map(
           (x, i) =>
@@ -280,7 +273,7 @@ function Round({
           (index + 1) +
           (q.answered ? " ✓" : "")
         }
-        on={(x) => navigate(parseInt(x.replace("⚑ ", "")) - 1)}
+        on={(x) => navigate(parseInt(x.replace("⚑ ", ""), 10) - 1)}
       />
       <Card>
         <T center color={p.accent} bold>
@@ -304,7 +297,7 @@ function Round({
               title="Nghe mẫu"
               icon="volume-2"
               kind="jade"
-              on={() => listen(m.audio!)}
+              on={() => listen(m.audio!, settings?.audioRate)}
             />
             <B title="Chậm" kind="outline" on={() => listen(m.audio!, 0.72)} />
           </Row>
@@ -375,6 +368,10 @@ function Round({
             onChangeText={input}
             placeholder="Nhập đáp án"
             maxLength={300}
+            returnKeyType="send"
+            onSubmitEditing={() => {
+              if (value.trim() && !busy) answer({ type: m.type, value });
+            }}
           />
           <B
             title="Gửi đáp án"
@@ -420,7 +417,7 @@ function Round({
                   ? "Chính xác!"
                   : "Cần xem lại"}
           </T>
-          <Sub>Bạn chọn · {format(q)}</Sub>
+          <Sub>Bạn chọn · {formatAnswer(q)}</Sub>
           {q.feedback && (
             <>
               <T bold>{q.feedback.solution}</T>
@@ -470,18 +467,9 @@ function Round({
         <B
           kind="outline"
           title="Kiểm tra học vượt"
-          on={() =>
-            go({ page: "web", id: "/learn/" + a.slug, arg: "Học vượt" })
-          }
+          on={() => go({ page: "advance", id: a.slug! })}
         />
       )}
     </Page>
   );
-}
-function format(q: Question) {
-  const value = q.selected?.value;
-  if (!value) return "Bỏ qua";
-  return (Array.isArray(value) ? value : [value])
-    .map((id) => q.prompt.options?.find((x) => x.id === id)?.label || id)
-    .join(" · ");
 }

@@ -1,4 +1,12 @@
 declare module "*.png" {
-  const image: number;
-  export default image;
+  const value: number;
+  export default value;
+}
+declare module "*.webp" {
+  const value: number;
+  export default value;
+}
+declare module "*.bin" {
+  const value: number;
+  export default value;
 }

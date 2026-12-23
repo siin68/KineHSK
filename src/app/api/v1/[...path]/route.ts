@@ -32,7 +32,8 @@ import {
 import { rate, due } from "@/server/services/reviews";
 import { stats } from "@/server/services/stats";
 import { gameLobby, getRound, play, starter } from "@/server/services/pinyin";
-import { playAdvance } from "@/server/services/advance";
+import release from "@/lib/android-release.json";
+import { advancePage, playAdvance } from "@/server/services/advance";
 import { memoryAction } from "@/server/services/memory";
 import {
   pronunciationResult,
@@ -87,7 +88,14 @@ async function execute(req: NextRequest, path: string[]) {
     await db.$queryRaw`SELECT 1`;
     return { ok: true };
   }
-  if (route === "GET mobile") return { connect: 1 };
+  if (route === "GET mobile")
+    return {
+      connect: 1,
+      latest: {
+        version: release.version,
+        versionCode: release.versionCode,
+      },
+    };
   if (route === "POST register" || route === "POST recovery") {
     await throttle("signup", 35);
     if (root === "recovery") return resetPassword(body);
@@ -134,6 +142,8 @@ async function execute(req: NextRequest, path: string[]) {
   if (route === "GET me/pronunciation") return pronunciationList(uid);
   if (route === "POST me/memory") return memoryAction(uid, body);
   if (route === "POST me/advance") return playAdvance(uid, body);
+  if (method === "GET" && root === "me" && key === "advance" && op && !extra)
+    return advancePage(uid, op);
   if (route === "GET me/pinyin") return gameLobby(uid);
   if (route === "GET me/pinyin/starter") return starter();
   if (route === "POST me/pinyin") return play(uid, body);
@@ -163,6 +173,7 @@ async function execute(req: NextRequest, path: string[]) {
       uid,
       z.coerce.number().int().min(1).max(366).default(30).parse(q.days),
     );
+  if (route === "GET me/settings") return user.settings;
   if (route === "PATCH me/settings") return preferences(uid, body);
   if (route === "GET me/export") return exportData(uid);
   if (route === "POST me/restore") return restorePersonal(uid, body);

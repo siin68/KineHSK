@@ -11,3 +11,11 @@ export function readCode(uri: string) {
 export function safePath(path: string) {
   return /^\/(?![\/\\])[^\\\s]*$/.test(path) && !path.includes("..");
 }
+export function isSameOriginUrl(url: string, origin: string) {
+  return (
+    url === origin ||
+    url.startsWith(origin + "/") ||
+    url.startsWith(origin + "?") ||
+    url.startsWith(origin + "#")
+  );
+}

@@ -1,4 +1,5 @@
-import raw from "../generated/catalog.json";
+import raw from "../../generated/catalog.json";
+
 export type Phrase = { text: string; pinyin: string; translationVi: string };
 export type Sense = {
   id: string;
@@ -70,26 +71,29 @@ export type Personal = {
     pinyin?: string;
   }[];
 };
+
+export type TabPage = "home" | "road" | "search" | "practice" | "profile";
+export type StackPage =
+  | "lesson"
+  | "quiz"
+  | "review"
+  | "books"
+  | "game"
+  | "web"
+  | "progress"
+  | "goals"
+  | "exams"
+  | "advance";
+export type MobileRelease = {
+  version: string;
+  versionCode: number;
+};
 export type Route = {
-  page:
-    | "home"
-    | "road"
-    | "lesson"
-    | "quiz"
-    | "search"
-    | "review"
-    | "books"
-    | "profile"
-    | "game"
-    | "web"
-    | "progress"
-    | "practice"
-    | "audio"
-    | "goals"
-    | "exams";
+  page: TabPage | StackPage;
   id?: string;
   arg?: string;
 };
+
 export const tracks: Record<string, string> = {
   daily: "Đời sống",
   hsk: "HSK",
@@ -98,11 +102,13 @@ export const tracks: Record<string, string> = {
   pinyin: "Phát âm",
   hanzi: "Chữ Hán",
 };
+
 export const catalog = [...raw].sort(
   (a, b) =>
     Object.keys(tracks).indexOf(a.track) -
       Object.keys(tracks).indexOf(b.track) || a.level.localeCompare(b.level),
 );
+
 export function localLesson(slug: string): Lesson {
   const x = raw.find((l) => l.slug === slug);
   if (!x) throw Error("Bài này chưa có trong bộ tải sẵn.");
@@ -120,6 +126,7 @@ export function localLesson(slug: string): Lesson {
     })),
   };
 }
+
 export function nextLesson(stats?: Stats, settings?: Settings) {
   const pending = catalog.filter(
     (l) => !stats?.done.includes(l.slug) && !stats?.advanced.includes(l.slug),
@@ -128,6 +135,7 @@ export function nextLesson(stats?: Stats, settings?: Settings) {
     pending.find((l) => l.track === settings?.track) ?? pending[0] ?? catalog[0]
   );
 }
+
 export const labels: Record<string, string> = {
   meaning: "Nhận diện",
   pinyin: "Pinyin",
@@ -142,6 +150,14 @@ export const labels: Record<string, string> = {
   stroke: "Viết nét",
   speaking: "Luyện nói",
 };
+
 export const unlocked = (s: Stats | undefined, slug: string) =>
   !!(s?.done.includes(slug) || s?.advanced.includes(slug));
-export { clipId, readCode, safePath, signInURL } from "./links";
+
+export {
+  clipId,
+  isSameOriginUrl,
+  readCode,
+  safePath,
+  signInURL,
+} from "../links";

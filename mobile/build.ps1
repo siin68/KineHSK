@@ -43,7 +43,7 @@ if (!$props.Contains('gradle-8.14.3-bin.zip')) { throw 'Check the Gradle version
 if (!$props.Contains('distributionSha256Sum=')) {
     Write-KineSource $wrapper ($props.TrimEnd() + [Environment]::NewLine + 'distributionSha256Sum=bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531' + [Environment]::NewLine)
 }
-$abi = 'arm64-v8a,armeabi-v7a,x86_64'
+$abi = 'arm64-v8a,armeabi-v7a'
 $name = 'KineHSK-Mobile.apk'
 try {
     if ($Emulator) {
@@ -51,6 +51,8 @@ try {
         $name = 'KineHSK-LocalTest.apk'
         Write-KineSource $manifest $original.Replace('android:usesCleartextTraffic="false"','android:usesCleartextTraffic="true"')
     }
+    $staleRes = Join-Path $PSScriptRoot 'android\app\build\generated\res\createBundleReleaseJsAndAssets'
+    if (Test-Path -LiteralPath $staleRes) { Remove-Item -Recurse -Force -LiteralPath $staleRes }
     & .\android\gradlew.bat -p android --max-workers=3 --console plain "-PreactNativeArchitectures=$abi" "-Pexpo.useLegacyPackaging=true" :app:assembleRelease
     if ($LASTEXITCODE) {throw 'Android Gradle build failed.'}
 } finally {

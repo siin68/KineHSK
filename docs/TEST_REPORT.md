@@ -1,6 +1,20 @@
-# Báo cáo kiểm thử KineHSK · 17/12/2026
+# Báo cáo kiểm thử KineHSK · 23/12/2026
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
+
+## Tái cấu trúc và nâng cấp KineHSK Mobile · 23/12/2026
+
+- Tách toàn bộ mã nguồn `mobile/src/` thành các tầng `types/`, `services/`, `state/`, `components/` và `screens/` (giữ nguyên `mobile/src/links.ts` cho bộ kiểm thử web). Không thêm hoặc sửa dependency trong `mobile/package.json`.
+- Tối ưu tài nguyên đóng gói trong `mobile/assets.cjs`, `mobile/metro.config.js` và `mobile/build.ps1`: nén ba ảnh nền sang WebP (giảm từ 8,03 MB xuống 399 KB), chuyển dữ liệu viết tay sang tệp nhị phân `generated/handwriting.bin` (949 KB) nạp theo yêu cầu qua `expo-asset` và `expo-file-system` thay cho `ink.json` base64 (1,26 MB) trong JS bundle, và tách kiến trúc release về `arm64-v8a,armeabi-v7a` (giữ `x86_64` riêng cho `-Emulator`).
+- Khắc phục các vấn đề trải nghiệm trên Android: bổ sung quyền `RECORD_AUDIO` trong `mobile/app.json` và xin quyền micro + bật `domStorageEnabled` / `mediaPlaybackRequiresUserAction={false}` trong `WebScreen`; cấu hình `softwareKeyboardLayoutMode: "resize"`; hỗ trợ nút Back lùi lịch sử bên trong WebView và nút đóng nhanh trên header; thêm `Linking.addEventListener("url", ...)` kèm khóa chống đổi mã lặp; giữ trạng thái các tab chính khi chuyển tab và reset sạch khi đổi phiên; sửa vòng xoay kéo làm mới (`refreshing` riêng); giữ dữ liệu khi `useLoad` reload để giảm nháy màn hình ở Ôn tập và Làm bài; đồng bộ `settings.audioRate` cho Quiz/Review; đồng bộ state ở `StudyGoals`, `Quiz`, `Notebook` và kiểm tra chính xác origin qua `isSameOriginUrl`.
+- Bổ sung 3 nâng cấp mới cho web API v1 và Mobile:
+  - API v1 (`src/app/api/v1/[...path]/route.ts`): thêm `GET /api/v1/me/settings`, thêm `GET /api/v1/me/advance/:slug` dùng chung service `advancePage`, và mở rộng `GET /api/v1/mobile` trả thêm `latest` (`version`, `versionCode`) từ `src/lib/android-release.json`. Mobile dùng `GET me/settings` có fallback về `PATCH` cho bản web cũ và hiển thị thẻ cập nhật trong `ProfileScreen` khi `latest.versionCode` lớn hơn bản đang cài.
+  - Bàn phím Pinyin Latin tích hợp (`mobile/src/components/pinyin-pad.tsx`) mặc định bật sẵn trong `GameScreen` (kèm hàng số thanh `1–5` ở chế độ số thanh và nút chuyển qua lại với bàn phím hệ thống) để tránh bộ gõ Telex tiếng Việt làm biến dạng ký tự Pinyin.
+  - Màn **Học vượt** native (`mobile/src/screens/AdvanceScreen.tsx`) nối từ `LessonScreen` và `QuizScreen`, hỗ trợ lật chữ Hán xem Pinyin, đếm tối đa 2 lỗi (dừng ở lỗi thứ 3), bỏ qua +1 sai, màn kết quả kèm nút thêm từ sai vào lịch ôn FSRS và fallback sang WebView nếu máy chủ chưa có endpoint GET.
+- Đạt `node assets.cjs`, `pnpm --dir mobile typecheck`, `pnpm exec eslint --config mobile/eslint.config.mjs mobile/App.tsx mobile/index.ts mobile/src`, Prettier, `pnpm lint`, `pnpm typecheck`, `git diff --check` và `pnpm test` (**69/69**, gồm 3/3 ca trong `tests/unit/mobile.test.ts`).
+- `pnpm mobile:build` và `pnpm mobile:prepare-download`: tạo bản phát hành `1.1.0` (`versionCode: 2`), `app.kinehsk.mobile`, dung lượng **39.061.833 byte** (giảm 8.187.925 byte so với bản 1.0.0), SHA-256 `934277DB1509A455EAECD6E05D470A4E881FD9291E8D608EB3A977DA9C5056FE`. Đã xác minh chữ ký v2/v3, `zipalign -c -P 16 4`, HTTPS (`usesCleartextTraffic=false`), không `debuggable`, đủ 496 MP3, trỏ `https://kine-hsk.vercel.app`, cập nhật đồng bộ `public/downloads/KineHSK-Mobile.apk` và `src/lib/android-release.json`.
+- `pnpm build`: bước biên dịch Next.js (`Compiled successfully in 5.8s`) và kiểm tra TypeScript (`Finished TypeScript in 8.7s`) đạt; dừng ở bước prerender `/exams` do PostgreSQL cục bộ (`127.0.0.1:55436`) đang tắt (`ECONNREFUSED`).
+- Giới hạn đợt này: chưa chạy hoàn tất prerender `pnpm build` với PostgreSQL cục bộ, chưa chạy lại integration/E2E trên DB `_test`, và chưa cài thử bản APK 1.1.0 trực tiếp trên thiết bị Android vật lý (cần xác minh thực tế micro WebView, bàn phím Pinyin, bảng viết tay `.bin`, màn Học vượt native và thẻ báo cập nhật sau khi triển khai).
 
 ## Phát hành APK từ web · 17/12/2026
 
