@@ -9,7 +9,14 @@ export function PracticeScreen() {
   if (offline)
     return (
       <Page>
-        <Head>Luyện nghe và đọc</Head>
+        <Head>Luyện nghe và phân biệt âm</Head>
+        <Item
+          icon="headphones"
+          kind={1}
+          title="Phân biệt âm và thanh dễ nhầm"
+          sub="Thanh điệu, bật hơi, uốn lưỡi · dùng ngay khi ngoại tuyến"
+          on={() => go({ page: "contrast" })}
+        />
         <Sub>
           Chọn bài để luyện bằng học liệu trên máy. Đăng nhập để chấm điểm và
           chơi Pinyin.
@@ -26,6 +33,7 @@ export function PracticeScreen() {
     );
 
   const links: [string, Glyph, Route][] = [
+    ["Phân biệt âm và thanh dễ nhầm", "volume-2", { page: "contrast" }],
     ["Ôn theo lịch", "layers", { page: "review" }],
     ["Luyện nghe", "headphones", { page: "web", id: "/practice/listening" }],
     [

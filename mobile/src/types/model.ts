@@ -83,7 +83,8 @@ export type StackPage =
   | "progress"
   | "goals"
   | "exams"
-  | "advance";
+  | "advance"
+  | "contrast";
 export type MobileRelease = {
   version: string;
   versionCode: number;

@@ -1,6 +1,7 @@
 import { Heading } from "@/components/common";
 import { db } from "@/server/repositories/db";
 import { Begin } from "@/features/lesson/actions";
+export const dynamic = "force-dynamic";
 export default async function Exams() {
   const exams = await db.exam.findMany({
     where: { status: "PUBLISHED", id: { not: "placement" } },

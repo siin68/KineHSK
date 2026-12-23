@@ -121,52 +121,45 @@ export async function notebook(userId: string, body: unknown) {
 }
 export async function exportData(userId: string) {
   const where = { userId };
-  const [
-    prefs,
-    words,
-    notebooks,
-    cards,
-    progress,
-    attempts,
-    events,
-    pinyinRounds,
-    advances,
-    pronunciation,
-    typingMistakes,
-  ] = await Promise.all([
-    db.userSettings.findUniqueOrThrow({ where }),
-    saved(userId),
-    books(userId),
-    db.reviewCard.findMany({ where, include: { logs: true } }),
-    db.lessonProgress.findMany({ where }),
-    db.attempt.findMany({ where, include: { answers: true } }),
-    db.activityEvent.findMany({ where }),
-    db.pinyinRound.findMany({
-      where,
-      select: {
-        startedAt: true,
-        deadline: true,
-        seconds: true,
-        tones: true,
-        score: true,
-        turns: true,
-      },
-    }),
-    db.advanceRound.findMany({
-      where,
-      select: {
-        stage: true,
-        slug: true,
-        target: true,
-        status: true,
-        turns: true,
-        startedAt: true,
-        updatedAt: true,
-      },
-    }),
-    db.pronunciationItem.findMany({ where }),
-    db.pinyinMistake.findMany({ where }),
-  ]);
+  // Split queries into two batches to stay well within the pg connection pool size.
+  const [prefs, words, notebooks, cards, progress, attempts] =
+    await Promise.all([
+      db.userSettings.findUniqueOrThrow({ where }),
+      saved(userId),
+      books(userId),
+      db.reviewCard.findMany({ where, include: { logs: true } }),
+      db.lessonProgress.findMany({ where }),
+      db.attempt.findMany({ where, include: { answers: true } }),
+    ]);
+  const [events, pinyinRounds, advances, pronunciation, typingMistakes] =
+    await Promise.all([
+      db.activityEvent.findMany({ where }),
+      db.pinyinRound.findMany({
+        where,
+        select: {
+          startedAt: true,
+          deadline: true,
+          seconds: true,
+          tones: true,
+          score: true,
+          turns: true,
+        },
+      }),
+      db.advanceRound.findMany({
+        where,
+        select: {
+          stage: true,
+          slug: true,
+          target: true,
+          status: true,
+          turns: true,
+          startedAt: true,
+          updatedAt: true,
+        },
+      }),
+      db.pronunciationItem.findMany({ where }),
+      db.pinyinMistake.findMany({ where }),
+    ]);
   return {
     version: 1,
     settings: settings.parse(

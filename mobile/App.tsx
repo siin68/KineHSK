@@ -53,6 +53,7 @@ import { ProgressScreen } from "./src/screens/ProgressScreen";
 import { StudyGoalsScreen } from "./src/screens/StudyGoalsScreen";
 import { WebScreen } from "./src/screens/WebScreen";
 import { AdvanceScreen } from "./src/screens/AdvanceScreen";
+import { ContrastScreen } from "./src/screens/ContrastScreen";
 
 const home: Route = { page: "home" };
 
@@ -72,6 +73,7 @@ const names: Record<Route["page"], string> = {
   goals: "Kế hoạch học",
   exams: "Kiểm tra",
   advance: "Học vượt",
+  contrast: "Phân biệt âm",
 };
 
 const tabs: [TabPage, string, Glyph][] = [
@@ -101,6 +103,7 @@ const stackScreens: Record<StackPage, React.ComponentType> = {
   goals: StudyGoalsScreen,
   exams: ExamsScreen,
   advance: AdvanceScreen,
+  contrast: ContrastScreen,
 };
 
 function isTabPage(page: Route["page"]): page is TabPage {

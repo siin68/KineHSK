@@ -1,4 +1,4 @@
-const key = "kine-public-v3";
+const key = "kine-public-v4";
 self.addEventListener("install", (event) =>
   event.waitUntil(
     caches
@@ -28,7 +28,7 @@ self.addEventListener("fetch", (event) => {
   if (r.mode === "navigate" && !url.pathname.startsWith("/api/")) {
     event.respondWith(fetch(r).catch(() => caches.match("/offline.html")));
   } else if (
-    /^\/(?:strokes\/|_next\/static\/|offline\.js$|kine\.svg$)/.test(
+    /^\/(?:strokes\/|audio\/zh-v1\/|_next\/static\/|handwriting-v1\.bin$|offline\.js$|kine\.svg$)/.test(
       url.pathname,
     )
   ) {

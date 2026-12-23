@@ -177,6 +177,12 @@ export function HomeScreen() {
             Lượt học ngoại tuyến không tính điểm.
           </Sub>
           <B title="Chọn bài học" on={() => go({ page: "road" }, true)} />
+          <B
+            kind="jade"
+            icon="headphones"
+            title="Luyện phân biệt âm & thanh"
+            on={() => go({ page: "contrast" })}
+          />
         </Card>
       ) : (
         <>

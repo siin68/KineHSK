@@ -2,6 +2,15 @@
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
 
+## Luyện phân biệt âm & tối ưu vận hành · 23/12/2026
+
+- Xây dựng bộ máy `src/lib/contrast.ts` (dùng chung sang `mobile/generated/contrast.ts`) tự động trích xuất các cặp đối chiếu thật từ kho từ đã xuất bản có tệp MP3 sẵn trong `content/mandarin.json`, chia bốn nhóm lỗi người Việt hay nhầm: **Thanh điệu**, **Bật hơi (`b/p`, `d/t`, `g/k`, `z/c`, `zh/ch`, `j/q`)**, **Uốn lưỡi / đầu lưỡi / mặt lưỡi** và **Vần gần âm**, loại tuyệt đối các cặp đồng âm.
+- Tích hợp **Phân biệt âm và thanh dễ nhầm** lên cả Web (`src/features/work/contrast.tsx` nhúng tại `/practice/listening`) và Mobile (`mobile/src/screens/ContrastScreen.tsx`, hoạt động cả online lẫn chế độ ngoại tuyến từ 496 MP3 sẵn trong APK): hỗ trợ ẩn/hiện Pinyin, phát chậm, giải thích khẩu hình/cao độ bằng tiếng Việt, nghe so sánh trực tiếp A ↔ B sau mỗi câu và tự động lặp lại cặp vừa nhầm ở cuối phiên.
+- Tối ưu vận hành và độ tin cậy: thêm `Cache-Control: public, max-age=31536000, immutable` cho tài nguyên tĩnh gắn phiên bản (`/audio/zh-v1/*`, `/speech/*`, `/strokes/2.0.1/*`, `/handwriting-v1.bin`) cùng header bảo mật chung trong `next.config.ts`; bổ sung cache-on-demand MP3 và `handwriting-v1.bin` vào `public/sw.js` (`kine-public-v4`); đặt `export const dynamic = "force-dynamic"` cho `/exams`; tách `exportData()` trong `src/server/services/personal.ts` thành hai đợt truy vấn trong giới hạn pool `max: 8`; bổ sung bước kiểm tra `mobile` (`assets.cjs`, `typecheck`, `eslint`) vào `.github/workflows/check.yml`.
+- `pnpm mobile:build` và `pnpm mobile:prepare-download`: đóng gói bản phát hành `1.2.0` (`versionCode: 3`), `app.kinehsk.mobile`, dung lượng **39.078.217 byte**, SHA-256 `10244FC8D4515926528CF96E2F0DC2E47CF29B35BCE205DFC9F53F1FE2CEBC1B`. Đã xác minh chữ ký v2/v3, `zipalign -c -P 16 4`, HTTPS (`usesCleartextTraffic=false`), không `debuggable`, đủ 496 MP3, trỏ `https://kine-hsk.vercel.app`, cập nhật đồng bộ `public/downloads/KineHSK-Mobile.apk` và `src/lib/android-release.json`.
+- Đạt Prettier, `node assets.cjs`, `pnpm lint`, `pnpm typecheck`, `pnpm --dir mobile typecheck`, ESLint mobile (`0` lỗi), `pnpm test` (**72/72**, gồm 3/3 ca mới trong `tests/unit/contrast.test.ts`) và `pnpm build` (**26/26** trang tĩnh + toàn bộ dynamic routes, không phụ thuộc DB khi build).
+- Giới hạn đợt này: chưa chạy lại `pnpm test:integration` / `pnpm test:e2e` trên DB `_test` và chưa cài thử trực tiếp bản APK `1.2.0` trên thiết bị Android vật lý (cần xác minh thực tế màn Phân biệt âm offline, micro WebView, bàn phím Pinyin, bảng viết tay `.bin` và Học vượt native sau khi cài).
+
 ## Tái cấu trúc và nâng cấp KineHSK Mobile · 23/12/2026
 
 - Tách toàn bộ mã nguồn `mobile/src/` thành các tầng `types/`, `services/`, `state/`, `components/` và `screens/` (giữ nguyên `mobile/src/links.ts` cho bộ kiểm thử web). Không thêm hoặc sửa dependency trong `mobile/package.json`.

@@ -1,0 +1,129 @@
+.wrap {
+  display: grid;
+  gap: 16px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.filter {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.filter[data-active="true"] {
+  background: var(--foreground);
+  border-color: var(--foreground);
+  color: var(--background);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.card {
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  justify-items: center;
+  padding: 18px 14px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  min-height: 112px;
+}
+
+.card:hover:not(:disabled) {
+  border-color: var(--primary);
+  translate: 0 -1px;
+}
+
+.card[data-state="correct"] {
+  border-color: var(--jade);
+  background: var(--mint);
+}
+
+.card[data-state="wrong"] {
+  border-color: var(--primary);
+  background: var(--tint);
+}
+
+.hanzi {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.py {
+  color: var(--jade);
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+.meaning {
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.feedback {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--mint);
+}
+
+.feedback[data-ok="false"] {
+  background: var(--tint);
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (max-width: 520px) {
+  .compare {
+    grid-template-columns: 1fr;
+  }
+}
+
+.compareItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--muted-foreground);
+  font-weight: 500;
+}

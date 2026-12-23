@@ -1,11 +1,14 @@
 import articles from "../../../content/academic.json";
 import { Translation } from "./translation";
+import { ContrastDrill } from "./contrast";
 import Link from "next/link";
 import { catalog, lesson } from "@/server/services/catalog";
 import { learner } from "@/server/auth";
 import { db } from "@/server/repositories/db";
 import { Begin } from "@/features/lesson/actions";
+import { mandarinClip } from "@/features/lesson/mandarin";
 import { Reading } from "@/features/lesson/reading";
+import { buildContrastPairs } from "@/lib/contrast";
 import { Script } from "./practice";
 import { Empty, Heading } from "@/components/common";
 const skills = {
@@ -34,6 +37,29 @@ export async function Skills({
     where: { userId: u.id, type: "dialogue", subject: id },
     orderBy: { occurredAt: "desc" },
   });
+  const pairs =
+    kind === "listening"
+      ? buildContrastPairs(
+          (
+            await db.wordSense.findMany({
+              where: { reviewStatus: "PUBLISHED" },
+              select: {
+                id: true,
+                pinyin: true,
+                meaningVi: true,
+                word: { select: { simplified: true } },
+              },
+            })
+          )
+            .filter((r) => Boolean(mandarinClip(r.word.simplified)))
+            .map((r) => ({
+              id: r.id,
+              simplified: r.word.simplified,
+              pinyin: r.pinyin,
+              meaningVi: r.meaningVi,
+            })),
+        )
+      : [];
   return (
     <>
       <Heading
@@ -55,17 +81,20 @@ export async function Skills({
           <h2>{item.title}</h2>
           <p>{item.objectives}</p>
           {kind === "listening" ? (
-            <section className="panel stack">
-              <p>
-                Nghe rồi chọn nghĩa. Có thể phát lại nhiều lần. Nếu âm thanh
-                không phát được, bạn có thể đổi câu để không bị tính sai.
-              </p>
-              <Begin
-                lessonId={item.lessonId}
-                mode="listen"
-                label="Bắt đầu nghe"
-              />
-            </section>
+            <>
+              <section className="panel stack">
+                <p>
+                  Nghe rồi chọn nghĩa. Có thể phát lại nhiều lần. Nếu âm thanh
+                  không phát được, bạn có thể đổi câu để không bị tính sai.
+                </p>
+                <Begin
+                  lessonId={item.lessonId}
+                  mode="listen"
+                  label="Bắt đầu nghe"
+                />
+              </section>
+              {pairs.length > 0 && <ContrastDrill pairs={pairs} />}
+            </>
           ) : kind === "reading" ? (
             <>
               <Reading
