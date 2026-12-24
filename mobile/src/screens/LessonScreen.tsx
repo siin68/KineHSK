@@ -43,7 +43,15 @@ export function LessonScreen() {
   const [showPinyin, setShowPinyin] = useState(settings?.showPinyin ?? true);
   const [toneColors, setToneColors] = useState(true);
   const [autoPlay, setAutoPlay] = useState(false);
+  // Intra-session Expanding Retrieval: bring a missed card back 2 cards later for stronger retention.
+  const [spacedRecall, setSpacedRecall] = useState(true);
+  const [showPrefs, setShowPrefs] = useState(false);
+  const [retriedKeys, setRetriedKeys] = useState<string[]>([]);
   const [enrolledMissed, setEnrolledMissed] = useState(false);
+  const [subLevel, setSubLevel] = useState<
+    "Nghe mù" | "Chỉ chữ" | "+ Pinyin" | "Đầy đủ"
+  >("Đầy đủ");
+  const [peeked, setPeeked] = useState<Record<number, boolean>>({});
 
   const local = offline || !!result.error;
   const l =
@@ -74,7 +82,21 @@ export function LessonScreen() {
 
   function advance(known: boolean) {
     if (!w) return;
-    if (!known) setMissed((prev) => [...prev, w]);
+    if (!known) {
+      const key = w.id || w.word.simplified;
+      setMissed((prev) =>
+        prev.some((x) => (x.id || x.word.simplified) === key)
+          ? prev
+          : [...prev, w],
+      );
+      if (spacedRecall && !retriedKeys.includes(key)) {
+        setRetriedKeys((prev) => [...prev, key]);
+        const currentDeck = [...deck];
+        const insertAt = Math.min(currentDeck.length, i + 3);
+        currentDeck.splice(insertAt, 0, w);
+        setRound(currentDeck);
+      }
+    }
     flip(false);
     set((idx) => idx + 1);
   }
@@ -82,6 +104,7 @@ export function LessonScreen() {
   function restart(items: Sense[]) {
     setRound(items);
     setMissed([]);
+    setRetriedKeys([]);
     set(0);
     flip(false);
     setEnrolledMissed(false);
@@ -232,26 +255,55 @@ export function LessonScreen() {
                     <B
                       kind="outline"
                       icon={showPinyin ? "eye-off" : "eye"}
-                      title={showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}
+                      title={showPinyin ? "Ẩn Py" : "Hiện Py"}
                       on={() => setShowPinyin(!showPinyin)}
                     />
                   )}
+                  <B
+                    kind={showPrefs ? "jade" : "ghost"}
+                    icon="sliders"
+                    title="Tùy chỉnh"
+                    on={() => setShowPrefs(!showPrefs)}
+                  />
                 </Row>
               )}
 
-              <Row wrap style={{ justifyContent: "center" }}>
-                <B
-                  kind={toneColors ? "jade" : "ghost"}
-                  title="Màu thanh"
-                  on={() => setToneColors(!toneColors)}
-                />
-                <B
-                  kind={autoPlay ? "jade" : "ghost"}
-                  icon="volume-2"
-                  title={autoPlay ? "Đang tự đọc" : "Tự đọc"}
-                  on={() => setAutoPlay(!autoPlay)}
-                />
-              </Row>
+              {showPrefs && showWord && (
+                <View
+                  style={{
+                    backgroundColor: p.bg,
+                    borderRadius: 14,
+                    padding: 10,
+                    gap: 8,
+                    borderColor: p.line,
+                    borderWidth: 1,
+                  }}
+                >
+                  <Row wrap style={{ justifyContent: "center" }}>
+                    <B
+                      kind={toneColors ? "jade" : "outline"}
+                      title="Màu thanh"
+                      on={() => setToneColors(!toneColors)}
+                    />
+                    <B
+                      kind={autoPlay ? "jade" : "outline"}
+                      icon="volume-2"
+                      title={autoPlay ? "Tự đọc ✓" : "Tự đọc"}
+                      on={() => setAutoPlay(!autoPlay)}
+                    />
+                    <B
+                      kind={spacedRecall ? "jade" : "outline"}
+                      icon="rotate-ccw"
+                      title={spacedRecall ? "Nhắc sớm ✓" : "Nhắc sớm"}
+                      on={() => setSpacedRecall(!spacedRecall)}
+                    />
+                  </Row>
+                  <Sub center>
+                    Nhắc sớm tự đưa từ vừa quên quay lại sau 2 thẻ để nhớ chắc
+                    hơn.
+                  </Sub>
+                </View>
+              )}
               {toneColors && showWord && (flipped || showPinyin) && (
                 <ToneLegend />
               )}
@@ -384,29 +436,81 @@ export function LessonScreen() {
             </T>
             <T>{l.body.grammar}</T>
           </Card>
-          {l.body.examples.map((x, j) => (
-            <Card key={j} style={{ gap: 8 }}>
-              <T size={20} bold>
-                {x.text}
-              </T>
-              <TonePinyin pinyin={x.pinyin} size={15} bold={false} />
-              <T color={p.muted}>{x.translationVi}</T>
-              <Row>
-                <B
-                  flex={1}
-                  kind="jade"
-                  icon="volume-2"
-                  title="Nghe mẫu"
-                  on={() => listen(x.text, settings?.audioRate)}
-                />
-                <B
-                  kind="outline"
-                  title="Chậm"
-                  on={() => listen(x.text, 0.72)}
-                />
-              </Row>
-            </Card>
-          ))}
+          <B
+            kind="jade"
+            icon="headphones"
+            title="Nghe rảnh tay & Nhại theo bài này"
+            on={() => go({ page: "shadowing", id: slug })}
+          />
+          <Chips
+            items={["Nghe mù", "Chỉ chữ", "+ Pinyin", "Đầy đủ"]}
+            active={subLevel}
+            on={(val) => {
+              setSubLevel(val as "Nghe mù" | "Chỉ chữ" | "+ Pinyin" | "Đầy đủ");
+              setPeeked({});
+            }}
+          />
+          {subLevel === "Nghe mù" && (
+            <Sub>
+              Chế độ Nghe mù: bấm Nghe trước rồi chạm vào khung câu để hé xem
+              đáp án.
+            </Sub>
+          )}
+          {l.body.examples.map((x, j) => {
+            const blind = subLevel === "Nghe mù" && !peeked[j];
+            const showPy =
+              subLevel === "+ Pinyin" || subLevel === "Đầy đủ" || !!peeked[j];
+            const showVi = subLevel === "Đầy đủ" || !!peeked[j];
+            return (
+              <Card key={j} style={{ gap: 8 }}>
+                {blind ? (
+                  <Tap
+                    onPress={() =>
+                      setPeeked((prev) => ({ ...prev, [j]: true }))
+                    }
+                  >
+                    <View
+                      style={{
+                        padding: 14,
+                        borderRadius: 14,
+                        backgroundColor: p.bg,
+                        borderColor: p.line,
+                        borderWidth: 1,
+                      }}
+                    >
+                      <T center bold color={p.accent}>
+                        Đang ẩn chữ câu {j + 1} · Chạm để hé xem
+                      </T>
+                    </View>
+                  </Tap>
+                ) : (
+                  <>
+                    <T size={20} bold>
+                      {x.text}
+                    </T>
+                    {showPy && (
+                      <TonePinyin pinyin={x.pinyin} size={15} bold={false} />
+                    )}
+                    {showVi && <T color={p.muted}>{x.translationVi}</T>}
+                  </>
+                )}
+                <Row>
+                  <B
+                    flex={1}
+                    kind="jade"
+                    icon="volume-2"
+                    title="Nghe mẫu"
+                    on={() => listen(x.text, settings?.audioRate)}
+                  />
+                  <B
+                    kind="outline"
+                    title="Chậm"
+                    on={() => listen(x.text, 0.72)}
+                  />
+                </Row>
+              </Card>
+            );
+          })}
         </>
       )}
 

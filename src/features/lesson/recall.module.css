@@ -284,6 +284,17 @@
   background: var(--mint);
   color: var(--jade);
 }
+.prefTray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 16px 0;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--muted);
+  border: 1px solid var(--border);
+}
 .legend {
   margin-top: 10px;
   padding: 0 12px;

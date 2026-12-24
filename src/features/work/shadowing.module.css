@@ -1,0 +1,60 @@
+.wrap {
+  display: grid;
+  gap: 14px;
+}
+
+.stage {
+  display: grid;
+  gap: 10px;
+  padding: 20px 18px;
+  border-radius: 18px;
+  background: var(--paper);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.phase {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: var(--mint);
+  color: var(--jade);
+}
+
+.phase[data-mode="repeat"] {
+  background: var(--sand);
+  color: var(--amber);
+}
+
+.zh {
+  font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.py {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  font-size: 0.88rem;
+}

@@ -17,6 +17,7 @@ import {
   LibraryBig,
   Gamepad2,
   ChevronsUp,
+  GitBranch,
 } from "lucide-react";
 import { learner } from "@/server/auth";
 import { stats } from "@/server/services/stats";
@@ -30,11 +31,12 @@ import styles from "./dashboard.module.css";
 import { pronunciationCount } from "@/server/services/pronunciation";
 
 const skills = [
+  [Headphones, "Nghe · Phản xạ", "/practice/listening"],
+  [BookOpen, "Đọc · 122k từ", "/practice/reading"],
+  [Mic, "Nói · Chấm âm", "/practice/speaking"],
   [PenTool, "Viết chữ", "/practice/writing"],
-  [Headphones, "Nghe", "/practice/listening"],
-  [Mic, "Nói", "/practice/speaking"],
-  [BookOpen, "Đọc hiểu", "/practice/reading"],
   [MessagesSquare, "Hội thoại", "/dialogues"],
+  [GitBranch, "Họ chữ bộ thủ", "/hanzi"],
 ] as const;
 
 export default async function Dashboard() {
@@ -235,9 +237,14 @@ export default async function Dashboard() {
                 </Link>
               );
             })}
-            <Link className="textlink" href="/learn">
-              Xem lộ trình <ArrowRight size={16} />
-            </Link>
+            <div className="between">
+              <Link className="textlink" href="/learn?track=all">
+                1 lộ trình liền mạch <ArrowRight size={16} />
+              </Link>
+              <Link className="textlink" href="/learn">
+                Theo chủ đề <ChevronRight size={16} />
+              </Link>
+            </div>
           </section>
           <div className="between practice-heading">
             <h2>Luyện tập nhanh</h2>

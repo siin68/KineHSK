@@ -61,6 +61,40 @@ export function stepFor<T extends Lesson>(all: T[], slug: string) {
   return { current: stages[index], next, covered };
 }
 
+export const unifiedTrackOrder = [
+  "pinyin",
+  "hanzi",
+  "hsk",
+  "daily",
+  "office",
+  "factory",
+] as const;
+
+export function unifiedRoadmap<T extends Lesson>(all: T[]) {
+  const ordered = orderLessons(all);
+  return unifiedTrackOrder.flatMap((track) => {
+    const trackLabel = tracks[track] ?? track;
+    const phase =
+      track === "pinyin" || track === "hanzi"
+        ? "Nền tảng"
+        : track === "hsk"
+          ? "Chuẩn HSK"
+          : "Giao tiếp & Công việc";
+    return stagesFor(ordered, track).map((stage) => {
+      const firstSlug = stage.items[0]?.slug ?? "";
+      const step = firstSlug ? stepFor(ordered, firstSlug) : null;
+      return {
+        ...stage,
+        track,
+        trackLabel,
+        phase,
+        firstSlug,
+        nextTitle: step?.next?.title ?? null,
+      };
+    });
+  });
+}
+
 export function advanceLink<T extends Lesson>(all: T[], lessonId: string) {
   const slug = all.find((l) => l.id === lessonId)?.slug;
   const step = slug && stepFor(all, slug);

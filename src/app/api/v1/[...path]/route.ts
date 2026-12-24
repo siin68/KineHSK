@@ -39,6 +39,7 @@ import {
   pronunciationResult,
   pronunciationList,
 } from "@/server/services/pronunciation";
+import { analyzeChineseText } from "@/server/services/cvdict";
 import { check, Problem, permit, throttle } from "@/server/services/security";
 const logger = pino({ redact: ["password", "token", "audio", "answer"] });
 const noStore = { "Cache-Control": "private, no-store" };
@@ -141,6 +142,14 @@ async function execute(req: NextRequest, path: string[]) {
   if (route === "POST me/pronunciation") return pronunciationResult(uid, body);
   if (route === "GET me/pronunciation") return pronunciationList(uid);
   if (route === "POST me/memory") return memoryAction(uid, body);
+  if (route === "POST reader/analyze") {
+    await throttle("reader:" + uid, 30);
+    const { text } = z
+      .object({ text: z.string().trim().min(1).max(1200) })
+      .strict()
+      .parse(body);
+    return analyzeChineseText(text);
+  }
   if (route === "POST me/advance") return playAdvance(uid, body);
   if (method === "GET" && root === "me" && key === "advance" && op && !extra)
     return advancePage(uid, op);

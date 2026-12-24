@@ -41,7 +41,10 @@ export async function stats(userId: string, size = 7) {
       }),
       db.reviewCard.findMany({
         where: { userId },
-        include: { logs: { orderBy: { version: "asc" } } },
+        include: {
+          logs: { orderBy: { version: "asc" } },
+          sense: { select: { word: { select: { simplified: true } } } },
+        },
       }),
       due(userId),
       db.attempt.findFirst({
@@ -125,6 +128,7 @@ export async function stats(userId: string, size = 7) {
     if (a.correct) row.correct++;
   }
   const mastered = new Set<string>(),
+    masteredWords = new Set<string>(),
     recall: boolean[] = [];
   for (const c of cards) {
     if (c.direction === "SAY") continue;
@@ -136,8 +140,12 @@ export async function stats(userId: string, size = 7) {
     const successes = new Set(
       logs.filter((x) => x.rating >= 3).map((l) => day(l.reviewedAt, timezone)),
     );
-    if (successes.size >= 3 && restore(c.stateJson).scheduled_days >= 7)
+    if (successes.size >= 3 && restore(c.stateJson).scheduled_days >= 7) {
       mastered.add(c.senseId);
+      if (c.sense?.word?.simplified) {
+        masteredWords.add(c.sense.word.simplified);
+      }
+    }
     for (const x of logs)
       if (
         restore(x.previousState).scheduled_days >= 7 &&
@@ -167,7 +175,16 @@ export async function stats(userId: string, size = 7) {
     encountered: new Set(
       done.flatMap((p) => p.lesson.current?.words.map((x) => x.senseId) ?? []),
     ).size,
+    encounteredIds: [
+      ...new Set(
+        done.flatMap(
+          (p) => p.lesson.current?.words.map((x) => x.senseId) ?? [],
+        ),
+      ),
+    ],
     mastered: mastered.size,
+    masteredIds: [...mastered],
+    masteredWords: [...masteredWords],
     retention: recall.length
       ? Math.round((100 * recall.filter(Boolean).length) / recall.length)
       : null,

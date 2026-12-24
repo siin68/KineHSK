@@ -183,6 +183,18 @@ export function HomeScreen() {
             title="Luyện phân biệt âm & thanh"
             on={() => go({ page: "contrast" })}
           />
+          <B
+            kind="outline"
+            icon="radio"
+            title="Nghe rảnh tay & Nhại theo"
+            on={() => go({ page: "shadowing" })}
+          />
+          <B
+            kind="soft"
+            icon="zap"
+            title="Phản xạ giao tiếp 5 giây"
+            on={() => go({ page: "reflex" })}
+          />
         </Card>
       ) : (
         <>
@@ -216,6 +228,30 @@ export function HomeScreen() {
               action={() => go({ page: "books" })}
             />
           </Row>
+          <Row>
+            <Tap style={{ flex: 1 }} onPress={() => go({ page: "reflex" })}>
+              <Card style={{ padding: 13, gap: 6 }}>
+                <Row style={{ gap: 8 }}>
+                  <Icon name="zap" size={18} color={p.gold} />
+                  <T bold size={14}>
+                    Phản xạ 5 giây
+                  </T>
+                </Row>
+                <Sub>Nghe hiểu nhanh</Sub>
+              </Card>
+            </Tap>
+            <Tap style={{ flex: 1 }} onPress={() => go({ page: "reader" })}>
+              <Card style={{ padding: 13, gap: 6 }}>
+                <Row style={{ gap: 8 }}>
+                  <Icon name="book-open" size={18} color={p.jade} />
+                  <T bold size={14}>
+                    Phòng Đọc
+                  </T>
+                </Row>
+                <Sub>Dán tin nhắn 122k từ</Sub>
+              </Card>
+            </Tap>
+          </Row>
           <GameBanner />
           {s?.weak && s.weak.speech + s.weak.typing > 0 && (
             <Item
@@ -247,7 +283,22 @@ export function HomeScreen() {
           )}
         </>
       )}
-      <Head>Khám phá chủ đề</Head>
+      <Head
+        extra={
+          <Tap
+            onPress={() => {
+              selectRoadTrack("all");
+              go({ page: "road" }, true);
+            }}
+          >
+            <T bold size={14} color={p.accent}>
+              1 lộ trình →
+            </T>
+          </Tap>
+        }
+      >
+        Khám phá chủ đề
+      </Head>
       <Row wrap>
         {Object.entries(tracks)
           .slice(0, 4)

@@ -1,6 +1,11 @@
 import articles from "../../../content/academic.json";
+import rawLessons from "../../../content/lessons.json";
 import { Translation } from "./translation";
 import { ContrastDrill } from "./contrast";
+import { ShadowingPlayer } from "./shadowing";
+import { ReflexDrill } from "./reflex";
+import { SmartReader } from "./smart-reader";
+import { SkillTabs } from "./skill-tabs";
 import Link from "next/link";
 import { catalog, lesson } from "@/server/services/catalog";
 import { learner } from "@/server/auth";
@@ -60,6 +65,31 @@ export async function Skills({
             })),
         )
       : [];
+  const reflexSentences =
+    kind === "listening"
+      ? rawLessons.flatMap((l) =>
+          l.examples
+            .filter((ex) => Boolean(mandarinClip(ex.text)))
+            .map((ex) => ({
+              text: ex.text,
+              pinyin: ex.pinyin,
+              translationVi: ex.translationVi,
+              track: l.track,
+              lessonTitle: l.title,
+            })),
+        )
+      : [];
+  const readerSamples =
+    kind === "reading"
+      ? [
+          {
+            label: item.title,
+            text: item.body.examples.map((e) => e.text).join(" "),
+          },
+          { label: "Phân tích (HSK cao)", text: articles["phan-tich"].text },
+          { label: "Biên tập (HSK cao)", text: articles["bien-tap"].text },
+        ]
+      : [];
   return (
     <>
       <Heading
@@ -81,36 +111,93 @@ export async function Skills({
           <h2>{item.title}</h2>
           <p>{item.objectives}</p>
           {kind === "listening" ? (
-            <>
-              <section className="panel stack">
-                <p>
-                  Nghe rồi chọn nghĩa. Có thể phát lại nhiều lần. Nếu âm thanh
-                  không phát được, bạn có thể đổi câu để không bị tính sai.
-                </p>
-                <Begin
-                  lessonId={item.lessonId}
-                  mode="listen"
-                  label="Bắt đầu nghe"
-                />
-              </section>
-              {pairs.length > 0 && <ContrastDrill pairs={pairs} />}
-            </>
+            <SkillTabs
+              label="Chọn chế độ luyện nghe"
+              tabs={[
+                {
+                  id: "lesson",
+                  label: "Nghe theo bài",
+                  content: (
+                    <section className="panel stack">
+                      <p>
+                        Nghe rồi chọn nghĩa theo đúng chủ đề đang chọn. Có thể
+                        phát lại nhiều lần. Nếu âm thanh không phát được, bạn có
+                        thể đổi câu để không bị tính sai.
+                      </p>
+                      <Begin
+                        lessonId={item.lessonId}
+                        mode="listen"
+                        label="Bắt đầu nghe"
+                      />
+                    </section>
+                  ),
+                },
+                {
+                  id: "reflex",
+                  label: "Phản xạ 5 giây",
+                  badge: "Não bộ",
+                  content: <ReflexDrill sentences={reflexSentences} />,
+                },
+                {
+                  id: "shadowing",
+                  label: "Nghe rảnh tay",
+                  content: (
+                    <ShadowingPlayer
+                      title={item.title}
+                      items={item.body.examples.map((ex) => ({
+                        text: ex.text,
+                        pinyin: ex.pinyin,
+                        translationVi: ex.translationVi,
+                        lessonTitle: item.title,
+                      }))}
+                    />
+                  ),
+                },
+                ...(pairs.length > 0
+                  ? [
+                      {
+                        id: "contrast",
+                        label: "Phân biệt âm",
+                        badge: String(pairs.length),
+                        content: <ContrastDrill pairs={pairs} />,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
           ) : kind === "reading" ? (
-            <>
-              <Reading
-                body={item.body}
-                title={item.title}
-                version={item.id}
-                userId={u.id}
-                words={item.senses}
-              />
-              <Begin
-                lessonId={item.lessonId}
-                mode="read"
-                label="Trả lời câu hỏi"
-              />
-              <Translation id={id} key={id} exercise={passage} />
-            </>
+            <SkillTabs
+              label="Chọn chế độ đọc hiểu"
+              tabs={[
+                {
+                  id: "lesson",
+                  label: "Đọc theo bài",
+                  content: (
+                    <div className="stack">
+                      <Reading
+                        body={item.body}
+                        title={item.title}
+                        version={item.id}
+                        userId={u.id}
+                        words={item.senses}
+                      />
+                      <Begin
+                        lessonId={item.lessonId}
+                        mode="read"
+                        label="Trả lời câu hỏi"
+                      />
+                      <Translation id={id} key={id} exercise={passage} />
+                    </div>
+                  ),
+                },
+                {
+                  id: "smart-reader",
+                  label: "Phòng Đọc 122k từ",
+                  badge: "Dán văn bản",
+                  content: <SmartReader samples={readerSamples} />,
+                },
+              ]}
+            />
           ) : (
             <Script
               key={id}

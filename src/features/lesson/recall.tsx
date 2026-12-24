@@ -18,6 +18,7 @@ import {
   Palette,
   RefreshCw,
   RotateCcw,
+  SlidersHorizontal,
   Volume2,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
@@ -59,6 +60,9 @@ export function Recall({
   const [reverse, setReverse] = useState(false);
   const [toneColors, setToneColors] = useState(true);
   const [autoPlay, setAutoPlay] = useState(false);
+  const [spacedRecall, setSpacedRecall] = useState(false);
+  const [showPrefs, setShowPrefs] = useState(false);
+  const [retriedIds, setRetriedIds] = useState<Set<string>>(() => new Set());
   const face = useRef<HTMLButtonElement>(null);
   const repeat = useRef<HTMLButtonElement>(null);
   const item = round[index];
@@ -86,14 +90,28 @@ export function Recall({
   const advance = useCallback(
     (known: boolean) => {
       if (!item) return;
-      if (!known) setMissed((prev) => [...prev, item]);
+      if (!known) {
+        setMissed((prev) =>
+          prev.some((w) => w.id === item.id) ? prev : [...prev, item],
+        );
+        // Intra-session Expanding Retrieval: bring the missed word back 2 cards later while memory trace is fading.
+        if (spacedRecall && !retriedIds.has(item.id)) {
+          setRetriedIds((prev) => new Set(prev).add(item.id));
+          setRound((prev) => {
+            const copy = [...prev];
+            const insertAt = Math.min(copy.length, index + 3);
+            copy.splice(insertAt, 0, item);
+            return copy;
+          });
+        }
+      }
       flip(false);
       setIndex((i) => i + 1);
       requestAnimationFrame(() =>
         (face.current ?? repeat.current)?.focus({ preventScroll: true }),
       );
     },
-    [item],
+    [item, index, spacedRecall, retriedIds],
   );
 
   // Desktop Anki-style keyboard shortcuts when studying flashcards.
@@ -142,6 +160,7 @@ export function Recall({
     setRound(items);
     setIndex(0);
     setMissed([]);
+    setRetriedIds(new Set());
     flip(false);
     requestAnimationFrame(() => face.current?.focus({ preventScroll: true }));
   }
@@ -298,6 +317,24 @@ export function Recall({
                 <button
                   type="button"
                   className={"textlink " + styles.prefBtn}
+                  aria-expanded={showPrefs}
+                  aria-pressed={showPrefs}
+                  onClick={() => setShowPrefs(!showPrefs)}
+                >
+                  <SlidersHorizontal size={16} />
+                  Tùy chỉnh
+                </button>
+              </div>
+            )}
+            {showPrefs && showWord && (
+              <div
+                className={styles.prefTray}
+                role="group"
+                aria-label="Tùy chỉnh thẻ học"
+              >
+                <button
+                  type="button"
+                  className={"textlink " + styles.prefBtn}
                   aria-pressed={toneColors}
                   onClick={() => setToneColors(!toneColors)}
                 >
@@ -312,6 +349,15 @@ export function Recall({
                 >
                   <Volume2 size={16} />
                   {autoPlay ? "Đang tự đọc" : "Tự đọc"}
+                </button>
+                <button
+                  type="button"
+                  className={"textlink " + styles.prefBtn}
+                  aria-pressed={spacedRecall}
+                  onClick={() => setSpacedRecall(!spacedRecall)}
+                >
+                  <RotateCcw size={16} />
+                  {spacedRecall ? "Nhắc sớm ✓" : "Nhắc sớm"}
                 </button>
               </div>
             )}

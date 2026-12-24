@@ -1,27 +1,85 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { View } from "react-native";
-import { labels, type Stats } from "../types/model";
+import { catalog, labels, tracks, type Stats } from "../types/model";
 import { useApp, useLoad } from "../state/app-context";
+import { TonePinyin } from "../components/tone-text";
 import {
   B,
   Bar,
   Card,
   Chips,
+  Ear,
   Head,
   Item,
   Page,
   Row,
   Sub,
   T,
+  Tap,
   Wait,
 } from "../components/ui";
 
 export function ProgressScreen() {
   const { p, go } = useApp();
   const [days, set] = useState("7 ngày");
+  const [gridFilter, setGridFilter] = useState("Tất cả");
+  const [activeCell, setActiveCell] = useState<{
+    simplified: string;
+    pinyin: string;
+    meaningVi: string;
+    status: "new" | "seen" | "mastered";
+  } | null>(null);
   const result = useLoad<Stats>("me/progress?days=" + parseInt(days, 10));
   const s = result.data;
   const max = Math.max(1, ...(s?.calendar.map((d) => d.count) || []));
+
+  const gridWords = useMemo(() => {
+    const masteredSet = new Set(s?.masteredWords || []);
+    const doneSlugs = new Set([...(s?.done || []), ...(s?.advanced || [])]);
+    const seen = new Map<
+      string,
+      {
+        simplified: string;
+        pinyin: string;
+        meaningVi: string;
+        track: string;
+        status: "new" | "seen" | "mastered";
+      }
+    >();
+    for (const l of catalog) {
+      const lessonSeen = doneSlugs.has(l.slug);
+      for (const w of l.words) {
+        const status: "new" | "seen" | "mastered" = masteredSet.has(
+          w.simplified,
+        )
+          ? "mastered"
+          : lessonSeen
+            ? "seen"
+            : "new";
+        const prev = seen.get(w.simplified);
+        if (
+          !prev ||
+          status === "mastered" ||
+          (status === "seen" && prev.status === "new")
+        ) {
+          seen.set(w.simplified, {
+            simplified: w.simplified,
+            pinyin: w.pinyin,
+            meaningVi: w.meaningVi,
+            track: l.track,
+            status,
+          });
+        }
+      }
+    }
+    return [...seen.values()];
+  }, [s?.done, s?.advanced, s?.masteredWords]);
+
+  const filteredGrid = gridWords.filter((w) => {
+    if (gridFilter === "Tất cả") return true;
+    const key = Object.keys(tracks).find((k) => tracks[k] === gridFilter);
+    return key ? w.track === key : true;
+  });
 
   return (
     <Page>
@@ -78,6 +136,89 @@ export function ProgressScreen() {
               </Card>
             ))}
           </Row>
+          <Card style={{ gap: 12 }}>
+            <Head>Bản đồ phủ xanh vốn từ</Head>
+            <Chips
+              items={["Tất cả", "HSK", "Đời sống", "Văn phòng", "Nhà máy"]}
+              active={gridFilter}
+              on={(val) => {
+                setGridFilter(val);
+                setActiveCell(null);
+              }}
+            />
+            <Sub>
+              Nhớ vững:{" "}
+              {filteredGrid.filter((x) => x.status === "mastered").length} · Đã
+              gặp: {filteredGrid.filter((x) => x.status === "seen").length} ·
+              Tổng {filteredGrid.length} từ. Chạm ô để nghe và xem nghĩa.
+            </Sub>
+            {activeCell && (
+              <View
+                style={{
+                  padding: 12,
+                  borderRadius: 14,
+                  backgroundColor: p.bg,
+                  borderColor: p.jade,
+                  borderWidth: 1,
+                }}
+              >
+                <Row>
+                  <View style={{ flex: 1 }}>
+                    <Row wrap style={{ gap: 6 }}>
+                      <T bold size={20}>
+                        {activeCell.simplified}
+                      </T>
+                      <TonePinyin pinyin={activeCell.pinyin} size={15} />
+                    </Row>
+                    <Sub>{activeCell.meaningVi}</Sub>
+                  </View>
+                  <Ear text={activeCell.simplified} />
+                </Row>
+              </View>
+            )}
+            <Row wrap style={{ gap: 6 }}>
+              {filteredGrid.map((w) => (
+                <Tap key={w.simplified} onPress={() => setActiveCell(w)}>
+                  <View
+                    style={{
+                      minWidth: 52,
+                      paddingHorizontal: 8,
+                      paddingVertical: 7,
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor:
+                        w.status === "mastered"
+                          ? p.jade
+                          : w.status === "seen"
+                            ? p.gold
+                            : p.line,
+                      backgroundColor:
+                        w.status === "mastered"
+                          ? p.mint
+                          : w.status === "seen"
+                            ? p.sand
+                            : p.bg,
+                      alignItems: "center",
+                    }}
+                  >
+                    <T
+                      bold
+                      size={15}
+                      color={
+                        w.status === "mastered"
+                          ? p.jade
+                          : w.status === "seen"
+                            ? p.gold
+                            : p.muted
+                      }
+                    >
+                      {w.simplified}
+                    </T>
+                  </View>
+                </Tap>
+              ))}
+            </Row>
+          </Card>
           {Object.entries(s.skills).length > 0 && (
             <Card>
               <Head>Đúng ngay lần đầu</Head>

@@ -47,6 +47,33 @@ function shuffle<T>(items: T[]) {
   return out;
 }
 
+function stripTone(pinyin: string) {
+  return pinyin
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, "");
+}
+
+// Prefer plausible distractors (same character length, close initial/syllable) so advance checks test real mastery.
+function distractorScore(
+  target: Card,
+  candidate: Card,
+  kind: "meaning" | "hanzi" | "pinyin",
+) {
+  let score = 0;
+  if (candidate.hanzi.length === target.hanzi.length) score += 3;
+  const a = stripTone(target.pinyin);
+  const b = stripTone(candidate.pinyin);
+  if (a === b) score += 5;
+  else if (a[0] && a[0] === b[0]) score += 2;
+  if (kind === "meaning") {
+    const lenDiff = Math.abs(candidate.meaning.length - target.meaning.length);
+    if (lenDiff <= 6) score += 1;
+  }
+  return score;
+}
+
 function makeDeck(cards: Card[]) {
   return shuffle(cards).map((word, index) => {
     const options = ["meaning", "hanzi", "pinyin"] as const;
@@ -57,7 +84,20 @@ function makeDeck(cards: Card[]) {
         c.meaning !== word.meaning &&
         c[kind] !== word[kind],
     );
-    const wrong = shuffle([...new Set(other.map((c) => c[kind]))]).slice(0, 3);
+    const ranked = shuffle(other).sort(
+      (a, b) => distractorScore(word, b, kind) - distractorScore(word, a, kind),
+    );
+    const seen = new Set<string>();
+    const pool: string[] = [];
+    for (const item of ranked) {
+      const val = item[kind];
+      if (!seen.has(val)) {
+        seen.add(val);
+        pool.push(val);
+      }
+      if (pool.length >= 6) break;
+    }
+    const wrong = shuffle(pool).slice(0, 3);
     check(wrong.length === 3, 409, "Chưa đủ từ khác nhau để tạo câu hỏi.");
     return { ...word, kind, choices: shuffle([...wrong, word[kind]]) };
   });

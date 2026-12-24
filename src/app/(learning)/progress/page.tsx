@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Heading, Empty } from "@/components/common";
 import { learner } from "@/server/auth";
 import { stats } from "@/server/services/stats";
+import { db } from "@/server/repositories/db";
 import { Analytics } from "@/features/lesson/analytics";
+import { MasteryGrid, type GridWord } from "@/features/lesson/mastery-grid";
 export default async function Progress({
   searchParams,
 }: {
@@ -11,7 +13,57 @@ export default async function Progress({
   const u = await learner("/progress");
   const days = Number((await searchParams).days),
     range = [7, 30, 90].includes(days) ? days : 7;
-  const s = await stats(u.id, range);
+  const [s, lessonWords] = await Promise.all([
+    stats(u.id, range),
+    db.lessonWord.findMany({
+      where: {
+        version: {
+          activeFor: { isNot: null },
+        },
+        sense: { reviewStatus: "PUBLISHED" },
+      },
+      select: {
+        sense: {
+          select: {
+            id: true,
+            pinyin: true,
+            meaningVi: true,
+            word: { select: { simplified: true } },
+          },
+        },
+        version: {
+          select: {
+            lesson: {
+              select: {
+                unit: { select: { course: { select: { track: true } } } },
+              },
+            },
+          },
+        },
+      },
+      orderBy: [{ position: "asc" }],
+    }),
+  ]);
+  const masteredSet = new Set(s.masteredIds);
+  const seenSet = new Set(s.encounteredIds);
+  const gridMap = new Map<string, GridWord>();
+  for (const lw of lessonWords) {
+    if (gridMap.has(lw.sense.id)) continue;
+    const status = masteredSet.has(lw.sense.id)
+      ? "mastered"
+      : seenSet.has(lw.sense.id)
+        ? "seen"
+        : "new";
+    gridMap.set(lw.sense.id, {
+      id: lw.sense.id,
+      simplified: lw.sense.word.simplified,
+      pinyin: lw.sense.pinyin,
+      meaningVi: lw.sense.meaningVi,
+      track: lw.version.lesson.unit.course.track,
+      status,
+    });
+  }
+  const gridWords = [...gridMap.values()];
   return (
     <>
       <Heading title="Tiến độ học tập" sub={u.settings.timezone}>
@@ -84,6 +136,7 @@ export default async function Progress({
             Số hoạt động đã ghi nhận mỗi ngày · {s.streak} ngày liên tiếp
           </small>
         </section>
+        {gridWords.length > 0 && <MasteryGrid words={gridWords} />}
         {Object.keys(s.skills).length ? (
           <Analytics data={s.skills} />
         ) : (

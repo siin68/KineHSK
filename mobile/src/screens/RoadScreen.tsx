@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 import Icon from "@expo/vector-icons/Feather";
-import { catalog, tracks, unlocked } from "../types/model";
+import { catalog, tracks, unifiedStages, unlocked } from "../types/model";
 import { useApp } from "../state/app-context";
 import {
   B,
+  Bar,
   Card,
   Chips,
   Head,
@@ -16,87 +17,222 @@ import {
   Tap,
 } from "../components/ui";
 
+const ALL_LABEL = "1 lộ trình";
+
 export function RoadScreen() {
-  const { go, roadTrack, settings, stats: s, p, offline } = useApp();
-  const [track, set] = useState(roadTrack || settings?.track || "daily");
-  const [touched, setTouched] = useState(Boolean(roadTrack));
+  const { go, roadTrack, stats: s, p, offline } = useApp();
+  const [filter, setFilter] = useState<string>(roadTrack || "all");
+  const stages = useMemo(() => unifiedStages(), []);
 
   useEffect(() => {
     if (roadTrack) {
-      set(roadTrack);
-      setTouched(true);
+      setFilter(roadTrack);
     }
   }, [roadTrack]);
 
-  useEffect(() => {
-    if (!touched && settings?.track) {
-      set(settings.track);
-    }
-  }, [settings?.track, touched]);
+  const chipItems = [ALL_LABEL, ...Object.values(tracks)];
+  const activeChip = filter === "all" ? ALL_LABEL : tracks[filter] || ALL_LABEL;
 
-  const lessons = catalog.filter((x) => x.track === track);
+  const doneCount = catalog.filter((l) => unlocked(s, l.slug)).length;
 
   return (
     <Page refresh={!offline}>
-      <Head>Chọn lộ trình</Head>
+      <Head>Lộ trình học</Head>
       <Chips
-        active={tracks[track] || tracks.daily}
-        items={Object.values(tracks)}
+        active={activeChip}
+        items={chipItems}
         on={(label) => {
-          const found = Object.keys(tracks).find((k) => tracks[k] === label);
-          if (found) {
-            set(found);
-            setTouched(true);
+          if (label === ALL_LABEL) {
+            setFilter("all");
+            return;
           }
+          const found = Object.keys(tracks).find((k) => tracks[k] === label);
+          if (found) setFilter(found);
         }}
       />
-      <Sub>Nghe, đọc chữ và dùng từ trong câu ở từng bài.</Sub>
-      {lessons.map((l, i) => {
-        const done = unlocked(s, l.slug);
-        return (
-          <Tap key={l.slug} onPress={() => go({ page: "lesson", id: l.slug })}>
-            <Card style={{ gap: 10 }}>
-              <Row>
-                <View
-                  style={{
-                    backgroundColor: done ? p.mint : p.wash,
-                    borderRadius: 20,
-                    height: 40,
-                    width: 40,
-                    justifyContent: "center",
-                  }}
+
+      {filter === "all" ? (
+        <>
+          <Card style={{ backgroundColor: p.mint, borderColor: p.jade }}>
+            <Row style={{ justifyContent: "space-between" }}>
+              <T bold color={p.jade}>
+                1 lộ trình từ gốc đến ứng dụng
+              </T>
+              <T bold color={p.jade}>
+                {doneCount}/{catalog.length} bài
+              </T>
+            </Row>
+            <Bar value={doneCount / Math.max(1, catalog.length)} />
+            <Sub>
+              Học tuần tự từ Phát âm → Chữ Hán → HSK → Đời sống → Văn phòng →
+              Nhà máy. Chặng nào đã biết, bấm Học vượt để kiểm tra kỹ toàn bộ từ
+              tích lũy (sai tối đa 2 câu).
+            </Sub>
+          </Card>
+
+          {stages.map((stage, idx) => {
+            const completedInStage = stage.items.filter((l) =>
+              unlocked(s, l.slug),
+            ).length;
+            const stageDone = completedInStage === stage.items.length;
+            const nextInStage =
+              stage.items.find((l) => !unlocked(s, l.slug)) ?? stage.items[0];
+            return (
+              <Card key={stage.key} style={{ gap: 10 }}>
+                <Row style={{ justifyContent: "space-between" }}>
+                  <View style={{ flex: 1 }}>
+                    <T size={12} bold color={p.jade}>
+                      CHẶNG {idx + 1} · {stage.phase.toUpperCase()}
+                    </T>
+                    <T bold size={18}>
+                      {stage.title}
+                    </T>
+                  </View>
+                  <T bold color={stageDone ? p.jade : p.muted}>
+                    {completedInStage}/{stage.items.length}
+                  </T>
+                </Row>
+
+                {stage.items.map((l) => {
+                  const isDone = !!s?.done.includes(l.slug);
+                  const isAdv = !isDone && !!s?.advanced.includes(l.slug);
+                  return (
+                    <Tap
+                      key={l.slug}
+                      onPress={() => go({ page: "lesson", id: l.slug })}
+                    >
+                      <Row
+                        style={{
+                          padding: 11,
+                          borderRadius: 14,
+                          backgroundColor: p.bg,
+                          borderColor: p.line,
+                          borderWidth: 1,
+                        }}
+                      >
+                        <View
+                          style={{
+                            width: 30,
+                            height: 30,
+                            borderRadius: 15,
+                            backgroundColor: isDone || isAdv ? p.mint : p.wash,
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <T
+                            bold
+                            size={13}
+                            color={isDone || isAdv ? p.jade : p.accent}
+                          >
+                            {isDone ? "✓" : isAdv ? "»" : "•"}
+                          </T>
+                        </View>
+                        <View style={{ flex: 1 }}>
+                          <T bold size={15}>
+                            {l.title}
+                          </T>
+                          <Sub>
+                            {l.words.length} từ
+                            {isDone
+                              ? " · Hoàn thành"
+                              : isAdv
+                                ? " · Đã vượt"
+                                : ""}
+                          </Sub>
+                        </View>
+                        <Icon name="chevron-right" size={18} color={p.muted} />
+                      </Row>
+                    </Tap>
+                  );
+                })}
+
+                <Row>
+                  <B
+                    flex={1}
+                    title={
+                      stageDone ? "Ôn lại chặng" : "Học · " + nextInStage.title
+                    }
+                    icon="play"
+                    on={() => go({ page: "lesson", id: nextInStage.slug })}
+                  />
+                  {!offline && !stageDone && stage.canAdvance && (
+                    <B
+                      kind="outline"
+                      icon="fast-forward"
+                      title="Học vượt"
+                      on={() => go({ page: "advance", id: nextInStage.slug })}
+                    />
+                  )}
+                </Row>
+              </Card>
+            );
+          })}
+        </>
+      ) : (
+        <>
+          <Sub>Nghe, đọc chữ và dùng từ trong câu ở từng bài.</Sub>
+          {catalog
+            .filter((x) => x.track === filter)
+            .map((l, i) => {
+              const done = unlocked(s, l.slug);
+              return (
+                <Tap
+                  key={l.slug}
+                  onPress={() => go({ page: "lesson", id: l.slug })}
                 >
-                  <T bold center color={done ? p.jade : p.accent}>
-                    {done ? "✓" : String(i + 1).padStart(2, "0")}
-                  </T>
-                </View>
-                <View style={{ flex: 1 }}>
-                  <T size={13} color={p.jade} bold>
-                    {l.level ? "HSK " + l.level : tracks[track]} ·{" "}
-                    {l.words.length} từ{done ? "  ·  Đã học" : ""}
-                  </T>
-                  <T bold size={18}>
-                    {l.title}
-                  </T>
-                </View>
-                <Icon name="chevron-right" size={21} color={p.muted} />
-              </Row>
-              <Sub>{l.objective}</Sub>
-            </Card>
-          </Tap>
-        );
-      })}
+                  <Card style={{ gap: 10 }}>
+                    <Row>
+                      <View
+                        style={{
+                          backgroundColor: done ? p.mint : p.wash,
+                          borderRadius: 20,
+                          height: 40,
+                          width: 40,
+                          justifyContent: "center",
+                        }}
+                      >
+                        <T bold center color={done ? p.jade : p.accent}>
+                          {done ? "✓" : String(i + 1).padStart(2, "0")}
+                        </T>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <T size={13} color={p.jade} bold>
+                          {l.level ? "HSK " + l.level : tracks[filter]} ·{" "}
+                          {l.words.length} từ{done ? "  ·  Đã học" : ""}
+                        </T>
+                        <T bold size={18}>
+                          {l.title}
+                        </T>
+                      </View>
+                      <Icon name="chevron-right" size={21} color={p.muted} />
+                    </Row>
+                    <Sub>{l.objective}</Sub>
+                  </Card>
+                </Tap>
+              );
+            })}
+        </>
+      )}
+
+      <Item
+        icon="git-branch"
+        kind={1}
+        title="Họ chữ theo bộ thủ (Học 1 biết 5)"
+        sub="Liên kết các từ chung bộ thủ trong toàn bộ 27 bài"
+        on={() => go({ page: "families" })}
+      />
       {!offline && (
         <>
           <Item
             icon="award"
             title="Xác định điểm bắt đầu"
-            sub="Kiểm tra 12 câu"
+            sub="Kiểm tra 12 câu đầu vào"
             on={() => go({ page: "exams" })}
           />
           <B
             kind="outline"
-            title="Toàn bộ cấp độ và học vượt"
+            title="Lộ trình đầy đủ trên web (HSK 2.0 & 3.0)"
             on={() => go({ page: "web", id: "/learn", arg: "Lộ trình đầy đủ" })}
           />
         </>

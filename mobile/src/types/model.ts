@@ -36,6 +36,7 @@ export type Stats = {
   advanced: string[];
   encountered: number;
   mastered: number;
+  masteredWords?: string[];
   retention: number | null;
   calendar: { date: string; count: number; seconds: number }[];
   open: { id: string; lesson: { title: string; lessonId: string } } | null;
@@ -85,7 +86,11 @@ export type StackPage =
   | "goals"
   | "exams"
   | "advance"
-  | "contrast";
+  | "contrast"
+  | "shadowing"
+  | "families"
+  | "reader"
+  | "reflex";
 export type MobileRelease = {
   version: string;
   versionCode: number;
@@ -152,6 +157,79 @@ export const labels: Record<string, string> = {
   stroke: "Viết nét",
   speaking: "Luyện nói",
 };
+
+export const unifiedOrder = [
+  "pinyin",
+  "hanzi",
+  "hsk",
+  "daily",
+  "office",
+  "factory",
+] as const;
+
+export const hskOrder = ["1", "2", "3", "4", "5", "6", "7–9"];
+
+export type RoadmapStage = {
+  key: string;
+  title: string;
+  phase: string;
+  track: string;
+  items: typeof catalog;
+  canAdvance: boolean;
+};
+
+export function unifiedStages(): RoadmapStage[] {
+  const out: RoadmapStage[] = [];
+  for (const track of unifiedOrder) {
+    const items = catalog.filter((l) => l.track === track);
+    const phase =
+      track === "pinyin" || track === "hanzi"
+        ? "Nền tảng"
+        : track === "hsk"
+          ? "Chuẩn HSK"
+          : "Giao tiếp & Công việc";
+    if (track === "hsk") {
+      const levels = hskOrder
+        .map((level) => ({
+          level,
+          lessons: items.filter((l) => l.level === level),
+        }))
+        .filter((g) => g.lessons.length > 0);
+      levels.forEach((g, idx) => {
+        out.push({
+          key: "hsk-" + g.level,
+          title: "HSK " + g.level,
+          phase,
+          track,
+          items: g.lessons,
+          canAdvance: idx < levels.length - 1,
+        });
+      });
+    } else {
+      const size = track === "factory" ? 2 : 1;
+      const chunks: (typeof catalog)[] = [];
+      for (let i = 0; i < items.length; i += size) {
+        chunks.push(items.slice(i, i + size));
+      }
+      chunks.forEach((chunk, idx) => {
+        const hasNext =
+          idx < chunks.length - 1 || track === "pinyin" || track === "hanzi";
+        out.push({
+          key: track + "-" + (idx + 1),
+          title:
+            chunks.length === 1
+              ? tracks[track]
+              : tracks[track] + " · Chặng " + (idx + 1),
+          phase,
+          track,
+          items: chunk,
+          canAdvance: hasNext,
+        });
+      });
+    }
+  }
+  return out;
+}
 
 export const unlocked = (s: Stats | undefined, slug: string) =>
   !!(s?.done.includes(slug) || s?.advanced.includes(slug));

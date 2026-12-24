@@ -121,11 +121,12 @@ export function Challenge({ data }: { data: AdvancePage }) {
               <Layers />
               <div>
                 <h2>
-                  {data.total} từ · {data.total} câu
+                  {data.total} từ · {data.total} câu (kiểm tra kỹ 3 kỹ năng)
                 </h2>
                 <p>
-                  Kiểm tra từ vựng của {data.lessonCount} bài đến hết{" "}
-                  {data.title}. Mỗi từ xuất hiện một lần.
+                  Kiểm tra tích lũy toàn bộ từ của {data.lessonCount} bài đến
+                  hết {data.title} qua Chọn nghĩa, Chữ Hán và Pinyin với phương
+                  án nhiễu gần âm. Mỗi từ xuất hiện một lần.
                 </p>
               </div>
             </div>

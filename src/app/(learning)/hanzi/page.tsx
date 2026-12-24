@@ -1,6 +1,9 @@
 import Link from "next/link";
+import radicals from "../../../../content/radicals.json";
 import { learner } from "@/server/auth";
 import { db } from "@/server/repositories/db";
+import { buildRadicalFamilies } from "@/lib/families";
+import { RadicalFamilies } from "@/features/hanzi/families";
 import { Heading, Empty } from "@/components/common";
 export default async function Hanzi({
   searchParams,
@@ -9,7 +12,7 @@ export default async function Hanzi({
 }) {
   const u = await learner("/hanzi"),
     q = await searchParams;
-  const [chars, flags] = await Promise.all([
+  const [chars, flags, senses] = await Promise.all([
     db.character.findMany({
       where: {
         words: {
@@ -32,7 +35,25 @@ export default async function Hanzi({
       orderBy: { occurredAt: "desc" },
       distinct: ["subject"],
     }),
+    db.wordSense.findMany({
+      where: { reviewStatus: "PUBLISHED" },
+      select: {
+        id: true,
+        pinyin: true,
+        meaningVi: true,
+        word: { select: { simplified: true } },
+      },
+    }),
   ]);
+  const families = buildRadicalFamilies(
+    senses.map((s) => ({
+      id: s.id,
+      simplified: s.word.simplified,
+      pinyin: s.pinyin,
+      meaningVi: s.meaningVi,
+    })),
+    radicals,
+  );
   const items = chars.filter(
     (c) =>
       (!q.q || q.q.includes(c.hanzi)) &&
@@ -54,6 +75,9 @@ export default async function Hanzi({
           </Link>
         )}
       </Heading>
+      {!q.q && !q.r && !q.n && !q.hard && (
+        <RadicalFamilies families={families} />
+      )}
       <form className="filters mb-6">
         <input
           placeholder="Nhập chữ Hán"

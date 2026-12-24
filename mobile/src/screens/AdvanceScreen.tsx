@@ -180,11 +180,12 @@ export function AdvanceScreen() {
             <Bubble icon="layers" kind={1} />
             <View style={{ flex: 1 }}>
               <T bold>
-                {data.total} từ · {data.total} câu
+                {data.total} từ · {data.total} câu (kiểm tra kỹ 3 kỹ năng)
               </T>
               <Sub>
-                Kiểm tra từ vựng của {data.lessonCount} bài đến hết {data.title}
-                . Mỗi từ xuất hiện một lần.
+                Kiểm tra tích lũy toàn bộ từ của {data.lessonCount} bài đến hết{" "}
+                {data.title} qua Nghĩa, Chữ Hán và Pinyin với phương án nhiễu
+                gần âm. Mỗi từ xuất hiện một lần.
               </Sub>
             </View>
           </Row>
