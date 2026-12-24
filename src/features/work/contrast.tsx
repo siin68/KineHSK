@@ -10,6 +10,7 @@ import {
   type ContrastQuestion,
 } from "@/lib/contrast";
 import { AudioButton } from "@/features/lesson/audio";
+import { TonePinyin } from "@/features/lesson/tone-text";
 import styles from "./contrast.module.css";
 
 const ROUND_SIZE = 10;
@@ -165,7 +166,9 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
                   <div className={styles.compareItem}>
                     <div>
                       <b lang="zh-Hans">{pair.a.simplified}</b> ·{" "}
-                      <span className={styles.py}>{pair.a.pinyin}</span>
+                      <span className={styles.py}>
+                        <TonePinyin pinyin={pair.a.pinyin} />
+                      </span>
                       <div>
                         <small>{pair.a.meaningVi}</small>
                       </div>
@@ -175,7 +178,9 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
                   <div className={styles.compareItem}>
                     <div>
                       <b lang="zh-Hans">{pair.b.simplified}</b> ·{" "}
-                      <span className={styles.py}>{pair.b.pinyin}</span>
+                      <span className={styles.py}>
+                        <TonePinyin pinyin={pair.b.pinyin} />
+                      </span>
                       <div>
                         <small>{pair.b.meaningVi}</small>
                       </div>
@@ -254,7 +259,9 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
                     {word.simplified}
                   </span>
                   {(!hidePinyin || picked !== null) && (
-                    <span className={styles.py}>{word.pinyin}</span>
+                    <span className={styles.py}>
+                      <TonePinyin pinyin={word.pinyin} />
+                    </span>
                   )}
                   <span className={styles.meaning}>{word.meaningVi}</span>
                 </button>
@@ -289,7 +296,9 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
                     <div key={side} className={styles.compareItem}>
                       <div>
                         <b lang="zh-Hans">{w.simplified}</b> ·{" "}
-                        <span className={styles.py}>{w.pinyin}</span>
+                        <span className={styles.py}>
+                          <TonePinyin pinyin={w.pinyin} />
+                        </span>
                         <div>
                           <small>{w.meaningVi}</small>
                         </div>

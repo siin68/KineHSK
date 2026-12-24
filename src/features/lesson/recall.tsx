@@ -1,5 +1,13 @@
 "use client";
-import { type ReactNode, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import Link from "next/link";
 import {
   Check,
   ChevronRight,
@@ -7,16 +15,24 @@ import {
   EyeOff,
   Layers,
   List,
+  Palette,
   RefreshCw,
   RotateCcw,
+  Volume2,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import type { Entry } from "@/features/dictionary/words";
-import { AudioButton } from "./audio";
+import type { Phrase } from "./model";
+import { describeWordRadicals } from "@/lib/tones";
+import { AudioButton, MediaSettings } from "./audio";
+import { playMandarin, stopMandarin } from "./mandarin";
+import { HighlightedSentence, ToneLegend, TonePinyin } from "./tone-text";
 import { Enroll, Save } from "./actions";
 import styles from "./recall.module.css";
 
-type Card = Pick<Entry, "id" | "word" | "pinyin" | "meaningVi" | "pos">;
+type Card = Pick<Entry, "id" | "word" | "pinyin" | "meaningVi" | "pos"> & {
+  example?: Phrase;
+};
 
 export function Recall({
   cards,
@@ -24,13 +40,16 @@ export function Recall({
   showPinyin,
   title = "Từ mới",
   onList,
+  radicals,
 }: {
   cards: Card[];
   children?: ReactNode;
   showPinyin: boolean;
   title?: string;
   onList?: () => void;
+  radicals?: Record<string, string>;
 }) {
+  const prefs = useContext(MediaSettings);
   const [list, setList] = useState(false);
   const [round, setRound] = useState(cards);
   const [missed, setMissed] = useState<Card[]>([]);
@@ -38,19 +57,87 @@ export function Recall({
   const [flipped, flip] = useState(false);
   const [hint, setHint] = useState(showPinyin);
   const [reverse, setReverse] = useState(false);
+  const [toneColors, setToneColors] = useState(true);
+  const [autoPlay, setAutoPlay] = useState(false);
   const face = useRef<HTMLButtonElement>(null);
   const repeat = useRef<HTMLButtonElement>(null);
   const item = round[index];
   const showWord = !reverse || flipped;
 
-  function advance(known: boolean) {
-    if (!known) setMissed([...missed, item]);
-    flip(false);
-    setIndex(index + 1);
-    requestAnimationFrame(() =>
-      (face.current ?? repeat.current)?.focus({ preventScroll: true }),
-    );
-  }
+  const speakCurrent = useCallback(
+    (text: string) => {
+      playMandarin({
+        text,
+        speed: prefs.audioRate,
+        voice: prefs.voice,
+        onStarted() {},
+        onFinish() {},
+      });
+    },
+    [prefs.audioRate, prefs.voice],
+  );
+
+  useEffect(() => {
+    if (!autoPlay || list || !item || !showWord) return;
+    speakCurrent(item.word.simplified);
+    return () => stopMandarin();
+  }, [autoPlay, list, item, showWord, speakCurrent]);
+
+  const advance = useCallback(
+    (known: boolean) => {
+      if (!item) return;
+      if (!known) setMissed((prev) => [...prev, item]);
+      flip(false);
+      setIndex((i) => i + 1);
+      requestAnimationFrame(() =>
+        (face.current ?? repeat.current)?.focus({ preventScroll: true }),
+      );
+    },
+    [item],
+  );
+
+  // Desktop Anki-style keyboard shortcuts when studying flashcards.
+  useEffect(() => {
+    if (list || !item) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (document.querySelector('[role="dialog"]')) return;
+      if (e.key === "r" || e.key === "R") {
+        if (showWord) {
+          e.preventDefault();
+          speakCurrent(item.word.simplified);
+        }
+        return;
+      }
+      if (e.key === " " && target?.tagName !== "BUTTON") {
+        e.preventDefault();
+        flip((f) => !f);
+        return;
+      }
+      if (flipped) {
+        if (e.key === "1" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          advance(false);
+        } else if (e.key === "2" || e.key === "ArrowRight") {
+          e.preventDefault();
+          advance(true);
+        }
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [list, item, flipped, showWord, advance, speakCurrent]);
+
   function restart(items: Card[]) {
     setRound(items);
     setIndex(0);
@@ -59,8 +146,14 @@ export function Recall({
     requestAnimationFrame(() => face.current?.focus({ preventScroll: true }));
   }
 
+  const radicalItems =
+    item && radicals
+      ? describeWordRadicals(item.word.simplified, radicals)
+      : [];
+
   return (
     <section
+      id="step-cards"
       className={"panel " + styles.deck}
       aria-label={onList ? "Học từ yêu thích" : "Học từ mới"}
     >
@@ -123,7 +216,9 @@ export function Recall({
                   </span>
                 )}
                 {showWord && (flipped || hint) && (
-                  <strong>{item.pinyin}</strong>
+                  <strong>
+                    <TonePinyin pinyin={item.pinyin} colored={toneColors} />
+                  </strong>
                 )}
                 {(flipped || reverse) && <b>{item.meaningVi}</b>}
               </span>
@@ -134,6 +229,54 @@ export function Recall({
                 </span>
               )}
             </button>
+
+            {flipped && (item.example || radicalItems.length > 0) && (
+              <div className={styles.extras}>
+                {item.example && (
+                  <div className={styles.example}>
+                    <div className={styles.exampleText}>
+                      <div className={styles.exampleZh} lang="zh-Hans">
+                        <HighlightedSentence
+                          text={item.example.text}
+                          target={item.word.simplified}
+                        />
+                      </div>
+                      <small>
+                        <TonePinyin
+                          pinyin={item.example.pinyin}
+                          colored={toneColors}
+                        />
+                      </small>
+                      <p>{item.example.translationVi}</p>
+                    </div>
+                    <AudioButton
+                      text={item.example.text}
+                      label="Nghe câu ví dụ"
+                    />
+                  </div>
+                )}
+                {radicalItems.length > 0 && (
+                  <div className={styles.radicals} aria-label="Cấu tạo bộ thủ">
+                    {radicalItems.map((r) => (
+                      <Link
+                        key={r.char}
+                        href={"/hanzi/" + encodeURIComponent(r.char)}
+                        className={styles.radicalChip}
+                      >
+                        <span lang="zh-Hans" className={styles.radicalChar}>
+                          {r.char}
+                        </span>
+                        <span>
+                          bộ <b lang="zh-Hans">{r.radical}</b>
+                          {r.meaningVi ? ` (${r.meaningVi})` : ""}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
             {showWord && (
               <div className={styles.tools}>
                 <AudioButton
@@ -152,7 +295,28 @@ export function Recall({
                     {hint ? "Ẩn Pinyin" : "Hiện Pinyin"}
                   </button>
                 )}
+                <button
+                  type="button"
+                  className={"textlink " + styles.prefBtn}
+                  aria-pressed={toneColors}
+                  onClick={() => setToneColors(!toneColors)}
+                >
+                  <Palette size={16} />
+                  Màu thanh
+                </button>
+                <button
+                  type="button"
+                  className={"textlink " + styles.prefBtn}
+                  aria-pressed={autoPlay}
+                  onClick={() => setAutoPlay(!autoPlay)}
+                >
+                  <Volume2 size={16} />
+                  {autoPlay ? "Đang tự đọc" : "Tự đọc"}
+                </button>
               </div>
+            )}
+            {toneColors && showWord && (flipped || hint) && (
+              <ToneLegend className={styles.legend} />
             )}
           </div>
           {flipped ? (
@@ -168,7 +332,10 @@ export function Recall({
             </div>
           ) : (
             <p className={styles.instruction}>
-              Thử đọc thành tiếng trước khi lật thẻ.
+              Thử đọc thành tiếng trước khi lật thẻ.{" "}
+              <span className={styles.keys}>
+                Phím nhanh: Space lật · R nghe lại · ←/→ đánh giá
+              </span>
             </p>
           )}
         </>

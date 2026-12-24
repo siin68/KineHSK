@@ -27,11 +27,13 @@ type Entry = PickWord & {
 };
 
 export function NotebookScreen() {
-  const { p, run, go, busy, login } = useApp();
+  const { p, route, run, go, busy, login } = useApp();
   const [personal, set] = useState<Personal>();
   const [error, setError] = useState<string>();
   const [epoch, tick] = useState(0);
-  const [tab, choose] = useState("Yêu thích");
+  const initialTab =
+    route.arg === "Sai âm" || route.arg === "Gõ sai" ? route.arg : "Yêu thích";
+  const [tab, choose] = useState(initialTab);
   const [picks, select] = useState<Entry[]>([]);
   const [text, filter] = useState("");
 

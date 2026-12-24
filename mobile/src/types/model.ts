@@ -31,6 +31,7 @@ export type User = { id: string; name?: string; email?: string };
 export type Stats = {
   streak: number;
   due: number;
+  weak?: { speech: number; typing: number };
   done: string[];
   advanced: string[];
   encountered: number;

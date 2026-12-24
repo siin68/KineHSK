@@ -1,6 +1,15 @@
-# Báo cáo kiểm thử KineHSK · 23/12/2026
+# Báo cáo kiểm thử KineHSK · 24/12/2026
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
+
+## Nâng cấp trải nghiệm học (Màu thanh điệu, Bộ thủ, Thẻ 2 chiều & Vá lỗi) · 24/12/2026
+
+- Xây dựng bộ tiện ích dùng chung `src/lib/tones.ts` (đồng bộ sang `mobile/generated/tones.ts` cùng `mobile/generated/radicals.json`): nhận diện 5 loại thanh điệu với bảng màu đạt WCAG AA cho giao diện sáng và tối, tách nhấn nổi từ đích trong câu ví dụ (`splitHighlight`) và giải thích tiếng Việt cho 111/111 bộ thủ của 343 chữ trong kho học liệu.
+- **Web**: thêm CSS token `--tone-1..5` trong `src/app/globals.css`, component `TonePinyin`/`ToneLegend`/`HighlightedSentence` (`src/features/lesson/tone-text.tsx`), nâng cấp `Recall` (tô màu thanh điệu, tự đọc tùy chọn, phím tắt `Space`/`R`/`←`/`→`, mặt sau hiện câu ví dụ nhấn từ và chip bộ thủ liên kết sang `/hanzi/[char]`), bổ sung thanh lộ trình 4 bước trên `/learn/[slug]`, tô màu Pinyin ở bài đọc & phân biệt âm, mở rộng `stats()` trả thêm `weak: { speech, typing }` và hiển thị thẻ **Vá lỗi nhanh (1 phút)** trên `/dashboard`.
+- **Mobile (`1.3.0`, `versionCode: 4`)**: nâng cấp tab Thẻ học trong `LessonScreen` thành thẻ lật tự kiểm tra 2 chiều (*Chữ → Nghĩa* / *Nghĩa → Chữ*) có màu thanh điệu, tự đọc, bộ thủ, câu ví dụ nhấn từ kèm nghe chậm `0.72×`, đánh giá *Cần ôn / Đã nhớ* và thêm nhanh từ chưa nhớ vào FSRS; áp dụng `TonePinyin`/`RadicalStrip`/`HighlightedSentence` cho `ReviewScreen`, `WordCard`, `ContrastScreen`; thêm thẻ **Vá lỗi nhanh** trên `HomeScreen` mở thẳng đúng tab Sai âm / Gõ sai trong `NotebookScreen`.
+- Đạt Prettier, `node assets.cjs`, `pnpm lint`, `pnpm typecheck`, `pnpm --dir mobile typecheck`, ESLint mobile (`0` lỗi), `pnpm test` (**75/75**, gồm 3/3 ca mới trong `tests/unit/tones.test.ts` xác minh 100% nghĩa tiếng Việt bộ thủ cho toàn bộ 27 bài) và `pnpm build` (**26/26** trang tĩnh + toàn bộ dynamic routes).
+- `pnpm mobile:build` và `pnpm mobile:prepare-download`: đóng gói bản phát hành `1.3.0` (`versionCode: 4`), `app.kinehsk.mobile`, dung lượng **39.094.601 byte**, SHA-256 `8EFA65B9B47273B90B5FC654D6FF087EF42EE740B0F876E2E0F55A8070D53BC1`. Đã xác minh chữ ký v2/v3, `zipalign -c -P 16 4`, HTTPS, không `debuggable`, đủ 496 MP3, trỏ `https://kine-hsk.vercel.app`, cập nhật đồng bộ `public/downloads/KineHSK-Mobile.apk` và `src/lib/android-release.json`.
+- Giới hạn đợt này: chưa chạy lại `pnpm test:integration` / `pnpm test:e2e` trên PostgreSQL `_test` và chưa kiểm thử trực tiếp bản APK `1.3.0` trên thiết bị Android vật lý.
 
 ## Luyện phân biệt âm & tối ưu vận hành · 23/12/2026
 

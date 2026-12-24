@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import radicals from "../../../../../content/radicals.json";
 import { lesson, catalog } from "@/server/services/catalog";
 import { advanceLink, stepFor } from "@/lib/stages";
 import { learner } from "@/server/auth";
@@ -88,6 +89,22 @@ export default async function Detail({
           )}
         </div>
       </header>
+      <nav className={styles.steps} aria-label="Trình tự học trong bài">
+        <a href="#step-cards" className={styles.step}>
+          <span>1</span> Học thẻ từ
+        </a>
+        {memoryWords(item).length > 0 && (
+          <Link href={"/memory/" + item.slug} className={styles.step}>
+            <span>2</span> Nhớ từ, nói câu
+          </Link>
+        )}
+        <a href="#step-reading" className={styles.step}>
+          <span>{memoryWords(item).length > 0 ? "3" : "2"}</span> Mẫu câu & đọc
+        </a>
+        <a href="#step-practice" className={styles.step}>
+          <span>{memoryWords(item).length > 0 ? "4" : "3"}</span> Làm bài tập
+        </a>
+      </nav>
       <div className="split">
         <div className="stack">
           {memoryWords(item).length > 0 && (
@@ -128,13 +145,19 @@ export default async function Detail({
             <Recall
               key={item.id}
               showPinyin={u.settings.showPinyin}
+              radicals={radicals}
               cards={item.senses.map(
-                ({ id, word, pinyin, meaningVi, pos }) => ({
+                ({ id, word, pinyin, meaningVi, pos, examples }) => ({
                   id,
                   word: { simplified: word.simplified },
                   pinyin,
                   meaningVi,
                   pos,
+                  example:
+                    examples[0] ??
+                    item.body.examples.find((ex) =>
+                      ex.text.includes(word.simplified),
+                    ),
                 }),
               )}
             >
@@ -155,17 +178,21 @@ export default async function Detail({
               choices={item.body.examples.slice(0, 5).map((x) => x.text)}
             />
           )}
-          <Reading
-            body={item.body}
-            title={item.title}
-            words={item.senses}
-            version={item.id}
-            userId={u.id}
-          />
-          <Begin
-            lessonId={item.lessonId}
-            label={"Luyện tập · " + item._count.exercises + " câu"}
-          />
+          <div id="step-reading">
+            <Reading
+              body={item.body}
+              title={item.title}
+              words={item.senses}
+              version={item.id}
+              userId={u.id}
+            />
+          </div>
+          <div id="step-practice">
+            <Begin
+              lessonId={item.lessonId}
+              label={"Luyện tập · " + item._count.exercises + " câu"}
+            />
+          </div>
         </div>
         <aside className="stack">
           {!!chars.length && (

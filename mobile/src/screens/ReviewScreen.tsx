@@ -4,6 +4,11 @@ import { listen } from "../services/audio";
 import { type Sense } from "../types/model";
 import { useApp, useLoad } from "../state/app-context";
 import {
+  HighlightedSentence,
+  RadicalStrip,
+  TonePinyin,
+} from "../components/tone-text";
+import {
   B,
   Card,
   Ear,
@@ -113,9 +118,7 @@ export function ReviewScreen() {
             ) : (
               <>
                 <Row style={{ justifyContent: "center" }}>
-                  <T size={24} bold color={p.jade}>
-                    {w.pinyin}
-                  </T>
+                  <TonePinyin pinyin={w.pinyin} size={24} center />
                   <Ear text={w.word.simplified} />
                 </Row>
                 <T bold center size={21}>
@@ -123,10 +126,20 @@ export function ReviewScreen() {
                     ? w.meaningVi
                     : w.word.simplified + " · " + w.meaningVi}
                 </T>
+                <RadicalStrip word={w.word.simplified} />
                 {w.examples[0] && (
-                  <Sub center>
-                    {w.examples[0].text + "\n" + w.examples[0].translationVi}
-                  </Sub>
+                  <Row style={{ justifyContent: "center" }}>
+                    <HighlightedSentence
+                      text={w.examples[0].text}
+                      target={w.word.simplified}
+                      size={16}
+                      center
+                    />
+                    <Ear text={w.examples[0].text} />
+                  </Row>
+                )}
+                {w.examples[0] && (
+                  <Sub center>{w.examples[0].translationVi}</Sub>
                 )}
               </>
             )}

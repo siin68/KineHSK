@@ -1,42 +1,68 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View } from "react-native";
 import { api } from "../services/api";
-import { catalog, localLesson, type Lesson } from "../types/model";
+import { listen, silence } from "../services/audio";
+import { catalog, localLesson, type Lesson, type Sense } from "../types/model";
 import { useApp, useLoad } from "../state/app-context";
 import { WordCard } from "../components/word-card";
+import {
+  HighlightedSentence,
+  RadicalStrip,
+  ToneLegend,
+  TonePinyin,
+} from "../components/tone-text";
 import {
   B,
   Bar,
   Card,
   Chips,
   Ear,
-  Hanzi,
   Head,
   Item,
   Page,
   Row,
   Sub,
   T,
+  Tap,
   Wait,
 } from "../components/ui";
 
 export function LessonScreen() {
-  const { route, offline, p, go, run, saved, favorite, busy } = useApp();
+  const { route, offline, p, go, run, saved, favorite, busy, settings } =
+    useApp();
   const slug = route.id || catalog[0].slug;
   const result = useLoad<Lesson>(
     offline ? "" : "lessons/" + encodeURIComponent(slug),
   );
   const [part, select] = useState("Thẻ học");
+  const [round, setRound] = useState<Sense[] | null>(null);
+  const [missed, setMissed] = useState<Sense[]>([]);
   const [i, set] = useState(0);
+  const [flipped, flip] = useState(false);
+  const [reverse, setReverse] = useState(false);
+  const [showPinyin, setShowPinyin] = useState(settings?.showPinyin ?? true);
+  const [toneColors, setToneColors] = useState(true);
+  const [autoPlay, setAutoPlay] = useState(false);
+  const [enrolledMissed, setEnrolledMissed] = useState(false);
+
   const local = offline || !!result.error;
   const l =
     local && catalog.some((x) => x.slug === slug)
       ? localLesson(slug)
       : result.data;
 
+  const deck = round ?? l?.senses ?? [];
+  const w = deck[i];
+  const showWord = !reverse || flipped;
+
+  useEffect(() => {
+    if (!autoPlay || part !== "Thẻ học" || !w || !showWord) return;
+    listen(w.word.simplified, settings?.audioRate);
+    return () => silence();
+  }, [autoPlay, part, w, showWord, settings?.audioRate]);
+
   if (!l) return <Wait error={result.error} reload={result.reload} />;
 
-  const w = l.senses[i] || l.senses[0];
   const begin = (mode: string) =>
     run(async () => {
       const { id } = await api<{ id: string }>("attempts", {
@@ -45,6 +71,27 @@ export function LessonScreen() {
       });
       go({ page: "quiz", id });
     });
+
+  function advance(known: boolean) {
+    if (!w) return;
+    if (!known) setMissed((prev) => [...prev, w]);
+    flip(false);
+    set((idx) => idx + 1);
+  }
+
+  function restart(items: Sense[]) {
+    setRound(items);
+    setMissed([]);
+    set(0);
+    flip(false);
+    setEnrolledMissed(false);
+  }
+
+  const missedIds = [...new Set(missed.map((x) => x.id).filter(Boolean))];
+  const cardExample =
+    w &&
+    (w.examples[0] ??
+      l.body.examples.find((ex) => ex.text.includes(w.word.simplified)));
 
   return (
     <Page>
@@ -62,75 +109,273 @@ export function LessonScreen() {
         active={part}
         on={select}
       />
-      {part === "Thẻ học" && w && (
-        <Card style={{ padding: 20, gap: 18 }}>
-          <Row style={{ justifyContent: "space-between" }}>
-            <T color={p.jade} bold>
-              TỪ {i + 1} / {l.senses.length}
-            </T>
-            <Ear text={w.word.simplified} />
-          </Row>
-          <Hanzi
-            key={i}
-            text={w.word.simplified}
-            py={w.pinyin}
-            size={w.word.simplified.length > 4 ? 40 : 61}
-          />
-          <T center bold size={21}>
-            {w.meaningVi}
-          </T>
-          {w.examples[0] && (
-            <View
-              style={{ backgroundColor: p.bg, padding: 13, borderRadius: 16 }}
-            >
-              <Row>
-                <View style={{ flex: 1 }}>
-                  <T bold size={18}>
-                    {w.examples[0].text}
-                  </T>
-                  <Sub>{w.examples[0].pinyin}</Sub>
-                  <T size={14}>{w.examples[0].translationVi}</T>
-                </View>
-                <Ear text={w.examples[0].text} />
-              </Row>
-            </View>
-          )}
-          <Bar value={(i + 1) / Math.max(1, l.senses.length)} />
-          <Row>
-            <B
-              title="Trước"
-              disabled={!i}
-              kind="outline"
-              on={() => set(i - 1)}
-            />
-            {w.id ? (
+      {part === "Thẻ học" &&
+        (w ? (
+          <>
+            <Row style={{ justifyContent: "space-between" }}>
+              <T color={p.jade} bold>
+                TỪ {i + 1} / {deck.length}
+              </T>
               <B
-                icon="heart"
-                kind={saved.includes(w.id) ? "soft" : "outline"}
-                title={saved.includes(w.id) ? "Đã lưu" : "Lưu"}
-                on={() => favorite(w.id)}
+                kind="ghost"
+                icon="refresh-cw"
+                title={reverse ? "Nghĩa → Chữ" : "Chữ → Nghĩa"}
+                on={() => {
+                  setReverse(!reverse);
+                  flip(false);
+                }}
               />
-            ) : null}
+            </Row>
+            <Bar value={i / Math.max(1, deck.length)} />
+
+            <Card style={{ padding: 20, gap: 16 }}>
+              <Tap onPress={() => flip(!flipped)}>
+                <View style={{ gap: 10, paddingVertical: 8 }}>
+                  <T center size={12} bold color={p.accent}>
+                    {flipped
+                      ? w.pos || "ĐÁP ÁN"
+                      : reverse
+                        ? "BẠN NHỚ CHỮ NÀO?"
+                        : "TỪ NÀY NGHĨA LÀ GÌ?"}
+                  </T>
+                  {showWord && (
+                    <T
+                      center
+                      bold
+                      size={w.word.simplified.length > 4 ? 38 : 56}
+                    >
+                      {w.word.simplified}
+                    </T>
+                  )}
+                  {showWord && (flipped || showPinyin) && (
+                    <TonePinyin
+                      pinyin={w.pinyin}
+                      size={22}
+                      center
+                      colored={toneColors}
+                    />
+                  )}
+                  {(flipped || reverse) && (
+                    <T center bold size={21}>
+                      {w.meaningVi}
+                    </T>
+                  )}
+                  {!flipped && (
+                    <Sub center>
+                      {reverse
+                        ? "Chạm vào thẻ để hiện chữ Hán"
+                        : "Thử đọc thành tiếng rồi chạm để xem nghĩa"}
+                    </Sub>
+                  )}
+                </View>
+              </Tap>
+
+              {flipped && (
+                <>
+                  <RadicalStrip word={w.word.simplified} />
+                  {cardExample && (
+                    <View
+                      style={{
+                        backgroundColor: p.bg,
+                        padding: 13,
+                        borderRadius: 16,
+                        gap: 8,
+                      }}
+                    >
+                      <HighlightedSentence
+                        text={cardExample.text}
+                        target={w.word.simplified}
+                        size={18}
+                      />
+                      <TonePinyin
+                        pinyin={cardExample.pinyin}
+                        size={14}
+                        bold={false}
+                        colored={toneColors}
+                      />
+                      <T size={14} color={p.muted}>
+                        {cardExample.translationVi}
+                      </T>
+                      <Row>
+                        <B
+                          flex={1}
+                          kind="jade"
+                          icon="volume-2"
+                          title="Nghe câu"
+                          on={() =>
+                            listen(cardExample.text, settings?.audioRate)
+                          }
+                        />
+                        <B
+                          kind="outline"
+                          title="Chậm"
+                          on={() => listen(cardExample.text, 0.72)}
+                        />
+                      </Row>
+                    </View>
+                  )}
+                </>
+              )}
+
+              {showWord && (
+                <Row wrap style={{ justifyContent: "center" }}>
+                  <Ear text={w.word.simplified} />
+                  {w.id ? (
+                    <B
+                      icon="heart"
+                      kind={saved.includes(w.id) ? "soft" : "outline"}
+                      title={saved.includes(w.id) ? "Đã lưu" : "Lưu"}
+                      on={() => favorite(w.id)}
+                    />
+                  ) : null}
+                  {!flipped && (
+                    <B
+                      kind="outline"
+                      icon={showPinyin ? "eye-off" : "eye"}
+                      title={showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}
+                      on={() => setShowPinyin(!showPinyin)}
+                    />
+                  )}
+                </Row>
+              )}
+
+              <Row wrap style={{ justifyContent: "center" }}>
+                <B
+                  kind={toneColors ? "jade" : "ghost"}
+                  title="Màu thanh"
+                  on={() => setToneColors(!toneColors)}
+                />
+                <B
+                  kind={autoPlay ? "jade" : "ghost"}
+                  icon="volume-2"
+                  title={autoPlay ? "Đang tự đọc" : "Tự đọc"}
+                  on={() => setAutoPlay(!autoPlay)}
+                />
+              </Row>
+              {toneColors && showWord && (flipped || showPinyin) && (
+                <ToneLegend />
+              )}
+            </Card>
+
+            {flipped ? (
+              <Row>
+                <B
+                  flex={1}
+                  title="Cần ôn"
+                  icon="rotate-ccw"
+                  kind="outline"
+                  on={() => advance(false)}
+                />
+                <B
+                  flex={1}
+                  title="Đã nhớ"
+                  icon="check"
+                  on={() => advance(true)}
+                />
+              </Row>
+            ) : (
+              <Row>
+                <B
+                  title="Trước"
+                  disabled={!i}
+                  kind="outline"
+                  on={() => {
+                    flip(false);
+                    set(i - 1);
+                  }}
+                />
+                <B
+                  flex={1}
+                  title={reverse ? "Hiện chữ Hán" : "Hiện nghĩa"}
+                  icon="eye"
+                  on={() => flip(true)}
+                />
+              </Row>
+            )}
+          </>
+        ) : (
+          <Card style={{ backgroundColor: missed.length ? p.sand : p.mint }}>
+            <T center bold size={22} color={missed.length ? p.gold : p.jade}>
+              Bạn tự nhớ được {deck.length - missed.length}/{deck.length} từ
+            </T>
+            <Sub center>
+              {missed.length
+                ? "Hãy ôn lại ngay các từ chưa nhớ để ghim vào trí nhớ dài hạn."
+                : "Tuyệt vời! Bạn có thể đổi chiều Nghĩa → Chữ hoặc chuyển sang Dùng trong câu."}
+            </Sub>
+            {missed.length > 0 && (
+              <>
+                <Row wrap style={{ justifyContent: "center" }}>
+                  {missed.map((m, idx) => (
+                    <View
+                      key={m.id || idx}
+                      style={{
+                        paddingHorizontal: 12,
+                        paddingVertical: 6,
+                        borderRadius: 999,
+                        backgroundColor: p.paper,
+                        borderColor: p.line,
+                        borderWidth: 1,
+                      }}
+                    >
+                      <T bold size={16}>
+                        {m.word.simplified}
+                      </T>
+                    </View>
+                  ))}
+                </Row>
+                <B
+                  title={"Ôn lại " + missed.length + " từ chưa nhớ"}
+                  icon="repeat"
+                  on={() => restart(missed)}
+                />
+                {!local && missedIds.length > 0 && (
+                  <B
+                    kind="jade"
+                    icon="layers"
+                    disabled={enrolledMissed || busy}
+                    title={
+                      enrolledMissed
+                        ? "Đã thêm vào lịch ôn FSRS"
+                        : "Thêm " + missedIds.length + " từ vào lịch ôn"
+                    }
+                    on={() =>
+                      run(async () => {
+                        await api("me/notebooks", {
+                          action: "enroll",
+                          ids: missedIds,
+                        });
+                        setEnrolledMissed(true);
+                      })
+                    }
+                  />
+                )}
+              </>
+            )}
             <B
-              flex={1}
-              title={i === l.senses.length - 1 ? "Xem câu" : "Tiếp →"}
-              on={() =>
-                i === l.senses.length - 1
-                  ? select("Dùng trong câu")
-                  : set(i + 1)
-              }
+              kind="outline"
+              title="Xem mẫu câu"
+              icon="arrow-right"
+              on={() => select("Dùng trong câu")}
             />
-          </Row>
-        </Card>
-      )}
+            <B
+              kind="ghost"
+              icon="rotate-ccw"
+              title="Học lại cả bộ"
+              on={() => restart(l.senses)}
+            />
+          </Card>
+        ))}
+
       {part === "Từ vựng" && (
         <>
-          <Sub>Chạm vào từ để xem cách dùng.</Sub>
+          <Sub>Chạm vào từ để xem cách dùng và bộ thủ.</Sub>
           {l.senses.map((s, j) => (
             <WordCard key={s.id || j} w={s} />
           ))}
         </>
       )}
+
       {part === "Dùng trong câu" && (
         <>
           <Card style={{ backgroundColor: p.mint }}>
@@ -140,21 +385,31 @@ export function LessonScreen() {
             <T>{l.body.grammar}</T>
           </Card>
           {l.body.examples.map((x, j) => (
-            <Card key={j}>
+            <Card key={j} style={{ gap: 8 }}>
+              <T size={20} bold>
+                {x.text}
+              </T>
+              <TonePinyin pinyin={x.pinyin} size={15} bold={false} />
+              <T color={p.muted}>{x.translationVi}</T>
               <Row>
-                <View style={{ flex: 1, gap: 4 }}>
-                  <T size={20} bold>
-                    {x.text}
-                  </T>
-                  <Sub>{x.pinyin}</Sub>
-                  <T>{x.translationVi}</T>
-                </View>
-                <Ear text={x.text} />
+                <B
+                  flex={1}
+                  kind="jade"
+                  icon="volume-2"
+                  title="Nghe mẫu"
+                  on={() => listen(x.text, settings?.audioRate)}
+                />
+                <B
+                  kind="outline"
+                  title="Chậm"
+                  on={() => listen(x.text, 0.72)}
+                />
               </Row>
             </Card>
           ))}
         </>
       )}
+
       {!local && (
         <>
           <B

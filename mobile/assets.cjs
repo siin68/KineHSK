@@ -103,6 +103,8 @@ fs.copyFileSync(
   "generated/handwriting.ts",
 );
 fs.copyFileSync("../src/lib/contrast.ts", "generated/contrast.ts");
+fs.copyFileSync("../src/lib/tones.ts", "generated/tones.ts");
+fs.copyFileSync("../content/radicals.json", "generated/radicals.json");
 // Bundle the binary template file directly as an Expo asset instead of base64 JSON in JS.
 fs.copyFileSync("../public/handwriting-v1.bin", "generated/handwriting.bin");
 

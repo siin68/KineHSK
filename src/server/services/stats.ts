@@ -145,6 +145,10 @@ export async function stats(userId: string, size = 7) {
       )
         recall.push(x.rating >= 3);
   }
+  const [speechWeak, typingWeak] = await Promise.all([
+    db.pronunciationItem.count({ where: { userId, streak: { lt: 2 } } }),
+    db.pinyinMistake.count({ where: { userId, resolvedAt: null } }),
+  ]);
   const done = progress.filter((p) => p.completedAt);
   return {
     calendar: [...daily.values()],
@@ -152,6 +156,7 @@ export async function stats(userId: string, size = 7) {
     skills,
     memory,
     due: queue.length,
+    weak: { speech: speechWeak, typing: typingWeak },
     open,
     history,
     done: done.map((x) => x.lesson.slug),

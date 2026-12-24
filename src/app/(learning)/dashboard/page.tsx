@@ -135,6 +135,35 @@ export default async function Dashboard() {
               <ChevronRight size={18} />
             </span>
           </Link>
+          {s.weak.speech + s.weak.typing > 0 && (
+            <Link
+              className="panel row review-link"
+              href={
+                s.weak.speech > 0
+                  ? "/notebook?tab=speech"
+                  : "/notebook?tab=typing"
+              }
+            >
+              <span className="skill-icon">
+                <Mic />
+              </span>
+              <div className="grow">
+                <h3>Vá lỗi nhanh (1 phút)</h3>
+                <p>
+                  {[
+                    s.weak.speech > 0 ? s.weak.speech + " từ cần sửa âm" : "",
+                    s.weak.typing > 0 ? s.weak.typing + " từ hay gõ nhầm" : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </div>
+              <span className="textlink">
+                Luyện ngay
+                <ChevronRight size={18} />
+              </span>
+            </Link>
+          )}
           <Link href="/games/pinyin" className="lantern-link">
             <Image
               src="/lantern-night.png"

@@ -11,6 +11,7 @@ import {
 import { listen } from "../services/audio";
 import { catalog } from "../types/model";
 import { useApp } from "../state/app-context";
+import { TonePinyin } from "../components/tone-text";
 import {
   B,
   Bar,
@@ -210,24 +211,24 @@ export function ContrastScreen() {
                 <Sub>{pair.tip}</Sub>
                 <Row>
                   <View style={{ flex: 1 }}>
-                    <T bold size={19}>
-                      {pair.a.simplified}{" "}
-                      <T size={15} color={p.jade}>
-                        {pair.a.pinyin}
+                    <Row wrap style={{ gap: 6 }}>
+                      <T bold size={19}>
+                        {pair.a.simplified}
                       </T>
-                    </T>
+                      <TonePinyin pinyin={pair.a.pinyin} size={15} />
+                    </Row>
                     <Sub>{pair.a.meaningVi}</Sub>
                   </View>
                   <Ear text={pair.a.simplified} />
                 </Row>
                 <Row>
                   <View style={{ flex: 1 }}>
-                    <T bold size={19}>
-                      {pair.b.simplified}{" "}
-                      <T size={15} color={p.jade}>
-                        {pair.b.pinyin}
+                    <Row wrap style={{ gap: 6 }}>
+                      <T bold size={19}>
+                        {pair.b.simplified}
                       </T>
-                    </T>
+                      <TonePinyin pinyin={pair.b.pinyin} size={15} />
+                    </Row>
                     <Sub>{pair.b.meaningVi}</Sub>
                   </View>
                   <Ear text={pair.b.simplified} />
@@ -316,9 +317,7 @@ export function ContrastScreen() {
                   {w.simplified}
                 </T>
                 {(!hidePinyin || picked !== null) && (
-                  <T bold center color={p.jade} size={17}>
-                    {w.pinyin}
-                  </T>
+                  <TonePinyin pinyin={w.pinyin} size={17} center />
                 )}
                 <Sub center>{w.meaningVi}</Sub>
               </Card>

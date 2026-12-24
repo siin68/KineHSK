@@ -217,6 +217,25 @@ export function HomeScreen() {
             />
           </Row>
           <GameBanner />
+          {s?.weak && s.weak.speech + s.weak.typing > 0 && (
+            <Item
+              icon="mic"
+              kind={0}
+              title="Vá lỗi nhanh (1 phút)"
+              sub={[
+                s.weak.speech > 0 ? s.weak.speech + " từ cần sửa âm" : "",
+                s.weak.typing > 0 ? s.weak.typing + " từ hay gõ nhầm" : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+              on={() =>
+                go({
+                  page: "books",
+                  arg: s.weak!.speech > 0 ? "Sai âm" : "Gõ sai",
+                })
+              }
+            />
+          )}
           {settings && settings.onboarding < 4 && (
             <Item
               icon="compass"

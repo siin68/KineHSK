@@ -3,6 +3,7 @@ import { View } from "react-native";
 import { api } from "../services/api";
 import { useApp } from "../state/app-context";
 import { type Sense } from "../types/model";
+import { HighlightedSentence, RadicalStrip, TonePinyin } from "./tone-text";
 import { B, Card, Ear, Row, Sub, T, Tap } from "./ui";
 
 export function WordCard({ w }: { w: Sense }) {
@@ -15,12 +16,12 @@ export function WordCard({ w }: { w: Sense }) {
     <Card style={{ padding: 15, gap: 10 }}>
       <Row>
         <Tap style={{ flex: 1 }} onPress={() => toggle(!open)}>
-          <T bold size={23}>
-            {w.word.simplified}{" "}
-            <T size={16} color={p.jade}>
-              {w.pinyin}
+          <Row wrap style={{ gap: 6 }}>
+            <T bold size={23}>
+              {w.word.simplified}
             </T>
-          </T>
+            <TonePinyin pinyin={w.pinyin} size={16} />
+          </Row>
           <T size={15}>{w.meaningVi}</T>
         </Tap>
         <Ear text={w.word.simplified} />
@@ -52,13 +53,16 @@ export function WordCard({ w }: { w: Sense }) {
               {w.level ? " · HSK " + w.level : ""}
             </Sub>
           )}
+          <RadicalStrip word={w.word.simplified} />
           {w.examples.map((e) => (
             <Row key={e.text}>
-              <View style={{ flex: 1 }}>
-                <T size={18} bold>
-                  {e.text}
-                </T>
-                <Sub>{e.pinyin}</Sub>
+              <View style={{ flex: 1, gap: 2 }}>
+                <HighlightedSentence
+                  text={e.text}
+                  target={w.word.simplified}
+                  size={17}
+                />
+                <TonePinyin pinyin={e.pinyin} size={14} bold={false} />
                 <T>{e.translationVi}</T>
               </View>
               <Ear text={e.text} />

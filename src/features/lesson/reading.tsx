@@ -1,6 +1,7 @@
 "use client";
 import { useContext, useState } from "react";
 import { AudioButton, MediaSettings } from "./audio";
+import { TonePinyin } from "./tone-text";
 import { Save } from "./actions";
 import {
   Dialog,
@@ -83,7 +84,11 @@ export function Reading({
                 );
               })}
             </div>
-            {py && <strong>{x.pinyin}</strong>}
+            {py && (
+              <strong>
+                <TonePinyin pinyin={x.pinyin} />
+              </strong>
+            )}
             {vi && <p>{x.translationVi}</p>}
           </div>
           <AudioButton text={x.text} />

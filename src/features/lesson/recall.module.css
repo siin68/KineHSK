@@ -218,6 +218,84 @@
   gap: 12px;
   margin-top: 22px;
 }
+.extras {
+  display: grid;
+  gap: 10px;
+  margin: 0 16px 14px;
+}
+.example {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.exampleText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.exampleZh {
+  font-size: 1.12rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.exampleText p {
+  font-size: 0.88rem;
+  margin: 0;
+}
+.radicals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.radicalChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  min-height: 36px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--muted-foreground);
+}
+.radicalChip:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.radicalChar {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.prefBtn {
+  padding: 6px 10px;
+  border-radius: 10px;
+  gap: 6px;
+  color: var(--muted-foreground);
+}
+.prefBtn[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--jade);
+}
+.legend {
+  margin-top: 10px;
+  padding: 0 12px;
+}
+.keys {
+  display: none;
+}
+@media (hover: hover) and (min-width: 768px) {
+  .keys {
+    display: inline;
+  }
+}
 .grades button {
   min-height: 48px;
 }

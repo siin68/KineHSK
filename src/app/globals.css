@@ -23,6 +23,11 @@
   --indigo: #3755a1;
   --sky: #ebf1ff;
   --paper: #fffaef;
+  --tone-1: #b63422;
+  --tone-2: #0e6f4e;
+  --tone-3: #1d56a3;
+  --tone-4: #7b3fa0;
+  --tone-5: #566c70;
   --zh: 56px;
 }
 .dark {
@@ -47,6 +52,11 @@
   --indigo: #b3ccff;
   --sky: #273550;
   --paper: #18222e;
+  --tone-1: #ff9b85;
+  --tone-2: #7be3b8;
+  --tone-3: #8ec5ff;
+  --tone-4: #d7a7ff;
+  --tone-5: #b0c4c8;
   color-scheme: dark;
 }
 @theme inline {
