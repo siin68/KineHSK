@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { View } from "react-native";
 import {
   buildReflexRound,
@@ -54,6 +60,7 @@ export function ReflexScreen() {
   const [initialTotal, setInitialTotal] = useState(0);
   const [times, setTimes] = useState<number[]>([]);
   const [missed, setMissed] = useState<ReflexSentence[]>([]);
+  const [autoNext, setAutoNext] = useState(true);
   const startAt = useRef(0);
 
   const current = queue && index < queue.length ? queue[index] : null;
@@ -125,12 +132,18 @@ export function ReflexScreen() {
     }
   }
 
-  function next() {
+  const next = useCallback(() => {
     silence();
     setPicked(null);
     setTimedOut(false);
     setIndex((i) => i + 1);
-  }
+  }, []);
+
+  useEffect(() => {
+    if (!autoNext || !current || picked !== current.target.text) return;
+    const timer = setTimeout(next, 950);
+    return () => clearTimeout(timer);
+  }, [autoNext, current, picked, next]);
 
   // 1. Setup
   if (!queue) {
@@ -223,9 +236,17 @@ export function ReflexScreen() {
             ? "Nhắc lại sau 2 câu"
             : `Câu ${index + 1} / ${queue.length}`}
         </T>
-        <T bold size={22} color={urgent ? p.accent : p.jade}>
-          {(leftMs / 1000).toFixed(1)}s
-        </T>
+        <Row style={{ gap: 8 }}>
+          <B
+            kind={autoNext ? "jade" : "ghost"}
+            icon="zap"
+            title={autoNext ? "Tự tiếp" : "Dừng"}
+            on={() => setAutoNext(!autoNext)}
+          />
+          <T bold size={22} color={urgent ? p.accent : p.jade}>
+            {(leftMs / 1000).toFixed(1)}s
+          </T>
+        </Row>
       </Row>
       <Bar value={leftMs / (limitSec * 1000)} />
 

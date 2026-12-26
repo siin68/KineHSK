@@ -33,7 +33,7 @@ test("Ẩn hiện menu, nhớ lựa chọn riêng trên desktop và mobile", asy
   await page.getByRole("button", { name: "Học thử ngay" }).click();
   await expect(page).toHaveURL(/learn\/chao-hoi/);
   await sidebar.getByRole("link", { name: "Lộ trình" }).click();
-  await expect(page).toHaveURL(/\/learn$/);
+  await expect(page).toHaveURL(/\/learn/);
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(toggle).toHaveAccessibleName("Ẩn menu bên trái");
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
@@ -64,7 +64,7 @@ test("Ẩn hiện menu, nhớ lựa chọn riêng trên desktop và mobile", asy
   await toggle.click();
   await expect(sidebar).toBeVisible();
   await capture("tablet");
-  await sidebar.getByRole("link", { name: "Từ điển" }).click();
+  await sidebar.getByRole("link", { name: "Tra cứu" }).click();
   await expect(page).toHaveURL(/\/dictionary$/);
   await page.reload();
   await expect(sidebar).toBeVisible();

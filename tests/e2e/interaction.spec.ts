@@ -84,8 +84,10 @@ test("Thao tác trên thẻ từ, nút nhấn và chế độ giảm chuyển đ
   await expect(page.locator("html")).toHaveClass(/light/);
   await capture(page, "exercise-desktop");
   await page.goto("/dashboard");
-  await expect(page.locator(".dashboard .tiles")).toBeVisible();
+  await expect(page.locator(".dashboard .banner")).toBeVisible();
   await capture(page, "dashboard-desktop");
+  await page.goto("/practice");
+  await expect(page.getByRole("heading", { name: "Ôn & Luyện" })).toBeVisible();
   await page.goto("/vocabulary");
   const first = page.locator(".word-row").first();
   await expect(first).toBeVisible();

@@ -1,16 +1,21 @@
 import greatWallImg from "../../generated/great-wall.webp";
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ImageBackground, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "@expo/vector-icons/Feather";
-import { catalog, nextLesson, tracks } from "../types/model";
+import {
+  catalog,
+  nextLesson,
+  tracks,
+  unifiedStages,
+  unlocked,
+} from "../types/model";
 import { useApp } from "../state/app-context";
-import { GameBanner } from "../components/game-banner";
 import {
   B,
   Bar,
-  Bubble,
   Card,
+  Chips,
   Head,
   Item,
   Page,
@@ -19,31 +24,9 @@ import {
   T,
   Tap,
   Wait,
-  type Glyph,
 } from "../components/ui";
 
-function Shortcut({
-  icon,
-  label,
-  action,
-  kind,
-}: {
-  icon: Glyph;
-  label: string;
-  kind: number;
-  action: () => void;
-}) {
-  return (
-    <Tap style={{ flex: 1 }} onPress={action}>
-      <View style={{ gap: 6, alignItems: "center" }}>
-        <Bubble kind={kind} icon={icon} />
-        <T bold center size={13}>
-          {label}
-        </T>
-      </View>
-    </Tap>
-  );
-}
+const ALL_LABEL = "1 lộ trình";
 
 export function HomeScreen() {
   const {
@@ -53,7 +36,7 @@ export function HomeScreen() {
     offline,
     settings,
     go,
-    selectRoadTrack,
+    roadTrack,
     refresh,
     error,
   } = useApp();
@@ -72,11 +55,31 @@ export function HomeScreen() {
   const goal = Math.max(1, settings?.dailyGoalMinutes || 15);
   const progress = today ? Math.round(today.seconds / 60) : 0;
 
+  const [filter, setFilter] = useState<string>(roadTrack || "all");
+  const stages = useMemo(() => unifiedStages(), []);
+  const defaultStageKey = useMemo(() => {
+    const firstOpen = stages.find((st) =>
+      st.items.some((l) => !unlocked(s, l.slug)),
+    );
+    return (firstOpen ?? stages[0])?.key ?? "";
+  }, [stages, s]);
+  const [expandedKey, setExpandedKey] = useState<string>("");
+
+  useEffect(() => {
+    if (roadTrack) setFilter(roadTrack);
+  }, [roadTrack]);
+
+  const chipItems = [ALL_LABEL, ...Object.values(tracks)];
+  const activeChip = filter === "all" ? ALL_LABEL : tracks[filter] || ALL_LABEL;
+  const activeKey = expandedKey || defaultStageKey;
+  const doneCount = catalog.filter((l) => unlocked(s, l.slug)).length;
+  const weakCount = (s?.weak?.speech || 0) + (s?.weak?.typing || 0);
+
   return (
     <Page refresh={!offline}>
       <Row style={{ justifyContent: "space-between" }}>
         <View style={{ flex: 1 }}>
-          <T bold size={25} lines={1}>
+          <T bold size={23} lines={1}>
             {offline
               ? "Học mọi lúc"
               : "Chào " +
@@ -87,28 +90,30 @@ export function HomeScreen() {
           </T>
           <Sub>
             {offline
-              ? "Bài học và âm thanh đã sẵn sàng."
-              : "Hôm nay mình học gì nhỉ?"}
+              ? `${catalog.length} bài & âm thanh sẵn trên máy`
+              : `${progress}/${goal} phút mục tiêu hôm nay`}
           </Sub>
         </View>
         {s && (
-          <Tap onPress={() => go({ page: "progress" })}>
+          <Tap onPress={() => go({ page: "profile" }, true)}>
             <Row
               style={{
                 backgroundColor: p.sand,
-                padding: 11,
+                paddingHorizontal: 12,
+                paddingVertical: 9,
                 borderRadius: 21,
                 gap: 5,
               }}
             >
-              <Icon size={17} name="zap" color={p.gold} />
-              <T color={p.gold} bold size={14}>
+              <Icon size={16} name="zap" color={p.gold} />
+              <T color={p.gold} bold size={13}>
                 {s.streak} ngày
               </T>
             </Row>
           </Tap>
         )}
       </Row>
+
       <ImageBackground
         source={greatWallImg}
         imageStyle={{ borderRadius: 25 }}
@@ -119,26 +124,26 @@ export function HomeScreen() {
           start={{ x: 0, y: 0.55 }}
           end={{ x: 1, y: 0.16 }}
           style={{
-            padding: 21,
-            gap: 9,
-            minHeight: 204,
+            padding: 20,
+            gap: 8,
+            minHeight: 192,
             justifyContent: "center",
           }}
         >
           <T size={12} color="#FFDF9E" bold style={{ letterSpacing: 1.8 }}>
-            {current ? "ĐANG HỌC" : "GỢI Ý HÔM NAY"}
+            {current ? "ĐANG HỌC" : "BÀI TIẾP THEO"}
           </T>
-          <T size={24} color="white" bold style={{ width: "85%" }}>
+          <T size={23} color="white" bold style={{ width: "86%" }}>
             {current?.lesson.title || next.title}
           </T>
-          <T color="#FFF7ED" size={14} style={{ width: "83%" }}>
+          <T color="#FFF7ED" size={14} style={{ width: "84%" }}>
             {current
               ? "Quay lại đúng câu bạn vừa dừng."
-              : tracks[next.track] + "  ·  " + next.words.length + " từ mới"}
+              : tracks[next.track] + " · " + next.words.length + " từ mới"}
           </T>
-          <View style={{ alignSelf: "flex-start", marginTop: 7 }}>
+          <View style={{ alignSelf: "flex-start", marginTop: 6 }}>
             <B
-              title={current ? "Học tiếp" : "Vào bài học"}
+              title={current ? "Tiếp tục học" : "Vào bài học"}
               icon="play"
               on={() =>
                 go(
@@ -151,190 +156,243 @@ export function HomeScreen() {
           </View>
         </LinearGradient>
       </ImageBackground>
-      {s ? (
-        <Tap onPress={() => go({ page: "progress" })}>
-          <Card style={{ gap: 10, paddingVertical: 15 }}>
-            <Row>
-              <Icon name="target" color={p.jade} size={19} />
-              <T bold style={{ flex: 1 }}>
-                Mục tiêu hôm nay
-              </T>
-              <T color={p.jade} bold>
-                {progress} / {goal} phút
-              </T>
-            </Row>
-            <Bar value={progress / goal} />
-          </Card>
-        </Tap>
-      ) : (
-        !offline && <Wait error={error || undefined} reload={refresh} />
+
+      {!s && !offline && <Wait error={error || undefined} reload={refresh} />}
+
+      {!offline && s && (s.due > 0 || weakCount > 0) && (
+        <Item
+          icon={s.due > 0 ? "layers" : "mic"}
+          kind={0}
+          title={
+            s.due > 0
+              ? `Ôn ${s.due} thẻ đến hạn hôm nay`
+              : `Vá ${weakCount} lỗi nhanh (1 phút)`
+          }
+          sub={
+            s.due > 0 && weakCount > 0
+              ? `Còn ${weakCount} từ cần sửa âm / gõ lại`
+              : s.due > 0
+                ? "Nhắc đúng lúc sắp quên theo lịch FSRS"
+                : "Ôn nhanh từ vừa đọc sai thanh hoặc gõ nhầm"
+          }
+          on={() =>
+            go(
+              s.due > 0
+                ? { page: "review" }
+                : {
+                    page: "books",
+                    arg: (s.weak?.speech || 0) > 0 ? "Sai âm" : "Gõ sai",
+                  },
+            )
+          }
+        />
       )}
-      {offline ? (
-        <Card>
-          <T bold>Bộ bài có sẵn</T>
-          <Sub>
-            Bạn có thể xem từ, lật thẻ và nghe mẫu trong {catalog.length} bài.
-            Lượt học ngoại tuyến không tính điểm.
-          </Sub>
-          <B title="Chọn bài học" on={() => go({ page: "road" }, true)} />
-          <B
-            kind="jade"
-            icon="headphones"
-            title="Luyện phân biệt âm & thanh"
-            on={() => go({ page: "contrast" })}
-          />
-          <B
-            kind="outline"
-            icon="radio"
-            title="Nghe rảnh tay & Nhại theo"
-            on={() => go({ page: "shadowing" })}
-          />
-          <B
-            kind="soft"
-            icon="zap"
-            title="Phản xạ giao tiếp 5 giây"
-            on={() => go({ page: "reflex" })}
-          />
-        </Card>
-      ) : (
-        <>
-          <Row style={{ gap: 3 }}>
-            <Shortcut
-              icon="layers"
-              kind={0}
-              label={s?.due ? "Ôn " + s.due + " thẻ" : "Ôn tập"}
-              action={() => go({ page: "review" })}
-            />
-            <Shortcut
-              icon="mic"
-              kind={1}
-              label="Luyện nói"
-              action={() =>
-                go({ page: "web", id: "/practice/speaking", arg: "Luyện nói" })
-              }
-            />
-            <Shortcut
-              icon="edit-3"
-              kind={2}
-              label="Luyện viết"
-              action={() =>
-                go({ page: "web", id: "/practice/writing", arg: "Luyện viết" })
-              }
-            />
-            <Shortcut
-              icon="heart"
-              kind={0}
-              label="Sổ tay"
-              action={() => go({ page: "books" })}
-            />
-          </Row>
-          <Row>
-            <Tap style={{ flex: 1 }} onPress={() => go({ page: "reflex" })}>
-              <Card style={{ padding: 13, gap: 6 }}>
-                <Row style={{ gap: 8 }}>
-                  <Icon name="zap" size={18} color={p.gold} />
-                  <T bold size={14}>
-                    Phản xạ 5 giây
-                  </T>
-                </Row>
-                <Sub>Nghe hiểu nhanh</Sub>
-              </Card>
-            </Tap>
-            <Tap style={{ flex: 1 }} onPress={() => go({ page: "reader" })}>
-              <Card style={{ padding: 13, gap: 6 }}>
-                <Row style={{ gap: 8 }}>
-                  <Icon name="book-open" size={18} color={p.jade} />
-                  <T bold size={14}>
-                    Phòng Đọc
-                  </T>
-                </Row>
-                <Sub>Dán tin nhắn 122k từ</Sub>
-              </Card>
-            </Tap>
-          </Row>
-          <GameBanner />
-          {s?.weak && s.weak.speech + s.weak.typing > 0 && (
-            <Item
-              icon="mic"
-              kind={0}
-              title="Vá lỗi nhanh (1 phút)"
-              sub={[
-                s.weak.speech > 0 ? s.weak.speech + " từ cần sửa âm" : "",
-                s.weak.typing > 0 ? s.weak.typing + " từ hay gõ nhầm" : "",
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-              on={() =>
-                go({
-                  page: "books",
-                  arg: s.weak!.speech > 0 ? "Sai âm" : "Gõ sai",
-                })
-              }
-            />
-          )}
-          {settings && settings.onboarding < 4 && (
-            <Item
-              icon="compass"
-              title="Cá nhân hóa lộ trình"
-              sub="Mục tiêu, thời gian và đầu vào"
-              on={() => go({ page: "goals" })}
-              kind={1}
-            />
-          )}
-        </>
+
+      {!offline && settings && settings.onboarding < 4 && (
+        <Item
+          icon="compass"
+          title="Cá nhân hóa lộ trình"
+          sub="Mục tiêu, thời gian và đánh giá đầu vào"
+          on={() => go({ page: "goals" })}
+          kind={1}
+        />
       )}
+
       <Head
         extra={
-          <Tap
-            onPress={() => {
-              selectRoadTrack("all");
-              go({ page: "road" }, true);
-            }}
-          >
-            <T bold size={14} color={p.accent}>
-              1 lộ trình →
-            </T>
-          </Tap>
+          <T bold size={14} color={p.jade}>
+            {doneCount}/{catalog.length} bài
+          </T>
         }
       >
-        Khám phá chủ đề
+        Lộ trình của bạn
       </Head>
-      <Row wrap>
-        {Object.entries(tracks)
-          .slice(0, 4)
-          .map(([key, label], i) => (
-            <Tap
-              key={key}
-              style={{ width: "48%" }}
-              onPress={() => {
-                selectRoadTrack(key);
-                go({ page: "road" }, true);
+      <Bar value={doneCount / Math.max(1, catalog.length)} />
+
+      <Chips
+        active={activeChip}
+        items={chipItems}
+        on={(label) => {
+          if (label === ALL_LABEL) {
+            setFilter("all");
+            return;
+          }
+          const found = Object.keys(tracks).find((k) => tracks[k] === label);
+          if (found) setFilter(found);
+        }}
+      />
+
+      {filter === "all" ? (
+        stages.map((stage, idx) => {
+          const completedInStage = stage.items.filter((l) =>
+            unlocked(s, l.slug),
+          ).length;
+          const stageDone = completedInStage === stage.items.length;
+          const isOpen = activeKey === stage.key;
+          const nextInStage =
+            stage.items.find((l) => !unlocked(s, l.slug)) ?? stage.items[0];
+          return (
+            <Card
+              key={stage.key}
+              style={{
+                gap: isOpen ? 10 : 0,
+                borderColor: isOpen ? p.jade : p.line,
               }}
             >
-              <Card style={{ padding: 13 }}>
-                <Row>
-                  <Icon
-                    name={
-                      (
-                        [
-                          "message-circle",
-                          "award",
-                          "briefcase",
-                          "tool",
-                        ] as Glyph[]
-                      )[i]
-                    }
-                    color={i % 2 ? p.jade : p.accent}
-                    size={19}
-                  />
-                  <T bold size={14}>
-                    {label}
-                  </T>
+              <Tap
+                onPress={() => setExpandedKey(isOpen ? "__none__" : stage.key)}
+              >
+                <Row style={{ justifyContent: "space-between" }}>
+                  <View style={{ flex: 1 }}>
+                    <T size={12} bold color={stageDone ? p.jade : p.muted}>
+                      CHẶNG {idx + 1} · {stage.phase.toUpperCase()}
+                    </T>
+                    <T bold size={17}>
+                      {stage.title}
+                    </T>
+                  </View>
+                  <Row style={{ gap: 6 }}>
+                    <T bold color={stageDone ? p.jade : p.muted}>
+                      {completedInStage}/{stage.items.length}
+                    </T>
+                    <Icon
+                      name={isOpen ? "chevron-up" : "chevron-down"}
+                      size={18}
+                      color={p.muted}
+                    />
+                  </Row>
                 </Row>
-              </Card>
-            </Tap>
-          ))}
-      </Row>
+              </Tap>
+
+              {isOpen && (
+                <>
+                  {stage.items.map((l) => {
+                    const isDone = !!s?.done.includes(l.slug);
+                    const isAdv = !isDone && !!s?.advanced.includes(l.slug);
+                    return (
+                      <Tap
+                        key={l.slug}
+                        onPress={() => go({ page: "lesson", id: l.slug })}
+                      >
+                        <Row
+                          style={{
+                            padding: 11,
+                            borderRadius: 14,
+                            backgroundColor: p.bg,
+                            borderColor: p.line,
+                            borderWidth: 1,
+                          }}
+                        >
+                          <View
+                            style={{
+                              width: 30,
+                              height: 30,
+                              borderRadius: 15,
+                              backgroundColor:
+                                isDone || isAdv ? p.mint : p.wash,
+                              alignItems: "center",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <T
+                              bold
+                              size={13}
+                              color={isDone || isAdv ? p.jade : p.accent}
+                            >
+                              {isDone ? "✓" : isAdv ? "»" : "•"}
+                            </T>
+                          </View>
+                          <View style={{ flex: 1 }}>
+                            <T bold size={15}>
+                              {l.title}
+                            </T>
+                            <Sub>
+                              {l.words.length} từ
+                              {isDone
+                                ? " · Hoàn thành"
+                                : isAdv
+                                  ? " · Đã vượt"
+                                  : ""}
+                            </Sub>
+                          </View>
+                          <Icon
+                            name="chevron-right"
+                            size={18}
+                            color={p.muted}
+                          />
+                        </Row>
+                      </Tap>
+                    );
+                  })}
+
+                  <Row>
+                    <B
+                      flex={1}
+                      kind="jade"
+                      title={
+                        stageDone ? "Ôn lại chặng" : "Mở · " + nextInStage.title
+                      }
+                      icon="play"
+                      on={() => go({ page: "lesson", id: nextInStage.slug })}
+                    />
+                    {!offline && !stageDone && stage.canAdvance && (
+                      <B
+                        kind="outline"
+                        icon="fast-forward"
+                        title="Học vượt"
+                        on={() => go({ page: "advance", id: nextInStage.slug })}
+                      />
+                    )}
+                  </Row>
+                </>
+              )}
+            </Card>
+          );
+        })
+      ) : (
+        <>
+          {catalog
+            .filter((x) => x.track === filter)
+            .map((l, i) => {
+              const done = unlocked(s, l.slug);
+              return (
+                <Tap
+                  key={l.slug}
+                  onPress={() => go({ page: "lesson", id: l.slug })}
+                >
+                  <Card style={{ gap: 8, padding: 14 }}>
+                    <Row>
+                      <View
+                        style={{
+                          backgroundColor: done ? p.mint : p.wash,
+                          borderRadius: 20,
+                          height: 38,
+                          width: 38,
+                          justifyContent: "center",
+                        }}
+                      >
+                        <T bold center color={done ? p.jade : p.accent}>
+                          {done ? "✓" : String(i + 1).padStart(2, "0")}
+                        </T>
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <T size={12} color={p.jade} bold>
+                          {l.level ? "HSK " + l.level : tracks[filter]} ·{" "}
+                          {l.words.length} từ{done ? " · Đã học" : ""}
+                        </T>
+                        <T bold size={17}>
+                          {l.title}
+                        </T>
+                      </View>
+                      <Icon name="chevron-right" size={19} color={p.muted} />
+                    </Row>
+                    <Sub>{l.objective}</Sub>
+                  </Card>
+                </Tap>
+              );
+            })}
+        </>
+      )}
     </Page>
   );
 }

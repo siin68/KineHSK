@@ -23,6 +23,7 @@ import { stagesFor, stepFor, hskLevels, unifiedRoadmap } from "@/lib/stages";
 import styles from "./stages.module.css";
 import { StageLink, StagePicker } from "./stage-picker";
 import { Heading, Empty } from "@/components/common";
+import { StudyTabs } from "@/components/section-tabs";
 import { Progress } from "@/components/ui/progress";
 const symbols = {
   pinyin: AudioLines,
@@ -121,6 +122,7 @@ export default async function Learn({
           Đánh giá đầu vào
         </Link>
       </Heading>
+      <StudyTabs active={isAll ? "all" : "tracks"} />
       <StagePicker>
         <nav className="rail track-list" aria-label="Chủ đề học">
           <StageLink
@@ -211,93 +213,145 @@ export default async function Learn({
           </nav>
         )}
         {isAll ? (
-          <div className="stack">
-            <section className="panel stack">
-              <div className="between">
-                <div>
-                  <h2>1 lộ trình liền mạch từ gốc đến ứng dụng</h2>
-                  <small>
-                    Đi tuần tự Phát âm → Chữ Hán → HSK 1–9 → Đời sống → Văn
-                    phòng → Nhà máy. Chặng nào thấy dễ có thể bấm Vượt chặng để
-                    kiểm tra tích lũy kỹ (tối đa 2 lỗi).
-                  </small>
-                </div>
-                <strong>
-                  {all.filter((l) => passed.has(l.id)).length} / {all.length}{" "}
-                  bài
-                </strong>
-              </div>
-              <Progress
-                aria-label="Tiến độ toàn lộ trình"
-                value={
-                  (100 * all.filter((l) => passed.has(l.id)).length) /
-                  Math.max(1, all.length)
-                }
-              />
-            </section>
-            {fullPath.map((stage, idx) => {
-              const stageDone = stage.items.filter((l) =>
-                passed.has(l.id),
-              ).length;
-              const allDone = stageDone === stage.items.length;
-              const nextLesson =
-                stage.items.find((l) => !passed.has(l.id)) ?? stage.items[0];
-              return (
-                <section className="panel lessons" key={stage.key}>
-                  <div className="between mb-3">
+          (() => {
+            const activeIdx = Math.max(
+              0,
+              fullPath.findIndex((st) =>
+                st.items.some((l) => !passed.has(l.id)),
+              ),
+            );
+            const focusStage = fullPath[activeIdx];
+            const focusNext =
+              focusStage?.items.find((l) => !passed.has(l.id)) ??
+              focusStage?.items[0];
+            return (
+              <div className="stack">
+                <section className="panel stack">
+                  <div className="between">
                     <div>
+                      <h2>1 lộ trình liền mạch từ gốc đến ứng dụng</h2>
                       <small>
-                        Chặng {idx + 1} · {stage.phase}
+                        Phát âm → Chữ Hán → HSK 1–9 → Đời sống → Văn phòng → Nhà
+                        máy. Bấm vào từng chặng để mở danh sách bài hoặc Học
+                        vượt.
                       </small>
-                      <h3 className="row">
-                        {allDone ? <Check size={18} /> : <Route size={18} />}
-                        {stage.title}
-                      </h3>
                     </div>
                     <strong>
-                      {stageDone}/{stage.items.length} bài
+                      {all.filter((l) => passed.has(l.id)).length} /{" "}
+                      {all.length} bài
                     </strong>
                   </div>
-                  <div className="between mb-4">
-                    <Link className="btn" href={"/learn/" + nextLesson.slug}>
-                      {allDone
-                        ? "Ôn lại chặng"
-                        : "Học tiếp · " + nextLesson.title}{" "}
-                      <ArrowRight size={16} />
-                    </Link>
-                    {!allDone && stage.nextTitle && (
-                      <Link
-                        className="btn alt"
-                        href={"/advance/" + encodeURIComponent(nextLesson.slug)}
-                      >
-                        <ChevronsUp size={17} />
-                        Vượt {stage.title}
-                      </Link>
-                    )}
-                  </div>
-                  <div className="rail">
-                    {stage.items.map((l) => {
-                      const lp = progress.find((x) => x.lessonId === l.id);
-                      return (
-                        <Link
-                          key={l.id}
-                          href={"/learn/" + l.slug}
-                          className={passed.has(l.id) ? "active" : ""}
-                        >
-                          {lp?.completedAt
-                            ? "✓ "
-                            : lp?.status === "ADVANCED"
-                              ? "≫ "
-                              : ""}
-                          {l.title}
+                  <Progress
+                    aria-label="Tiến độ toàn lộ trình"
+                    value={
+                      (100 * all.filter((l) => passed.has(l.id)).length) /
+                      Math.max(1, all.length)
+                    }
+                  />
+                  {focusStage && focusNext && (
+                    <div className={styles.advance}>
+                      <div>
+                        <b>
+                          Đang ở Chặng {activeIdx + 1} · {focusStage.title}
+                        </b>
+                        <p>Bài tiếp theo: {focusNext.title}</p>
+                      </div>
+                      <div className="row">
+                        <Link className="btn" href={"/learn/" + focusNext.slug}>
+                          Học tiếp <ArrowRight size={16} />
                         </Link>
-                      );
-                    })}
-                  </div>
+                        {focusStage.nextTitle && (
+                          <Link
+                            className="btn alt"
+                            href={
+                              "/advance/" + encodeURIComponent(focusNext.slug)
+                            }
+                          >
+                            <ChevronsUp size={17} />
+                            Học vượt
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </section>
-              );
-            })}
-          </div>
+                <div className="panel lessons">
+                  {fullPath.map((stage, idx) => {
+                    const stageDone = stage.items.filter((l) =>
+                      passed.has(l.id),
+                    ).length;
+                    const allDone = stageDone === stage.items.length;
+                    const nextLesson =
+                      stage.items.find((l) => !passed.has(l.id)) ??
+                      stage.items[0];
+                    return (
+                      <details key={stage.key} open={idx === activeIdx}>
+                        <summary>
+                          <span
+                            className={allDone ? "number completed" : "number"}
+                          >
+                            {allDone ? <Check /> : idx + 1}
+                          </span>
+                          <span className="grow">
+                            {stage.title}{" "}
+                            <small>
+                              · {stage.phase} · {stageDone}/{stage.items.length}{" "}
+                              bài
+                            </small>
+                          </span>
+                          <ChevronDown size={18} />
+                        </summary>
+                        <div className="stack pb-4">
+                          <div className="rail">
+                            {stage.items.map((l) => {
+                              const lp = progress.find(
+                                (x) => x.lessonId === l.id,
+                              );
+                              return (
+                                <Link
+                                  key={l.id}
+                                  href={"/learn/" + l.slug}
+                                  className={passed.has(l.id) ? "active" : ""}
+                                >
+                                  {lp?.completedAt
+                                    ? "✓ "
+                                    : lp?.status === "ADVANCED"
+                                      ? "≫ "
+                                      : ""}
+                                  {l.title}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                          {!allDone && stage.nextTitle && idx !== activeIdx && (
+                            <div className="between">
+                              <Link
+                                className="textlink"
+                                href={"/learn/" + nextLesson.slug}
+                              >
+                                Mở bài {nextLesson.title}{" "}
+                                <ArrowRight size={15} />
+                              </Link>
+                              <Link
+                                className="textlink"
+                                href={
+                                  "/advance/" +
+                                  encodeURIComponent(nextLesson.slug)
+                                }
+                              >
+                                <ChevronsUp size={16} />
+                                Vượt {stage.title}
+                              </Link>
+                            </div>
+                          )}
+                        </div>
+                      </details>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()
         ) : legacy && isHSK ? (
           <Legacy
             userId={u.id}

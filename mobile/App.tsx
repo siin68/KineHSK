@@ -65,11 +65,11 @@ const names: Record<Route["page"], string> = {
   home: "KineHSK",
   road: "Lộ trình",
   lesson: "Bài học",
-  practice: "Thực hành",
-  search: "Tra từ",
+  practice: "Ôn & Luyện",
+  search: "Tra cứu",
   review: "Ôn tập",
   game: "Thắp đèn Pinyin",
-  profile: "Cá nhân",
+  profile: "Tôi",
   quiz: "Làm bài",
   books: "Sổ tay",
   progress: "Tiến độ",
@@ -85,22 +85,21 @@ const names: Record<Route["page"], string> = {
 };
 
 const tabs: [TabPage, string, Glyph][] = [
-  ["home", "Hôm nay", "home"],
-  ["road", "Lộ trình", "map"],
-  ["search", "Tra từ", "search"],
-  ["practice", "Luyện tập", "headphones"],
-  ["profile", "Cá nhân", "user"],
+  ["home", "Học", "compass"],
+  ["practice", "Ôn & Luyện", "layers"],
+  ["search", "Tra cứu", "search"],
+  ["profile", "Tôi", "user"],
 ];
 
 const tabScreens: Record<TabPage, React.ComponentType> = {
   home: HomeScreen,
-  road: RoadScreen,
-  search: DictionaryScreen,
   practice: PracticeScreen,
+  search: DictionaryScreen,
   profile: ProfileScreen,
 };
 
 const stackScreens: Record<StackPage, React.ComponentType> = {
+  road: RoadScreen,
   lesson: LessonScreen,
   review: ReviewScreen,
   game: GameScreen,
@@ -134,6 +133,7 @@ function Layout({
   const {
     p,
     user,
+    stats,
     offline,
     route,
     back,
@@ -189,13 +189,6 @@ function Layout({
               <Bubble icon="x" kind={3} label="Đóng trang web" on={leaveWeb} />
             ) : busy ? (
               <ActivityIndicator color={p.accent} />
-            ) : onTab && user ? (
-              <Bubble
-                label="Mở sổ tay"
-                icon="bookmark"
-                kind={3}
-                on={() => go({ page: "books" })}
-              />
             ) : null}
             <Bubble
               label="Đổi giao diện"
@@ -265,6 +258,7 @@ function Layout({
             {tabs.map(([page, title, icon]) => {
               const selected = route.page === page;
               const color = selected ? p.accent : p.muted;
+              const dueCount = page === "practice" ? stats?.due || 0 : 0;
               return (
                 <Tap
                   key={page}
@@ -274,8 +268,8 @@ function Layout({
                   <View style={{ alignItems: "center", gap: 3 }}>
                     <View
                       style={{
-                        width: 51,
-                        height: 31,
+                        width: 56,
+                        height: 32,
                         alignItems: "center",
                         justifyContent: "center",
                         borderRadius: 20,
@@ -283,6 +277,26 @@ function Layout({
                       }}
                     >
                       <Icon size={20} name={icon} color={color} />
+                      {dueCount > 0 && (
+                        <View
+                          style={{
+                            position: "absolute",
+                            top: -2,
+                            right: 4,
+                            minWidth: 18,
+                            height: 18,
+                            paddingHorizontal: 4,
+                            borderRadius: 9,
+                            backgroundColor: p.accent,
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <T size={10} bold color="white">
+                            {dueCount > 99 ? "99+" : dueCount}
+                          </T>
+                        </View>
+                      )}
                     </View>
                     <T size={11} bold={selected} color={color}>
                       {title}

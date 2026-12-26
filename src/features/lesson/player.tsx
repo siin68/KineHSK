@@ -1,5 +1,12 @@
 "use client";
-import { useState, useRef, useEffect, useCallback } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useEffectEvent,
+  useCallback,
+  useSyncExternalStore,
+} from "react";
 import { create } from "zustand";
 import { useRouter } from "next/navigation";
 import {
@@ -13,6 +20,7 @@ import {
   SkipForward,
   X,
   XCircle,
+  Zap,
 } from "lucide-react";
 import type { advanceLink } from "@/lib/stages";
 import { api, ApiError, message } from "@/lib/client";
@@ -31,14 +39,37 @@ import type { SessionView } from "@/server/services/attempts";
 const useTemporary = create<{ busy: boolean; set: (busy: boolean) => void }>(
   (set) => ({ busy: false, set: (busy) => set({ busy }) }),
 );
+function subscribeFastFlow(cb: () => void) {
+  window.addEventListener("kine-fast-flow", cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener("kine-fast-flow", cb);
+    window.removeEventListener("storage", cb);
+  };
+}
+function readFastFlow() {
+  try {
+    return localStorage.getItem("kine-fast-flow") === "1";
+  } catch {
+    return false;
+  }
+}
+function toggleFastFlow(current: boolean) {
+  try {
+    localStorage.setItem("kine-fast-flow", current ? "0" : "1");
+  } catch {}
+  window.dispatchEvent(new Event("kine-fast-flow"));
+}
 function Input({
   q,
   value,
   change,
+  onEnter,
 }: {
   q: Prompt;
   value: string | string[];
   change: (a: string | string[]) => void;
+  onEnter?: () => void;
 }) {
   const list = Array.isArray(value) ? value : [];
   if (q.type === "typing")
@@ -48,6 +79,12 @@ function Input({
         aria-label="Câu trả lời"
         value={value}
         onChange={(e) => change(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            onEnter?.();
+          }
+        }}
       />
     );
   if (q.type === "order")
@@ -132,6 +169,11 @@ export function Player({
     [retrying, retry] = useState(false),
     [noAudio, setAudio] = useState(false),
     [conflict, setConflict] = useState(false);
+  const fastFlow = useSyncExternalStore(
+    subscribeFastFlow,
+    readFastFlow,
+    () => false,
+  );
   const [remaining, time] = useState(
     Math.max(0, Math.ceil(((data.deadline ?? data.now) - data.now) / 1000)),
   );
@@ -316,6 +358,12 @@ export function Player({
     try {
       sessionStorage.setItem(draftKey, JSON.stringify(next));
     } catch {}
+    const singleChoice =
+      q.type !== "typing" && q.type !== "order" && q.type !== "match";
+    if (fastFlow && !exam && singleChoice) {
+      void submit({ type: q.type, value: next });
+      return;
+    }
     if (!exam || q.type === "typing") return;
     if (
       Array.isArray(next) &&
@@ -325,27 +373,117 @@ export function Player({
       return;
     void submit({ type: q.type, value: next });
   }
-  async function step(index: number, nextFlags = flags) {
-    set(true);
-    fail("");
-    try {
-      await api(base + "/progress", { cursor: index, flags: nextFlags }, "PUT");
-      mark(nextFlags);
-      if (index !== cursor) {
-        move(index);
-        const a = items[index].selected;
-        choose(a && "value" in a ? a.value : "");
-        retry(false);
-        setAudio(false);
-        requestId.current = "";
+  const step = useCallback(
+    async (index: number, nextFlags = flags) => {
+      set(true);
+      fail("");
+      try {
+        await api(
+          base + "/progress",
+          { cursor: index, flags: nextFlags },
+          "PUT",
+        );
+        mark(nextFlags);
+        if (index !== cursor) {
+          move(index);
+          const a = items[index].selected;
+          choose(a && "value" in a ? a.value : "");
+          retry(false);
+          setAudio(false);
+          requestId.current = "";
+        }
+      } catch (e) {
+        fail(message(e));
+      } finally {
+        set(false);
       }
-    } catch (e) {
-      fail(message(e));
-    } finally {
-      set(false);
-    }
-  }
+    },
+    [base, cursor, flags, items, set],
+  );
+  useEffect(() => {
+    if (!fastFlow || exam || busy || conflict || feedback?.correct !== true)
+      return;
+    const timer = window.setTimeout(() => {
+      if (cursor === items.length - 1) void finish();
+      else void step(cursor + 1);
+    }, 850);
+    return () => window.clearTimeout(timer);
+  }, [
+    fastFlow,
+    exam,
+    busy,
+    conflict,
+    feedback,
+    cursor,
+    items.length,
+    finish,
+    step,
+  ]);
   const answered = items.filter((x) => x.answered).length;
+  const onShortcut = useEffectEvent((e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || busy || conflict)
+      return;
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
+    )
+      return;
+    if (document.querySelector('[role="dialog"]')) return;
+    if ((e.key === "r" || e.key === "R") && q.type === "audio") {
+      const audioBtn = document.querySelector<HTMLButtonElement>(
+        ".task .audio button",
+      );
+      if (audioBtn) {
+        e.preventDefault();
+        audioBtn.click();
+      }
+      return;
+    }
+    if (
+      !feedback &&
+      q.type !== "typing" &&
+      q.type !== "order" &&
+      q.type !== "match"
+    ) {
+      const choices =
+        "options" in q
+          ? q.options
+          : [
+              { id: "ok", label: "Tự làm được" },
+              { id: "again", label: "Cần luyện thêm" },
+            ];
+      let pickedIndex = -1;
+      if (/^[1-9]$/.test(e.key)) pickedIndex = Number(e.key) - 1;
+      else if (/^[a-dA-D]$/.test(e.key))
+        pickedIndex = e.key.toLowerCase().charCodeAt(0) - 97;
+      if (pickedIndex >= 0 && pickedIndex < choices.length) {
+        e.preventDefault();
+        change(choices[pickedIndex].id);
+        return;
+      }
+    }
+    if (e.key === "Enter" && !target?.closest("button, a")) {
+      if (feedback || (exam && saved)) {
+        e.preventDefault();
+        if (cursor === items.length - 1) void finish();
+        else void step(cursor + 1);
+      } else if (
+        valid &&
+        (!exam || (!saved && (q.type === "typing" || !!failed)))
+      ) {
+        e.preventDefault();
+        void submit({ type: q.type, value });
+      }
+    }
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
   return (
     <main className="focus">
       <header className={advance ? "with-advance" : ""}>
@@ -440,9 +578,38 @@ export function Player({
           )}
         </TaskCard>
         {!feedback && (
-          <fieldset className="min-w-0" disabled={busy}>
-            <Input q={q} value={value} change={change} />
-          </fieldset>
+          <>
+            {!exam &&
+              q.type !== "typing" &&
+              q.type !== "order" &&
+              q.type !== "match" && (
+                <div className="between">
+                  <small>
+                    {fastFlow
+                      ? "Chọn là chấm ngay · tự qua câu khi đúng"
+                      : "Phím nhanh: 1–4 chọn · Enter kiểm tra"}
+                  </small>
+                  <button
+                    type="button"
+                    className="choice"
+                    aria-pressed={fastFlow}
+                    onClick={() => toggleFastFlow(fastFlow)}
+                  >
+                    <Zap size={15} /> Học nhanh 1 chạm
+                  </button>
+                </div>
+              )}
+            <fieldset className="min-w-0" disabled={busy}>
+              <Input
+                q={q}
+                value={value}
+                change={change}
+                onEnter={() => {
+                  if (!busy && valid) void submit({ type: q.type, value });
+                }}
+              />
+            </fieldset>
+          </>
         )}
         {exam && (
           <div className="between exam-tools">

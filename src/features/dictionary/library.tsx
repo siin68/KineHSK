@@ -3,6 +3,7 @@ import { db } from "@/server/repositories/db";
 import { search } from "@/server/services/catalog";
 import { WordBrowser } from "./browser";
 import { Heading } from "@/components/common";
+import { LookupTabs } from "@/components/section-tabs";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 export async function Library({
@@ -42,6 +43,9 @@ export async function Library({
           <Heart size={18} /> Yêu thích · {saved.length}
         </Link>
       </Heading>
+      <LookupTabs
+        active={path === "/dictionary" ? "dictionary" : "vocabulary"}
+      />
       <WordBrowser
         path={path}
         filters={filters}

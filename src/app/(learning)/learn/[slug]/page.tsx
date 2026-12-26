@@ -89,58 +89,8 @@ export default async function Detail({
           )}
         </div>
       </header>
-      <nav className={styles.steps} aria-label="Trình tự học trong bài">
-        <a href="#step-cards" className={styles.step}>
-          <span>1</span> Học thẻ từ
-        </a>
-        {memoryWords(item).length > 0 && (
-          <Link href={"/memory/" + item.slug} className={styles.step}>
-            <span>2</span> Nhớ từ, nói câu
-          </Link>
-        )}
-        <a href="#step-reading" className={styles.step}>
-          <span>{memoryWords(item).length > 0 ? "3" : "2"}</span> Mẫu câu & đọc
-        </a>
-        <a href="#step-practice" className={styles.step}>
-          <span>{memoryWords(item).length > 0 ? "4" : "3"}</span> Làm bài tập
-        </a>
-      </nav>
       <div className="split">
         <div className="stack">
-          {memoryWords(item).length > 0 && (
-            <Link href={"/memory/" + item.slug} className={memory.invite}>
-              <span>
-                <Speech size={24} />
-              </span>
-              <div>
-                <b>Nhớ từ, nói câu</b>
-                <small>Nghe mẫu · Điền từ · Tự nói theo tình huống</small>
-              </div>
-              <ArrowRight size={20} />
-            </Link>
-          )}
-          {cards.length > 0 && (
-            <div className="panel">
-              <h3>Ôn trước khi học</h3>
-              <div className="row">
-                {cards
-                  .filter((c) => c.direction !== "SAY")
-                  .slice(0, 4)
-                  .map((c) => (
-                    <Link
-                      className="textlink"
-                      key={c.id}
-                      href={"/words/" + c.sense.id}
-                    >
-                      {c.sense.word.simplified}
-                    </Link>
-                  ))}
-                <Link className="btn alt" href="/review">
-                  Ôn ngay
-                </Link>
-              </div>
-            </div>
-          )}
           {!!item.senses.length && (
             <Recall
               key={item.id}
@@ -171,6 +121,18 @@ export default async function Detail({
               ))}
             </Recall>
           )}
+          {memoryWords(item).length > 0 && (
+            <Link href={"/memory/" + item.slug} className={memory.invite}>
+              <span>
+                <Speech size={24} />
+              </span>
+              <div>
+                <b>Nhớ từ, nói câu</b>
+                <small>Nghe mẫu · Điền từ · Tự nói theo tình huống</small>
+              </div>
+              <ArrowRight size={20} />
+            </Link>
+          )}
           {tutorEnabled() && !u.guest && (
             <Tutor
               key={slug}
@@ -195,6 +157,28 @@ export default async function Detail({
           </div>
         </div>
         <aside className="stack">
+          {cards.length > 0 && (
+            <div className="panel stack">
+              <h3>Ôn trước khi học</h3>
+              <div className="row">
+                {cards
+                  .filter((c) => c.direction !== "SAY")
+                  .slice(0, 4)
+                  .map((c) => (
+                    <Link
+                      className="textlink"
+                      key={c.id}
+                      href={"/words/" + c.sense.id}
+                    >
+                      {c.sense.word.simplified}
+                    </Link>
+                  ))}
+              </div>
+              <Link className="btn alt" href="/review">
+                Ôn ngay ({cards.length})
+              </Link>
+            </div>
+          )}
           {!!chars.length && (
             <div className="panel stack">
               <h3 className="row">

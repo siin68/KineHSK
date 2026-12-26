@@ -19,7 +19,7 @@ import {
   Wait,
 } from "../components/ui";
 
-export function ProgressScreen() {
+export function ProgressBody() {
   const { p, go } = useApp();
   const [days, set] = useState("7 ngày");
   const [gridFilter, setGridFilter] = useState("Tất cả");
@@ -82,7 +82,7 @@ export function ProgressScreen() {
   });
 
   return (
-    <Page>
+    <>
       <Chips items={["7 ngày", "30 ngày", "90 ngày"]} active={days} on={set} />
       {!s ? (
         <Wait error={result.error} reload={result.reload} />
@@ -261,6 +261,14 @@ export function ProgressScreen() {
           />
         </>
       )}
+    </>
+  );
+}
+
+export function ProgressScreen() {
+  return (
+    <Page>
+      <ProgressBody />
     </Page>
   );
 }

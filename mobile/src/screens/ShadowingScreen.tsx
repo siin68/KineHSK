@@ -38,6 +38,7 @@ export function ShadowingScreen() {
   const [pauseSec, setPauseSec] = useState(3);
   const [sleepMin, setSleepMin] = useState(0);
   const [blind, setBlind] = useState(false);
+  const [showOpts, setShowOpts] = useState(false);
 
   const runId = useRef(0);
   const playerRef = useRef<ReturnType<typeof createAudioPlayer> | undefined>(
@@ -301,26 +302,40 @@ export function ShadowingScreen() {
         </Card>
       )}
 
-      <Card>
-        <T bold>Thời gian nghỉ để bạn nhại theo</T>
-        <Chips
-          items={["2 giây", "3 giây", "5 giây"]}
-          active={pauseSec + " giây"}
-          on={(val) => setPauseSec(parseInt(val, 10))}
-        />
-        <T bold>Hẹn giờ tự tắt</T>
-        <Chips
-          items={["Không hẹn", "10 phút", "15 phút", "30 phút"]}
-          active={sleepMin ? sleepMin + " phút" : "Không hẹn"}
-          on={(val) => setSleepMin(val === "Không hẹn" ? 0 : parseInt(val, 10))}
-        />
-        <B
-          kind={blind ? "soft" : "outline"}
-          icon={blind ? "eye-off" : "eye"}
-          title={blind ? "Đang ẩn chữ (Nghe mù)" : "Bật chế độ Nghe mù"}
-          on={() => setBlind(!blind)}
-        />
-      </Card>
+      <B
+        kind="ghost"
+        icon={showOpts ? "chevron-up" : "sliders"}
+        title={
+          showOpts
+            ? "Ẩn tùy chỉnh phát"
+            : `Tùy chỉnh · Nghỉ ${pauseSec}s${sleepMin ? ` · ${sleepMin}p` : ""}${blind ? " · Nghe mù" : ""}`
+        }
+        on={() => setShowOpts(!showOpts)}
+      />
+      {showOpts && (
+        <Card>
+          <T bold>Thời gian nghỉ để bạn nhại theo</T>
+          <Chips
+            items={["2 giây", "3 giây", "5 giây"]}
+            active={pauseSec + " giây"}
+            on={(val) => setPauseSec(parseInt(val, 10))}
+          />
+          <T bold>Hẹn giờ tự tắt</T>
+          <Chips
+            items={["Không hẹn", "10 phút", "15 phút", "30 phút"]}
+            active={sleepMin ? sleepMin + " phút" : "Không hẹn"}
+            on={(val) =>
+              setSleepMin(val === "Không hẹn" ? 0 : parseInt(val, 10))
+            }
+          />
+          <B
+            kind={blind ? "soft" : "outline"}
+            icon={blind ? "eye-off" : "eye"}
+            title={blind ? "Đang ẩn chữ (Nghe mù)" : "Bật chế độ Nghe mù"}
+            on={() => setBlind(!blind)}
+          />
+        </Card>
+      )}
     </Page>
   );
 }

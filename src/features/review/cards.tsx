@@ -7,6 +7,7 @@ import type { due } from "@/server/services/reviews";
 import { Heading, Empty } from "@/components/common";
 import { api, message, ApiError } from "@/lib/client";
 import { AudioButton } from "@/features/lesson/audio";
+import { TonePinyin } from "@/features/lesson/tone-text";
 import { examplesFor } from "@/features/lesson/memory-model";
 import { Recorder } from "@/features/work/practice";
 import { local } from "@/features/lesson/local";
@@ -128,21 +129,40 @@ export function Review({
     }
   }
   const press = useEffectEvent((e: KeyboardEvent) => {
+    const target = e.target as HTMLElement | null;
     if (
       e.ctrlKey ||
       e.metaKey ||
       e.altKey ||
       e.repeat ||
-      (card?.direction === "SAY" &&
-        !!(e.target as HTMLElement).closest("audio, button")) ||
-      ["INPUT", "SELECT", "TEXTAREA"].includes(
-        (e.target as HTMLElement).tagName,
-      )
+      (card?.direction === "SAY" && !!target?.closest("audio, button")) ||
+      ["INPUT", "SELECT", "TEXTAREA"].includes(target?.tagName ?? "")
     )
       return;
-    if (e.code === "Space" && !open && card) {
+    if (
+      (e.code === "Space" ||
+        (e.key === "Enter" && !target?.closest("button, a"))) &&
+      !open &&
+      card
+    ) {
       e.preventDefault();
       flip(true);
+      return;
+    }
+    if (e.key === "r" || e.key === "R") {
+      const btn = document.querySelector<HTMLButtonElement>(
+        ".task .audio button",
+      );
+      if (btn) {
+        e.preventDefault();
+        btn.click();
+      }
+      return;
+    }
+    if ((e.key === "z" || e.key === "Z") && last && !busy) {
+      e.preventDefault();
+      void act(0);
+      return;
     }
     if (open && /^[1-4]$/.test(e.key)) {
       e.preventDefault();
@@ -247,7 +267,8 @@ export function Review({
               <div className="stack items-center review-answer">
                 <div className="row">
                   <h2>
-                    {s.word.simplified} · {s.pinyin}
+                    <span lang="zh">{s.word.simplified}</span> ·{" "}
+                    <TonePinyin pinyin={s.pinyin} />
                   </h2>
                   <AudioButton text={s.word.simplified} />
                 </div>
@@ -255,7 +276,9 @@ export function Review({
                 {phrase ? (
                   <>
                     <h2 lang="zh">{phrase.text}</h2>
-                    <p>{phrase.pinyin}</p>
+                    <p>
+                      <TonePinyin pinyin={phrase.pinyin} />
+                    </p>
                     <AudioButton text={phrase.text} full />
                     <small>
                       Tự đánh giá câu bạn vừa nói. Có thể diễn đạt khác nếu đúng

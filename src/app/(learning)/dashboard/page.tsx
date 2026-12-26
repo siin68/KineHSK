@@ -1,51 +1,32 @@
 import Link from "next/link";
-import Image from "next/image";
 import {
   ArrowRight,
   Check,
   ChevronRight,
   CalendarDays,
-  Headphones,
   Layers,
-  MessagesSquare,
-  PenTool,
-  BookOpen,
   Mic,
   Flame,
   Target,
   Route,
   LibraryBig,
-  Gamepad2,
   ChevronsUp,
-  GitBranch,
 } from "lucide-react";
 import { learner } from "@/server/auth";
 import { stats } from "@/server/services/stats";
 import { catalog } from "@/server/services/catalog";
 import { Progress } from "@/components/ui/progress";
 import { Empty, Heading } from "@/components/common";
+import { StudyTabs } from "@/components/section-tabs";
 import { tracks } from "@/lib/validation";
 import { learningPlan } from "@/lib/learning-plan";
+import { unifiedRoadmap } from "@/lib/stages";
 import { TopicArt } from "@/components/goal-picker";
 import styles from "./dashboard.module.css";
-import { pronunciationCount } from "@/server/services/pronunciation";
-
-const skills = [
-  [Headphones, "Nghe · Phản xạ", "/practice/listening"],
-  [BookOpen, "Đọc · 122k từ", "/practice/reading"],
-  [Mic, "Nói · Chấm âm", "/practice/speaking"],
-  [PenTool, "Viết chữ", "/practice/writing"],
-  [MessagesSquare, "Hội thoại", "/dialogues"],
-  [GitBranch, "Họ chữ bộ thủ", "/hanzi"],
-] as const;
 
 export default async function Dashboard() {
   const user = await learner();
-  const [s, lessons, pending] = await Promise.all([
-    stats(user.id),
-    catalog(),
-    pronunciationCount(user.id),
-  ]);
+  const [s, lessons] = await Promise.all([stats(user.id), catalog()]);
   const { paths, next } = learningPlan(
     lessons,
     user.settings,
@@ -54,6 +35,18 @@ export default async function Dashboard() {
     s.advanced,
     s.advance?.status === "PASSED" ? s.advance.target : undefined,
   );
+  const fullPath = unifiedRoadmap(lessons);
+  const passedSlugs = new Set([...s.done, ...s.advanced]);
+  const activeStageIdx = Math.max(
+    0,
+    fullPath.findIndex((st) => st.items.some((l) => !passedSlugs.has(l.slug))),
+  );
+  const activeStage = fullPath[activeStageIdx];
+  const activeStageNext =
+    activeStage?.items.find((l) => !passedSlugs.has(l.slug)) ??
+    activeStage?.items[0];
+  const totalPassed = lessons.filter((l) => passedSlugs.has(l.slug)).length;
+
   const day = s.calendar.at(-1)!;
   const today = Math.floor(day.seconds / 60),
     goal = user.settings.dailyGoalMinutes;
@@ -64,6 +57,7 @@ export default async function Dashboard() {
     day: "numeric",
     timeZone: "UTC",
   }).format(new Date(day.date));
+
   return (
     <>
       <Heading
@@ -81,6 +75,7 @@ export default async function Dashboard() {
           {date}
         </time>
       </Heading>
+      <StudyTabs active="today" />
       <div className="split dashboard">
         <div className="stack">
           {next || s.open ? (
@@ -117,26 +112,23 @@ export default async function Dashboard() {
               action="Khám phá lộ trình"
             />
           )}
-          <Link
-            className="panel row review-link"
-            href={s.due ? "/review" : "/vocabulary"}
-          >
-            <span className="skill-icon">
-              <Layers />
-            </span>
-            <div className="grow">
-              <h3>Ôn tập hôm nay</h3>
-              <p>
-                {s.due
-                  ? s.due + " thẻ đang chờ bạn ôn."
-                  : "Chưa có thẻ đến hạn. Chọn thêm từ để ôn."}
-              </p>
-            </div>
-            <span className="textlink">
-              {s.due ? "Ôn ngay" : "Thêm từ"}
-              <ChevronRight size={18} />
-            </span>
-          </Link>
+
+          {s.due > 0 && (
+            <Link className="panel row review-link" href="/review">
+              <span className="skill-icon">
+                <Layers />
+              </span>
+              <div className="grow">
+                <h3>Ôn tập hôm nay</h3>
+                <p>{s.due} thẻ đang chờ bạn ôn.</p>
+              </div>
+              <span className="textlink">
+                Ôn ngay
+                <ChevronRight size={18} />
+              </span>
+            </Link>
+          )}
+
           {s.weak.speech + s.weak.typing > 0 && (
             <Link
               className="panel row review-link"
@@ -166,21 +158,62 @@ export default async function Dashboard() {
               </span>
             </Link>
           )}
-          <Link href="/games/pinyin" className="lantern-link">
-            <Image
-              src="/lantern-night.png"
-              alt=""
-              fill
-              sizes="(max-width: 767px) 100vw, 680px"
-            />
-            <span>
-              <b>
-                <Gamepad2 size={22} /> Thắp đèn Pinyin
-              </b>
-              <span>Gõ Pinyin với các từ đã học</span>
-            </span>
-            <ArrowRight aria-hidden="true" />
-          </Link>
+
+          {activeStage && activeStageNext && (
+            <section
+              className="panel stack"
+              aria-label="Chặng hiện tại trên lộ trình"
+            >
+              <div className="between">
+                <div>
+                  <small>
+                    Chặng {activeStageIdx + 1}/{fullPath.length} ·{" "}
+                    {activeStage.phase}
+                  </small>
+                  <h2>{activeStage.title}</h2>
+                </div>
+                <strong>
+                  {totalPassed}/{lessons.length} bài
+                </strong>
+              </div>
+              <Progress
+                aria-label="Tiến độ toàn lộ trình"
+                value={(100 * totalPassed) / Math.max(1, lessons.length)}
+              />
+              <div className="rail">
+                {activeStage.items.map((l) => (
+                  <Link
+                    key={l.id}
+                    href={"/learn/" + l.slug}
+                    className={passedSlugs.has(l.slug) ? "active" : ""}
+                  >
+                    {s.done.includes(l.slug)
+                      ? "✓ "
+                      : s.advanced.includes(l.slug)
+                        ? "≫ "
+                        : ""}
+                    {l.title}
+                  </Link>
+                ))}
+              </div>
+              <div className="between">
+                <Link className="textlink" href="/learn?track=all">
+                  Xem toàn bộ lộ trình <ArrowRight size={16} />
+                </Link>
+                {activeStage.nextTitle && (
+                  <Link
+                    className="textlink"
+                    href={
+                      "/advance/" + encodeURIComponent(activeStageNext.slug)
+                    }
+                  >
+                    <ChevronsUp size={16} /> Học vượt chặng này
+                  </Link>
+                )}
+              </div>
+            </section>
+          )}
+
           <section
             className={"panel " + styles.plan}
             aria-label="Kế hoạch của bạn"
@@ -237,31 +270,10 @@ export default async function Dashboard() {
                 </Link>
               );
             })}
-            <div className="between">
-              <Link className="textlink" href="/learn?track=all">
-                1 lộ trình liền mạch <ArrowRight size={16} />
-              </Link>
-              <Link className="textlink" href="/learn">
-                Theo chủ đề <ChevronRight size={16} />
-              </Link>
-            </div>
-          </section>
-          <div className="between practice-heading">
-            <h2>Luyện tập nhanh</h2>
-            <Link className="textlink" href="/exams">
-              Thi thử <ChevronRight size={18} />
+            <Link className="textlink" href="/practice">
+              Mở Ôn & Luyện kỹ năng <ArrowRight size={16} />
             </Link>
-          </div>
-          <div className="tiles">
-            {skills.map(([Icon, txt, url]) => (
-              <Link className="tile" key={url} href={url}>
-                <span className="skill-icon">
-                  <Icon />
-                </span>
-                {txt}
-              </Link>
-            ))}
-          </div>
+          </section>
         </div>
         <div className="stack">
           <section className="panel stack daily-goal">
@@ -338,18 +350,9 @@ export default async function Dashboard() {
                 <b>{s.mastered}</b>Đã nhớ lâu
               </p>
             </div>
-            <Link className="textlink" href="/vocabulary">
-              Mở thư viện từ <ChevronRight size={18} />
+            <Link className="textlink" href="/dictionary">
+              Mở Tra cứu & Sổ tay <ChevronRight size={18} />
             </Link>
-            <Link className="textlink" href="/notebook">
-              Từ yêu thích <ChevronRight size={18} />
-            </Link>
-            {pending > 0 && (
-              <Link className="btn alt" href="/notebook?tab=speech">
-                <Mic size={18} />
-                Sửa phát âm · {pending} từ
-              </Link>
-            )}
           </section>
         </div>
       </div>

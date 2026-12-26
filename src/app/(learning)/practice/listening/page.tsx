@@ -2,7 +2,8 @@ import { Skills } from "@/features/work/skills";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ lesson?: string }>;
+  searchParams: Promise<{ lesson?: string; tab?: string }>;
 }) {
-  return <Skills kind="listening" slug={(await searchParams).lesson} />;
+  const q = await searchParams;
+  return <Skills kind="listening" slug={q.lesson} initialTab={q.tab} />;
 }

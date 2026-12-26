@@ -138,35 +138,53 @@ export default async function Result({
           </Link>
         )}
         {ids.length > 0 && <Enroll ids={[...new Set(ids)]} compact />}
-        <Link
-          className="btn outline"
-          href={
-            data.slug
-              ? "/learn/" + data.slug
-              : placement
-                ? "/onboarding"
-                : "/exams"
-          }
-        >
-          Học lại
-        </Link>
+        {!next && !(data.slug && wrong.length > 0) && (
+          <Link
+            className="btn"
+            href={
+              data.slug
+                ? "/learn/" + data.slug
+                : placement
+                  ? "/onboarding"
+                  : "/exams"
+            }
+          >
+            Học lại
+          </Link>
+        )}
+      </div>
+      <nav className={styles.moreActions} aria-label="Lựa chọn khác">
+        {(next || (data.slug && wrong.length > 0)) && (
+          <Link
+            className="textlink"
+            href={
+              data.slug
+                ? "/learn/" + data.slug
+                : placement
+                  ? "/onboarding"
+                  : "/exams"
+            }
+          >
+            Học lại
+          </Link>
+        )}
         <Link className="textlink" href="/review">
           Ôn thẻ
         </Link>
         {data.slug && (
-          <Link className="btn outline" href={"/memory/" + data.slug}>
-            <Speech /> Nhớ từ, nói câu
+          <Link className="textlink" href={"/memory/" + data.slug}>
+            <Speech size={17} /> Nhớ từ, nói câu
           </Link>
         )}
         {data.slug && (
-          <Link className="btn alt" href="/games/pinyin">
-            <Gamepad2 /> Thắp đèn Pinyin
+          <Link className="textlink" href="/games/pinyin">
+            <Gamepad2 size={17} /> Thắp đèn Pinyin
           </Link>
         )}
         <Link className="textlink" href="/dashboard">
           Hôm nay
         </Link>
-      </div>
+      </nav>
       <div className={"panel mb-8 " + styles.answers}>
         <h2>Xem lại đáp án</h2>
         {!!wrong.length && <p>Các câu cần ôn được xếp trước.</p>}

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -84,6 +84,39 @@ export function Challenge({ data }: { data: AdvancePage }) {
       requestId: crypto.randomUUID(),
     });
   }
+  const onShortcut = useEffectEvent((e: KeyboardEvent) => {
+    if (
+      !question ||
+      busy ||
+      !!error ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.altKey ||
+      e.repeat
+    )
+      return;
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
+    )
+      return;
+    let idx = -1;
+    if (/^[1-4]$/.test(e.key)) idx = Number(e.key) - 1;
+    else if (/^[a-dA-D]$/.test(e.key))
+      idx = e.key.toLowerCase().charCodeAt(0) - 97;
+    if (idx >= 0 && idx < question.choices.length) {
+      e.preventDefault();
+      answer(idx);
+    }
+  });
+  useEffect(() => {
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
   return (
     <main className={"focus " + styles.main}>
       <header>

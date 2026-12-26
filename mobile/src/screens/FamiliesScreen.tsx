@@ -18,7 +18,7 @@ import {
   Tap,
 } from "../components/ui";
 
-export function FamiliesScreen() {
+export function FamiliesBody() {
   const { p } = useApp();
   const families = useMemo(
     () =>
@@ -59,7 +59,7 @@ export function FamiliesScreen() {
     filteredFamilies.find((f) => f.radical === selected) ?? filteredFamilies[0];
 
   return (
-    <Page>
+    <>
       <Card style={{ backgroundColor: p.mint, borderColor: p.jade }}>
         <T size={12} bold color={p.jade} style={{ letterSpacing: 1.4 }}>
           HỌC 1 NHỚ 5 · DÙNG CẢ NGOẠI TUYẾN
@@ -164,6 +164,14 @@ export function FamiliesScreen() {
       ) : (
         <Sub center>Không thấy bộ thủ phù hợp với từ khóa này.</Sub>
       )}
+    </>
+  );
+}
+
+export function FamiliesScreen() {
+  return (
+    <Page>
+      <FamiliesBody />
     </Page>
   );
 }

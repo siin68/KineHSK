@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useState } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useState,
+} from "react";
 import { ArrowRight, RotateCcw, Zap } from "lucide-react";
 import {
   buildReflexRound,
@@ -36,6 +42,7 @@ export function ReflexDrill({ sentences }: { sentences: ReflexSentence[] }) {
   const [initialTotal, setInitialTotal] = useState(0);
   const [reactionTimes, setReactionTimes] = useState<number[]>([]);
   const [slowOrWrong, setSlowOrWrong] = useState<ReflexSentence[]>([]);
+  const [autoNext, setAutoNext] = useState(true);
 
   const speak = useCallback(
     (text: string, speed = Math.max(0.9, prefs.audioRate || 1)) => {
@@ -119,13 +126,58 @@ export function ReflexDrill({ sentences }: { sentences: ReflexSentence[] }) {
     }
   }
 
-  function next() {
+  const next = useCallback(() => {
     stopMandarin();
     setLeftMs(limitSec * 1000);
     setPicked(null);
     setTimedOut(false);
     setIndex((i) => i + 1);
-  }
+  }, [limitSec]);
+
+  useEffect(() => {
+    if (!autoNext || !current || picked !== current.target.text) return;
+    const timer = window.setTimeout(next, 950);
+    return () => window.clearTimeout(timer);
+  }, [autoNext, current, picked, next]);
+
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (!current || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
+    )
+      return;
+    if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      speak(current.target.text);
+      return;
+    }
+    if (!resolved) {
+      let idx = -1;
+      if (/^[1-4]$/.test(e.key)) idx = Number(e.key) - 1;
+      else if (/^[a-dA-D]$/.test(e.key))
+        idx = e.key.toLowerCase().charCodeAt(0) - 97;
+      if (idx >= 0 && idx < current.choices.length) {
+        e.preventDefault();
+        choose(current.choices[idx].text);
+      }
+    } else if (
+      (e.key === "Enter" || e.key === " ") &&
+      !target?.closest("button, a")
+    ) {
+      e.preventDefault();
+      next();
+    }
+  });
+
+  useEffect(() => {
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const finished = queue !== null && index >= queue.length;
   const avgMs = reactionTimes.length
@@ -255,19 +307,29 @@ export function ReflexDrill({ sentences }: { sentences: ReflexSentence[] }) {
             value={(100 * leftMs) / (limitSec * 1000)}
           />
 
-          <div className="row">
-            <AudioButton
-              key={current.id}
-              text={current.target.text}
-              label="Nghe lại câu"
-            />
-            <button
-              type="button"
-              className="btn outline"
-              onClick={() => speak(current.target.text, 0.72)}
-            >
-              Nghe chậm
-            </button>
+          <div className="between">
+            <div className="row">
+              <AudioButton
+                key={current.id}
+                text={current.target.text}
+                label="Nghe lại câu"
+              />
+              <button
+                type="button"
+                className="btn outline"
+                onClick={() => speak(current.target.text, 0.72)}
+              >
+                Nghe chậm
+              </button>
+            </div>
+            <label className="row">
+              <input
+                type="checkbox"
+                checked={autoNext}
+                onChange={(e) => setAutoNext(e.target.checked)}
+              />
+              <small>Tự chuyển khi đúng</small>
+            </label>
           </div>
 
           <div className={styles.choices}>

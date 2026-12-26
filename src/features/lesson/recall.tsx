@@ -137,7 +137,10 @@ export function Recall({
         }
         return;
       }
-      if (e.key === " " && target?.tagName !== "BUTTON") {
+      if (
+        (e.key === " " || (e.key === "Enter" && !flipped)) &&
+        !target?.closest("button, a")
+      ) {
         e.preventDefault();
         flip((f) => !f);
         return;
@@ -332,37 +335,37 @@ export function Recall({
                 role="group"
                 aria-label="Tùy chỉnh thẻ học"
               >
-                <button
-                  type="button"
-                  className={"textlink " + styles.prefBtn}
-                  aria-pressed={toneColors}
-                  onClick={() => setToneColors(!toneColors)}
-                >
-                  <Palette size={16} />
-                  Màu thanh
-                </button>
-                <button
-                  type="button"
-                  className={"textlink " + styles.prefBtn}
-                  aria-pressed={autoPlay}
-                  onClick={() => setAutoPlay(!autoPlay)}
-                >
-                  <Volume2 size={16} />
-                  {autoPlay ? "Đang tự đọc" : "Tự đọc"}
-                </button>
-                <button
-                  type="button"
-                  className={"textlink " + styles.prefBtn}
-                  aria-pressed={spacedRecall}
-                  onClick={() => setSpacedRecall(!spacedRecall)}
-                >
-                  <RotateCcw size={16} />
-                  {spacedRecall ? "Nhắc sớm ✓" : "Nhắc sớm"}
-                </button>
+                <div className={styles.prefButtons}>
+                  <button
+                    type="button"
+                    className={"textlink " + styles.prefBtn}
+                    aria-pressed={toneColors}
+                    onClick={() => setToneColors(!toneColors)}
+                  >
+                    <Palette size={16} />
+                    Màu thanh
+                  </button>
+                  <button
+                    type="button"
+                    className={"textlink " + styles.prefBtn}
+                    aria-pressed={autoPlay}
+                    onClick={() => setAutoPlay(!autoPlay)}
+                  >
+                    <Volume2 size={16} />
+                    {autoPlay ? "Đang tự đọc" : "Tự đọc"}
+                  </button>
+                  <button
+                    type="button"
+                    className={"textlink " + styles.prefBtn}
+                    aria-pressed={spacedRecall}
+                    onClick={() => setSpacedRecall(!spacedRecall)}
+                  >
+                    <RotateCcw size={16} />
+                    {spacedRecall ? "Nhắc sớm ✓" : "Nhắc sớm"}
+                  </button>
+                </div>
+                {toneColors && <ToneLegend className={styles.legend} />}
               </div>
-            )}
-            {toneColors && showWord && (flipped || hint) && (
-              <ToneLegend className={styles.legend} />
             )}
           </div>
           {flipped ? (

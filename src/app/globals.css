@@ -942,9 +942,10 @@ details > p {
   background: var(--tint);
 }
 .dashboard .tiles {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.dashboard .lantern-link {
+.dashboard .lantern-link,
+.lantern-link {
   position: relative;
   display: flex;
   align-items: center;
@@ -993,7 +994,8 @@ details > p {
   background: #ffd071;
   transition: transform 0.2s;
 }
-.dashboard .lantern-link:hover {
+.dashboard .lantern-link:hover,
+.lantern-link:hover {
   color: white;
 }
 .lantern-link:hover > svg {
@@ -1114,7 +1116,7 @@ details > p {
 }
 .track-list {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 10px;
 }
 .track-list a {
@@ -1607,6 +1609,35 @@ th {
     padding: 40px 5% 80px;
   }
 }
+.nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.bottom-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bottom-badge {
+  position: absolute;
+  top: -7px;
+  right: -13px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 0.65rem;
+}
 @media (max-width: 1023px) {
   html:has(.bottom:not([hidden])) {
     scroll-padding-bottom: calc(78px + env(safe-area-inset-bottom));
@@ -1627,7 +1658,7 @@ th {
   }
   .bottom:not([hidden]) {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     position: fixed;
     bottom: 0;
     inset-inline: 0;
@@ -1724,6 +1755,12 @@ th {
     padding: 10px 3px;
     gap: 4px;
     font-size: 0.8rem;
+  }
+  .track-list > a:first-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    min-height: 46px;
+    padding: 8px 12px;
   }
   .lessons details[open] p,
   .lessons details[open] .between {

@@ -91,6 +91,21 @@
   padding-inline: 14px;
   justify-content: center;
 }
+.moreActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding-top: 2px;
+}
+.moreActions a {
+  font-size: 0.88rem;
+  color: var(--muted-foreground);
+  gap: 6px;
+}
+.moreActions a:hover {
+  color: var(--primary);
+}
 .answers p {
   font-size: 0.9rem;
   margin-top: 4px;

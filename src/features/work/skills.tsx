@@ -7,6 +7,7 @@ import { ReflexDrill } from "./reflex";
 import { SmartReader } from "./smart-reader";
 import { SkillTabs } from "./skill-tabs";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { catalog, lesson } from "@/server/services/catalog";
 import { learner } from "@/server/auth";
 import { db } from "@/server/repositories/db";
@@ -25,9 +26,11 @@ const skills = {
 export async function Skills({
   kind,
   slug,
+  initialTab,
 }: {
   kind: keyof typeof skills;
   slug?: string;
+  initialTab?: string;
 }) {
   const path = kind === "dialogues" ? "/dialogues" : "/practice/" + kind;
   const u = await learner(path),
@@ -112,7 +115,9 @@ export async function Skills({
           <p>{item.objectives}</p>
           {kind === "listening" ? (
             <SkillTabs
+              key={initialTab ?? "lesson"}
               label="Chọn chế độ luyện nghe"
+              initialTab={initialTab}
               tabs={[
                 {
                   id: "lesson",
@@ -167,7 +172,9 @@ export async function Skills({
             />
           ) : kind === "reading" ? (
             <SkillTabs
+              key={initialTab ?? "lesson"}
               label="Chọn chế độ đọc hiểu"
+              initialTab={initialTab}
               tabs={[
                 {
                   id: "lesson",
@@ -213,18 +220,30 @@ export async function Skills({
           </Link>
         </div>
         <aside className="panel">
-          <h3>Đổi chủ đề</h3>
-          {list.map((l) => (
-            <Link
-              key={l.id}
-              className={
-                "navlink w-full " + (item.slug === l.slug ? "active" : "")
-              }
-              href={path + "?lesson=" + l.slug}
-            >
-              {l.title}
-            </Link>
-          ))}
+          <details className="border-b-0">
+            <summary className="py-1">
+              <span className="grow">
+                <b>Đổi chủ đề</b>
+                <small className="block">
+                  Đang học: {item.title} ({list.length} bài)
+                </small>
+              </span>
+              <ChevronDown size={18} />
+            </summary>
+            <div className="stack mt-3">
+              {list.map((l) => (
+                <Link
+                  key={l.id}
+                  className={
+                    "navlink w-full " + (item.slug === l.slug ? "active" : "")
+                  }
+                  href={path + "?lesson=" + l.slug}
+                >
+                  {l.title}
+                </Link>
+              ))}
+            </div>
+          </details>
         </aside>
       </div>
     </>

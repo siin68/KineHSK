@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { api, download, message } from "@/lib/client";
 import { GoogleButton } from "./google";
 import { Heading } from "@/components/common";
+import { MeTabs } from "@/components/section-tabs";
 import { GoalPicker } from "@/components/goal-picker";
 import { voices } from "@/features/lesson/mandarin";
 import { Logout } from "@/features/lesson/actions";
@@ -63,6 +64,7 @@ export function Settings({
   return (
     <div className="narrow">
       <Heading title="Hồ sơ và cài đặt" sub={name} />
+      <MeTabs active="settings" />
       <div className="stack">
         <section className="panel">
           <h2>KineHSK Mobile</h2>

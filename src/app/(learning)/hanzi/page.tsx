@@ -5,6 +5,7 @@ import { db } from "@/server/repositories/db";
 import { buildRadicalFamilies } from "@/lib/families";
 import { RadicalFamilies } from "@/features/hanzi/families";
 import { Heading, Empty } from "@/components/common";
+import { LookupTabs } from "@/components/section-tabs";
 export default async function Hanzi({
   searchParams,
 }: {
@@ -75,6 +76,7 @@ export default async function Hanzi({
           </Link>
         )}
       </Heading>
+      <LookupTabs active="hanzi" />
       {!q.q && !q.r && !q.n && !q.hard && (
         <RadicalFamilies families={families} />
       )}

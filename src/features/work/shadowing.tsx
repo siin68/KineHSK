@@ -1,7 +1,15 @@
 "use client";
 
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import {
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
+import {
+  ChevronDown,
   Headphones,
   Pause,
   Play,
@@ -133,6 +141,36 @@ export function ShadowingPlayer({
     };
   }, [playing, sleepMinutes, stopAll]);
 
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || !items.length) return;
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable ||
+        target.closest("button, a"))
+    )
+      return;
+    if (e.key === " ") {
+      e.preventDefault();
+      if (playing) stopAll();
+      else setPlaying(true);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setIndex((prev) => (prev - 1 + items.length) % items.length);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setIndex((prev) => (prev + 1) % items.length);
+    }
+  });
+
+  useEffect(() => {
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   if (!items.length) return null;
   const current = items[index % items.length];
   const phaseLabel: Record<Phase, string> = {
@@ -213,42 +251,52 @@ export function ShadowingPlayer({
         </button>
       </div>
 
-      <div className={styles.opts}>
-        <label className="row">
-          Nghỉ nhại theo:
-          <select
-            aria-label="Thời gian nghỉ nhại theo"
-            value={pauseSeconds}
-            onChange={(e) => setPauseSeconds(Number(e.target.value))}
-          >
-            <option value={2}>2 giây</option>
-            <option value={3}>3 giây</option>
-            <option value={5}>5 giây</option>
-          </select>
-        </label>
-        <label className="row">
-          <Timer size={16} />
-          Hẹn tắt:
-          <select
-            aria-label="Hẹn giờ tắt"
-            value={sleepMinutes}
-            onChange={(e) => setSleepMinutes(Number(e.target.value))}
-          >
-            <option value={0}>Không hẹn</option>
-            <option value={10}>10 phút</option>
-            <option value={15}>15 phút</option>
-            <option value={30}>30 phút</option>
-          </select>
-        </label>
-        <label className="row">
-          <input
-            type="checkbox"
-            checked={blind}
-            onChange={(e) => setBlind(e.target.checked)}
-          />
-          Nghe mù (ẩn chữ)
-        </label>
-      </div>
+      <details className="border-b-0">
+        <summary className="py-2">
+          <span>
+            Tùy chỉnh phát · Nghỉ {pauseSeconds}s
+            {sleepMinutes > 0 ? ` · Hẹn tắt ${sleepMinutes} phút` : ""}
+            {blind ? " · Nghe mù" : ""}
+          </span>
+          <ChevronDown size={18} />
+        </summary>
+        <div className={styles.opts + " pt-3"}>
+          <label className="row">
+            Nghỉ nhại theo:
+            <select
+              aria-label="Thời gian nghỉ nhại theo"
+              value={pauseSeconds}
+              onChange={(e) => setPauseSeconds(Number(e.target.value))}
+            >
+              <option value={2}>2 giây</option>
+              <option value={3}>3 giây</option>
+              <option value={5}>5 giây</option>
+            </select>
+          </label>
+          <label className="row">
+            <Timer size={16} />
+            Hẹn tắt:
+            <select
+              aria-label="Hẹn giờ tắt"
+              value={sleepMinutes}
+              onChange={(e) => setSleepMinutes(Number(e.target.value))}
+            >
+              <option value={0}>Không hẹn</option>
+              <option value={10}>10 phút</option>
+              <option value={15}>15 phút</option>
+              <option value={30}>30 phút</option>
+            </select>
+          </label>
+          <label className="row">
+            <input
+              type="checkbox"
+              checked={blind}
+              onChange={(e) => setBlind(e.target.checked)}
+            />
+            Nghe mù (ẩn chữ)
+          </label>
+        </div>
+      </details>
     </section>
   );
 }

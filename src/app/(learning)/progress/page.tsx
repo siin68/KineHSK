@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Heading, Empty } from "@/components/common";
+import { MeTabs } from "@/components/section-tabs";
 import { learner } from "@/server/auth";
 import { stats } from "@/server/services/stats";
 import { db } from "@/server/repositories/db";
@@ -79,6 +80,7 @@ export default async function Progress({
           ))}
         </div>
       </Heading>
+      <MeTabs active="progress" />
       <div className="stack">
         <div className="three">
           {[

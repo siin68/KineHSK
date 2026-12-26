@@ -14,8 +14,10 @@ test("Menu cảm ứng, lối tắt Pinyin và đường về phòng học", asy
   await page.goto("/games/pinyin");
   await page.getByRole("button", { name: "Học với tư cách khách" }).tap();
   await page.getByRole("link", { name: "Phòng học" }).tap();
-  await expect(bottom.getByRole("link")).toHaveCount(5);
-  await expect(page.locator(".lantern-link")).toBeInViewport({ ratio: 1 });
+  await expect(bottom.getByRole("link")).toHaveCount(4);
+  await expect(page.locator(".dashboard .banner")).toBeInViewport({
+    ratio: 1,
+  });
   await menu.tap();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("link", { name: "Quản trị" })).toHaveCount(0);
@@ -60,7 +62,7 @@ test("Menu cảm ứng, lối tắt Pinyin và đường về phòng học", asy
   const restore = dialog.getByRole("button", { name: "Hiện lối tắt" });
   await expect(restore).toBeInViewport({ ratio: 1 });
   await restore.tap();
-  await expect(bottom.getByRole("link")).toHaveCount(5);
+  await expect(bottom.getByRole("link")).toHaveCount(4);
   await page.reload();
   await expect(bottom).toBeVisible();
   await menu.tap();

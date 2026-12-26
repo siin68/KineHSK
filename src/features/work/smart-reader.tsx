@@ -29,6 +29,7 @@ export function SmartReader({
   const [selected, setSelected] = useState<WordToken | null>(null);
   const [showPinyin, setShowPinyin] = useState(true);
   const [showHsk, setShowHsk] = useState(true);
+  const [showEditor, setShowEditor] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -45,6 +46,7 @@ export function SmartReader({
         (t): t is WordToken => t.kind === "word",
       );
       setSelected(firstWord ?? null);
+      setShowEditor(false);
     } catch (e) {
       setError(message(e));
     } finally {
@@ -60,88 +62,107 @@ export function SmartReader({
             <BookOpen size={20} /> Phòng Đọc Thông Minh (Tách từ 122k CVDICT)
           </h3>
           <small>
-            Dán bất kỳ đoạn tin nhắn WeChat, quy trình công việc hay bài đọc
-            tiếng Trung nào. Hệ thống tự tách cụm từ, gắn cấp HSK và cho chạm
-            từng từ để xem nghĩa tiếng Việt + bộ thủ + phát âm (miễn phí 100%).
+            {analysis && !showEditor
+              ? "Chạm vào từng cụm từ bên dưới để xem nghĩa tiếng Việt, bộ thủ và phát âm."
+              : "Dán bất kỳ đoạn tin nhắn WeChat, quy trình công việc hay bài đọc tiếng Trung nào để tách cụm từ miễn phí."}
           </small>
         </div>
-        <span className="chip">
-          <Sparkles size={15} /> Đọc theo cụm
-        </span>
+        {analysis ? (
+          <button
+            type="button"
+            className="textlink"
+            onClick={() => setShowEditor(!showEditor)}
+          >
+            {showEditor ? "Ẩn ô nhập" : "Dán đoạn khác"}
+          </button>
+        ) : (
+          <span className="chip">
+            <Sparkles size={15} /> Đọc theo cụm
+          </span>
+        )}
       </div>
 
-      {samples.length > 0 && (
-        <div className={styles.samples} role="group" aria-label="Đoạn đọc mẫu">
-          {samples.map((s) => (
-            <button
-              key={s.label}
-              type="button"
-              className="btn outline"
-              onClick={() => {
-                setText(s.text);
-                void runAnalyze(s.text);
-              }}
+      {showEditor && (
+        <>
+          {samples.length > 0 && (
+            <div
+              className={styles.samples}
+              role="group"
+              aria-label="Đoạn đọc mẫu"
             >
-              Thử mẫu: {s.label}
+              {samples.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  className="btn outline"
+                  onClick={() => {
+                    setText(s.text);
+                    void runAnalyze(s.text);
+                  }}
+                >
+                  Thử mẫu: {s.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <textarea
+            className={styles.input}
+            value={text}
+            maxLength={1200}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="Dán đoạn tiếng Trung vào đây (tối đa 1.200 ký tự)…"
+            aria-label="Đoạn tiếng Trung cần phân tích"
+          />
+
+          <div className="between">
+            <small>{text.length} / 1.200 ký tự</small>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy || !text.trim()}
+              onClick={() => void runAnalyze()}
+            >
+              {busy ? "Đang tách từ…" : "Phân tích đoạn văn"}
             </button>
-          ))}
-        </div>
+          </div>
+        </>
       )}
-
-      <textarea
-        className={styles.input}
-        value={text}
-        maxLength={1200}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Dán đoạn tiếng Trung vào đây (tối đa 1.200 ký tự)…"
-        aria-label="Đoạn tiếng Trung cần phân tích"
-      />
-
-      <div className="between">
-        <div className="row">
-          <label className="row">
-            <input
-              type="checkbox"
-              checked={showPinyin}
-              onChange={(e) => setShowPinyin(e.target.checked)}
-            />
-            Hiện Pinyin màu
-          </label>
-          <label className="row">
-            <input
-              type="checkbox"
-              checked={showHsk}
-              onChange={(e) => setShowHsk(e.target.checked)}
-            />
-            Gạch màu cấp HSK
-          </label>
-        </div>
-        <button
-          type="button"
-          className="btn"
-          disabled={busy || !text.trim()}
-          onClick={() => void runAnalyze()}
-        >
-          {busy ? "Đang tách từ…" : "Phân tích đoạn văn"}
-        </button>
-      </div>
 
       {error && <p role="alert">{error}</p>}
 
       {analysis && (
         <div className="stack">
-          <div className={styles.stats}>
-            <span>
-              <b>{analysis.stats.uniqueWords}</b> từ riêng biệt (
-              {analysis.stats.totalWords} cụm)
-            </span>
-            <span>HSK 1–2: {analysis.stats.hsk12}</span>
-            <span>HSK 3–4: {analysis.stats.hsk34}</span>
-            <span>HSK 5–6: {analysis.stats.hsk56}</span>
-            {analysis.stats.hsk79 > 0 && (
-              <span>HSK 7–9: {analysis.stats.hsk79}</span>
-            )}
-            <span>Khác: {analysis.stats.other}</span>
+          <div className="between">
+            <div className={styles.stats}>
+              <span>
+                <b>{analysis.stats.uniqueWords}</b> từ riêng biệt
+              </span>
+              <span>HSK 1–2: {analysis.stats.hsk12}</span>
+              <span>HSK 3–4: {analysis.stats.hsk34}</span>
+              <span>HSK 5–6: {analysis.stats.hsk56}</span>
+              {analysis.stats.hsk79 > 0 && (
+                <span>HSK 7–9: {analysis.stats.hsk79}</span>
+              )}
+            </div>
+            <div className="row">
+              <label className="row">
+                <input
+                  type="checkbox"
+                  checked={showPinyin}
+                  onChange={(e) => setShowPinyin(e.target.checked)}
+                />
+                Pinyin màu
+              </label>
+              <label className="row">
+                <input
+                  type="checkbox"
+                  checked={showHsk}
+                  onChange={(e) => setShowHsk(e.target.checked)}
+                />
+                Cấp HSK
+              </label>
+            </div>
           </div>
 
           <div

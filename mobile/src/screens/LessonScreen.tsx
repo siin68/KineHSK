@@ -5,6 +5,7 @@ import { listen, silence } from "../services/audio";
 import { catalog, localLesson, type Lesson, type Sense } from "../types/model";
 import { useApp, useLoad } from "../state/app-context";
 import { WordCard } from "../components/word-card";
+import { SwipeCard } from "../components/swipe-card";
 import {
   HighlightedSentence,
   RadicalStrip,
@@ -46,6 +47,7 @@ export function LessonScreen() {
   // Intra-session Expanding Retrieval: bring a missed card back 2 cards later for stronger retention.
   const [spacedRecall, setSpacedRecall] = useState(true);
   const [showPrefs, setShowPrefs] = useState(false);
+  const [showMoreActions, setShowMoreActions] = useState(false);
   const [retriedKeys, setRetriedKeys] = useState<string[]>([]);
   const [enrolledMissed, setEnrolledMissed] = useState(false);
   const [subLevel, setSubLevel] = useState<
@@ -151,180 +153,191 @@ export function LessonScreen() {
             </Row>
             <Bar value={i / Math.max(1, deck.length)} />
 
-            <Card style={{ padding: 20, gap: 16 }}>
-              <Tap onPress={() => flip(!flipped)}>
-                <View style={{ gap: 10, paddingVertical: 8 }}>
-                  <T center size={12} bold color={p.accent}>
-                    {flipped
-                      ? w.pos || "ĐÁP ÁN"
-                      : reverse
-                        ? "BẠN NHỚ CHỮ NÀO?"
-                        : "TỪ NÀY NGHĨA LÀ GÌ?"}
-                  </T>
-                  {showWord && (
-                    <T
-                      center
-                      bold
-                      size={w.word.simplified.length > 4 ? 38 : 56}
-                    >
-                      {w.word.simplified}
+            <SwipeCard
+              enabled={flipped}
+              leftLabel="Cần ôn ↺"
+              rightLabel="Đã nhớ ✓"
+              onSwipeLeft={() => advance(false)}
+              onSwipeRight={() => advance(true)}
+            >
+              <Card style={{ padding: 20, gap: 16 }}>
+                <Tap onPress={() => flip(!flipped)}>
+                  <View style={{ gap: 10, paddingVertical: 8 }}>
+                    <T center size={12} bold color={p.accent}>
+                      {flipped
+                        ? w.pos || "ĐÁP ÁN"
+                        : reverse
+                          ? "BẠN NHỚ CHỮ NÀO?"
+                          : "TỪ NÀY NGHĨA LÀ GÌ?"}
                     </T>
-                  )}
-                  {showWord && (flipped || showPinyin) && (
-                    <TonePinyin
-                      pinyin={w.pinyin}
-                      size={22}
-                      center
-                      colored={toneColors}
-                    />
-                  )}
-                  {(flipped || reverse) && (
-                    <T center bold size={21}>
-                      {w.meaningVi}
-                    </T>
-                  )}
-                  {!flipped && (
-                    <Sub center>
-                      {reverse
-                        ? "Chạm vào thẻ để hiện chữ Hán"
-                        : "Thử đọc thành tiếng rồi chạm để xem nghĩa"}
-                    </Sub>
-                  )}
-                </View>
-              </Tap>
-
-              {flipped && (
-                <>
-                  <RadicalStrip word={w.word.simplified} />
-                  {cardExample && (
-                    <View
-                      style={{
-                        backgroundColor: p.bg,
-                        padding: 13,
-                        borderRadius: 16,
-                        gap: 8,
-                      }}
-                    >
-                      <HighlightedSentence
-                        text={cardExample.text}
-                        target={w.word.simplified}
-                        size={18}
-                      />
+                    {showWord && (
+                      <T
+                        center
+                        bold
+                        size={w.word.simplified.length > 4 ? 38 : 56}
+                      >
+                        {w.word.simplified}
+                      </T>
+                    )}
+                    {showWord && (flipped || showPinyin) && (
                       <TonePinyin
-                        pinyin={cardExample.pinyin}
-                        size={14}
-                        bold={false}
+                        pinyin={w.pinyin}
+                        size={22}
+                        center
                         colored={toneColors}
                       />
-                      <T size={14} color={p.muted}>
-                        {cardExample.translationVi}
+                    )}
+                    {(flipped || reverse) && (
+                      <T center bold size={21}>
+                        {w.meaningVi}
                       </T>
-                      <Row>
-                        <B
-                          flex={1}
-                          kind="jade"
-                          icon="volume-2"
-                          title="Nghe câu"
-                          on={() =>
-                            listen(cardExample.text, settings?.audioRate)
-                          }
-                        />
-                        <B
-                          kind="outline"
-                          title="Chậm"
-                          on={() => listen(cardExample.text, 0.72)}
-                        />
-                      </Row>
-                    </View>
-                  )}
-                </>
-              )}
+                    )}
+                    {!flipped && (
+                      <Sub center>
+                        {reverse
+                          ? "Chạm vào thẻ để hiện chữ Hán"
+                          : "Thử đọc thành tiếng rồi chạm để xem nghĩa"}
+                      </Sub>
+                    )}
+                  </View>
+                </Tap>
 
-              {showWord && (
-                <Row wrap style={{ justifyContent: "center" }}>
-                  <Ear text={w.word.simplified} />
-                  {w.id ? (
-                    <B
-                      icon="heart"
-                      kind={saved.includes(w.id) ? "soft" : "outline"}
-                      title={saved.includes(w.id) ? "Đã lưu" : "Lưu"}
-                      on={() => favorite(w.id)}
-                    />
-                  ) : null}
-                  {!flipped && (
-                    <B
-                      kind="outline"
-                      icon={showPinyin ? "eye-off" : "eye"}
-                      title={showPinyin ? "Ẩn Py" : "Hiện Py"}
-                      on={() => setShowPinyin(!showPinyin)}
-                    />
-                  )}
-                  <B
-                    kind={showPrefs ? "jade" : "ghost"}
-                    icon="sliders"
-                    title="Tùy chỉnh"
-                    on={() => setShowPrefs(!showPrefs)}
-                  />
-                </Row>
-              )}
+                {flipped && (
+                  <>
+                    <RadicalStrip word={w.word.simplified} />
+                    {cardExample && (
+                      <View
+                        style={{
+                          backgroundColor: p.bg,
+                          padding: 13,
+                          borderRadius: 16,
+                          gap: 8,
+                        }}
+                      >
+                        <HighlightedSentence
+                          text={cardExample.text}
+                          target={w.word.simplified}
+                          size={18}
+                        />
+                        <TonePinyin
+                          pinyin={cardExample.pinyin}
+                          size={14}
+                          bold={false}
+                          colored={toneColors}
+                        />
+                        <T size={14} color={p.muted}>
+                          {cardExample.translationVi}
+                        </T>
+                        <Row>
+                          <B
+                            flex={1}
+                            kind="jade"
+                            icon="volume-2"
+                            title="Nghe câu"
+                            on={() =>
+                              listen(cardExample.text, settings?.audioRate)
+                            }
+                          />
+                          <B
+                            kind="outline"
+                            title="Chậm"
+                            on={() => listen(cardExample.text, 0.72)}
+                          />
+                        </Row>
+                      </View>
+                    )}
+                  </>
+                )}
 
-              {showPrefs && showWord && (
-                <View
-                  style={{
-                    backgroundColor: p.bg,
-                    borderRadius: 14,
-                    padding: 10,
-                    gap: 8,
-                    borderColor: p.line,
-                    borderWidth: 1,
-                  }}
-                >
+                {showWord && (
                   <Row wrap style={{ justifyContent: "center" }}>
+                    <Ear text={w.word.simplified} />
+                    {w.id ? (
+                      <B
+                        icon="heart"
+                        kind={saved.includes(w.id) ? "soft" : "outline"}
+                        title={saved.includes(w.id) ? "Đã lưu" : "Lưu"}
+                        on={() => favorite(w.id)}
+                      />
+                    ) : null}
+                    {!flipped && (
+                      <B
+                        kind="outline"
+                        icon={showPinyin ? "eye-off" : "eye"}
+                        title={showPinyin ? "Ẩn Py" : "Hiện Py"}
+                        on={() => setShowPinyin(!showPinyin)}
+                      />
+                    )}
                     <B
-                      kind={toneColors ? "jade" : "outline"}
-                      title="Màu thanh"
-                      on={() => setToneColors(!toneColors)}
-                    />
-                    <B
-                      kind={autoPlay ? "jade" : "outline"}
-                      icon="volume-2"
-                      title={autoPlay ? "Tự đọc ✓" : "Tự đọc"}
-                      on={() => setAutoPlay(!autoPlay)}
-                    />
-                    <B
-                      kind={spacedRecall ? "jade" : "outline"}
-                      icon="rotate-ccw"
-                      title={spacedRecall ? "Nhắc sớm ✓" : "Nhắc sớm"}
-                      on={() => setSpacedRecall(!spacedRecall)}
+                      kind={showPrefs ? "jade" : "ghost"}
+                      icon="sliders"
+                      title="Tùy chỉnh"
+                      on={() => setShowPrefs(!showPrefs)}
                     />
                   </Row>
-                  <Sub center>
-                    Nhắc sớm tự đưa từ vừa quên quay lại sau 2 thẻ để nhớ chắc
-                    hơn.
-                  </Sub>
-                </View>
-              )}
-              {toneColors && showWord && (flipped || showPinyin) && (
-                <ToneLegend />
-              )}
-            </Card>
+                )}
+
+                {showPrefs && showWord && (
+                  <View
+                    style={{
+                      backgroundColor: p.bg,
+                      borderRadius: 14,
+                      padding: 10,
+                      gap: 8,
+                      borderColor: p.line,
+                      borderWidth: 1,
+                    }}
+                  >
+                    <Row wrap style={{ justifyContent: "center" }}>
+                      <B
+                        kind={toneColors ? "jade" : "outline"}
+                        title="Màu thanh"
+                        on={() => setToneColors(!toneColors)}
+                      />
+                      <B
+                        kind={autoPlay ? "jade" : "outline"}
+                        icon="volume-2"
+                        title={autoPlay ? "Tự đọc ✓" : "Tự đọc"}
+                        on={() => setAutoPlay(!autoPlay)}
+                      />
+                      <B
+                        kind={spacedRecall ? "jade" : "outline"}
+                        icon="rotate-ccw"
+                        title={spacedRecall ? "Nhắc sớm ✓" : "Nhắc sớm"}
+                        on={() => setSpacedRecall(!spacedRecall)}
+                      />
+                    </Row>
+                    <Sub center>
+                      Nhắc sớm tự đưa từ vừa quên quay lại sau 2 thẻ để nhớ chắc
+                      hơn.
+                    </Sub>
+                    {toneColors && <ToneLegend />}
+                  </View>
+                )}
+              </Card>
+            </SwipeCard>
 
             {flipped ? (
-              <Row>
-                <B
-                  flex={1}
-                  title="Cần ôn"
-                  icon="rotate-ccw"
-                  kind="outline"
-                  on={() => advance(false)}
-                />
-                <B
-                  flex={1}
-                  title="Đã nhớ"
-                  icon="check"
-                  on={() => advance(true)}
-                />
-              </Row>
+              <>
+                <Row>
+                  <B
+                    flex={1}
+                    title="Cần ôn"
+                    icon="rotate-ccw"
+                    kind="outline"
+                    on={() => advance(false)}
+                  />
+                  <B
+                    flex={1}
+                    title="Đã nhớ"
+                    icon="check"
+                    on={() => advance(true)}
+                  />
+                </Row>
+                <Sub center>
+                  Mẹo: Vuốt trái (Cần ôn) hoặc vuốt phải (Đã nhớ) bằng 1 tay.
+                </Sub>
+              </>
             ) : (
               <Row>
                 <B
@@ -436,12 +449,6 @@ export function LessonScreen() {
             </T>
             <T>{l.body.grammar}</T>
           </Card>
-          <B
-            kind="jade"
-            icon="headphones"
-            title="Nghe rảnh tay & Nhại theo bài này"
-            on={() => go({ page: "shadowing", id: slug })}
-          />
           <Chips
             items={["Nghe mù", "Chỉ chữ", "+ Pinyin", "Đầy đủ"]}
             active={subLevel}
@@ -511,6 +518,12 @@ export function LessonScreen() {
               </Card>
             );
           })}
+          <B
+            kind="ghost"
+            icon="radio"
+            title="Nghe rảnh tay & Nhại theo bài này"
+            on={() => go({ page: "shadowing", id: slug })}
+          />
         </>
       )}
 
@@ -522,37 +535,62 @@ export function LessonScreen() {
             disabled={busy}
             on={() => begin("lesson")}
           />
-          <Row>
-            <B
-              flex={1}
-              title="Luyện nghe"
-              kind="jade"
-              icon="headphones"
-              on={() => begin("listen")}
-            />
-            <B
-              flex={1}
-              title="Đọc hiểu"
-              kind="outline"
-              icon="book-open"
-              on={() => begin("read")}
-            />
-          </Row>
-          <Item
-            title="Nhớ từ, nói câu"
-            icon="mic"
-            sub="Điền từ, tự nói và đối chiếu"
-            kind={1}
-            on={() =>
-              go({ page: "web", id: "/memory/" + slug, arg: "Nhớ từ, nói câu" })
+          <B
+            kind="ghost"
+            icon={showMoreActions ? "chevron-up" : "chevron-down"}
+            title={
+              showMoreActions
+                ? "Ẩn chế độ luyện thêm"
+                : "Luyện thêm bài này (Nghe, Nói, Đọc, Vượt)"
             }
+            on={() => setShowMoreActions(!showMoreActions)}
           />
-          <Item
-            title="Kiểm tra học vượt"
-            icon="fast-forward"
-            sub="Vượt qua cấp hiện tại bằng bài kiểm tra nhanh"
-            on={() => go({ page: "advance", id: slug })}
-          />
+          {showMoreActions && (
+            <>
+              <Row>
+                <B
+                  flex={1}
+                  title="Luyện nghe"
+                  kind="jade"
+                  icon="headphones"
+                  on={() => begin("listen")}
+                />
+                <B
+                  flex={1}
+                  title="Đọc hiểu"
+                  kind="outline"
+                  icon="book-open"
+                  on={() => begin("read")}
+                />
+              </Row>
+              <Item
+                title="Nghe rảnh tay & Nhại theo"
+                icon="radio"
+                sub="Tự phát chậm → nghỉ nhại → phát chuẩn"
+                kind={2}
+                on={() => go({ page: "shadowing", id: slug })}
+              />
+              <Item
+                title="Nhớ từ, nói câu"
+                icon="mic"
+                sub="Điền từ, tự nói và đối chiếu"
+                kind={1}
+                on={() =>
+                  go({
+                    page: "web",
+                    id: "/memory/" + slug,
+                    arg: "Nhớ từ, nói câu",
+                  })
+                }
+              />
+              <Item
+                title="Kiểm tra học vượt"
+                icon="fast-forward"
+                sub="Vượt qua cấp hiện tại bằng bài kiểm tra nhanh"
+                on={() => go({ page: "advance", id: slug })}
+              />
+            </>
+          )}
         </>
       )}
     </Page>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Heading, Empty } from "@/components/common";
+import { LookupTabs } from "@/components/section-tabs";
 import { api, download, notify } from "@/lib/client";
 import { csv } from "@/lib/normalization";
 import { WordLine } from "./words";
@@ -90,6 +91,7 @@ export function Notebook({
           game={game}
         />
       </Heading>
+      <LookupTabs active="notebook" />
       <div className="stack">
         <nav className={styles.tabs} aria-label="Các mục trong Sổ tay">
           <Link

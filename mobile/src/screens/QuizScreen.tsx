@@ -89,12 +89,21 @@ function Round({
   );
   const [value, input] = useState("");
   const [chosen, pick] = useState<string[]>([]);
+  const [autoNext, setAutoNext] = useState(true);
   const [left, time] = useState(
     a.deadline ? Math.max(0, a.deadline - a.now) : null,
   );
   const path = "attempts/" + a.id + "/";
   const retry = useRef<{ payload: string; id: string } | undefined>(undefined);
   const submitKey = useRef<string | undefined>(undefined);
+  const autoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (autoTimer.current) clearTimeout(autoTimer.current);
+    },
+    [],
+  );
 
   // Sync local state whenever the server returns a freshly loaded attempt snapshot.
   useEffect(() => {
@@ -181,6 +190,10 @@ function Round({
   const count = questions.filter((x) => x.answered).length;
 
   async function jump(i: number, f = flags) {
+    if (autoTimer.current) {
+      clearTimeout(autoTimer.current);
+      autoTimer.current = null;
+    }
     await api(path + "progress", { cursor: i, flags: f }, "PUT");
     mark(f);
     set(i);
@@ -189,6 +202,10 @@ function Round({
   }
 
   function answer(body: Answer) {
+    if (autoTimer.current) {
+      clearTimeout(autoTimer.current);
+      autoTimer.current = null;
+    }
     const payload = JSON.stringify({ exerciseId: q.id, answer: body });
     if (retry.current?.payload !== payload)
       retry.current = { id: uid(), payload };
@@ -214,30 +231,45 @@ function Round({
       );
       input("");
       pick([]);
-      if (exam && index < questions.length - 1) await jump(index + 1);
+      if (exam && index < questions.length - 1) {
+        await jump(index + 1);
+      } else if (!exam && autoNext && feedback.correct === true) {
+        const nextCount = questions.filter(
+          (x) => x.answered || x.id === q.id,
+        ).length;
+        autoTimer.current = setTimeout(() => {
+          autoTimer.current = null;
+          if (index < questions.length - 1) {
+            void run(() => jump(index + 1));
+          } else if (nextCount === questions.length) {
+            finalize();
+          }
+        }, 850);
+      }
+    });
+  }
+
+  function finalize() {
+    void run(async () => {
+      submitKey.current ??= uid();
+      await api(path + "submit", { requestId: submitKey.current });
+      submitKey.current = undefined;
+      reload();
+      void refresh();
     });
   }
 
   function submit() {
+    if (!exam && count === questions.length) {
+      finalize();
+      return;
+    }
     Alert.alert(
       "Nộp bài?",
       count === questions.length
         ? "Bạn đã trả lời tất cả các câu."
         : "Còn " + (questions.length - count) + " câu chưa trả lời.",
-      [
-        { text: "Xem lại" },
-        {
-          text: "Nộp bài",
-          onPress: () =>
-            run(async () => {
-              submitKey.current ??= uid();
-              await api(path + "submit", { requestId: submitKey.current });
-              submitKey.current = undefined;
-              reload();
-              void refresh();
-            }),
-        },
-      ],
+      [{ text: "Xem lại" }, { text: "Nộp bài", onPress: finalize }],
     );
   }
 
@@ -250,6 +282,14 @@ function Round({
         <T bold style={{ flex: 1 }}>
           {a.title}
         </T>
+        {!exam && (
+          <B
+            kind={autoNext ? "jade" : "ghost"}
+            icon="zap"
+            title={autoNext ? "Tự qua câu" : "Thủ công"}
+            on={() => setAutoNext(!autoNext)}
+          />
+        )}
         {left !== null && (
           <T bold color={p.accent}>
             {Math.floor(left / 60000)}:
@@ -261,20 +301,22 @@ function Round({
         </Sub>
       </Row>
       <Bar value={count / Math.max(1, questions.length)} />
-      <Chips
-        items={questions.map(
-          (x, i) =>
-            (flags.includes(x.id) ? "⚑ " : "") +
-            (i + 1) +
-            (x.answered ? " ✓" : ""),
-        )}
-        active={
-          (flags.includes(q.id) ? "⚑ " : "") +
-          (index + 1) +
-          (q.answered ? " ✓" : "")
-        }
-        on={(x) => navigate(parseInt(x.replace("⚑ ", ""), 10) - 1)}
-      />
+      {exam && (
+        <Chips
+          items={questions.map(
+            (x, i) =>
+              (flags.includes(x.id) ? "⚑ " : "") +
+              (i + 1) +
+              (x.answered ? " ✓" : ""),
+          )}
+          active={
+            (flags.includes(q.id) ? "⚑ " : "") +
+            (index + 1) +
+            (q.answered ? " ✓" : "")
+          }
+          on={(x) => navigate(parseInt(x.replace("⚑ ", ""), 10) - 1)}
+        />
+      )}
       <Card>
         <T center color={p.accent} bold>
           {labels[m.type]} · {index + 1}/{questions.length}
@@ -427,48 +469,68 @@ function Round({
           )}
         </Card>
       )}
-      <Row>
+      {exam ? (
+        <>
+          <Row>
+            <B
+              title="Trước"
+              kind="outline"
+              disabled={!index}
+              on={() => navigate(index - 1)}
+            />
+            <B
+              flex={1}
+              title={index === questions.length - 1 ? "Nộp bài" : "Câu tiếp →"}
+              on={() =>
+                index === questions.length - 1 ? submit() : navigate(index + 1)
+              }
+            />
+          </Row>
+          <Row wrap>
+            <B
+              title={flags.includes(q.id) ? "Bỏ cờ" : "Đánh dấu"}
+              icon="flag"
+              kind="ghost"
+              on={() =>
+                run(() =>
+                  jump(
+                    index,
+                    flags.includes(q.id)
+                      ? flags.filter((id) => id !== q.id)
+                      : [...flags, q.id],
+                  ),
+                )
+              }
+            />
+            {!q.answered && (
+              <B
+                kind="ghost"
+                title="Bỏ qua"
+                on={() => answer({ type: "skip" })}
+              />
+            )}
+            <B kind="ghost" title="Nộp bài" on={submit} />
+          </Row>
+        </>
+      ) : q.answered ? (
         <B
-          title="Trước"
-          kind="outline"
-          disabled={!index}
-          on={() => navigate(index - 1)}
-        />
-        <B
-          flex={1}
-          title={index === questions.length - 1 ? "Nộp bài" : "Câu tiếp →"}
+          title={index === questions.length - 1 ? "Hoàn thành" : "Câu tiếp →"}
           on={() =>
             index === questions.length - 1 ? submit() : navigate(index + 1)
           }
         />
-      </Row>
-      <Row wrap>
-        <B
-          title={flags.includes(q.id) ? "Bỏ cờ" : "Đánh dấu"}
-          icon="flag"
-          kind="ghost"
-          on={() =>
-            run(() =>
-              jump(
-                index,
-                flags.includes(q.id)
-                  ? flags.filter((id) => id !== q.id)
-                  : [...flags, q.id],
-              ),
-            )
-          }
-        />
-        {!q.answered && (
+      ) : (
+        <Row style={{ justifyContent: "space-between" }}>
           <B kind="ghost" title="Bỏ qua" on={() => answer({ type: "skip" })} />
-        )}
-        <B kind="ghost" title="Nộp bài" on={submit} />
-      </Row>
-      {a.slug && (
-        <B
-          kind="outline"
-          title="Kiểm tra học vượt"
-          on={() => go({ page: "advance", id: a.slug! })}
-        />
+          {a.slug && (
+            <B
+              kind="ghost"
+              icon="fast-forward"
+              title="Học vượt"
+              on={() => go({ page: "advance", id: a.slug! })}
+            />
+          )}
+        </Row>
       )}
     </Page>
   );

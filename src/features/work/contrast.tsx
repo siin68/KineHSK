@@ -1,6 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useState,
+} from "react";
 import { ArrowRight, Check, Headphones, RotateCcw, X } from "lucide-react";
 import {
   CONTRAST_CATEGORIES,
@@ -9,13 +15,15 @@ import {
   type ContrastPair,
   type ContrastQuestion,
 } from "@/lib/contrast";
-import { AudioButton } from "@/features/lesson/audio";
+import { AudioButton, MediaSettings } from "@/features/lesson/audio";
+import { playMandarin, stopMandarin } from "@/features/lesson/mandarin";
 import { TonePinyin } from "@/features/lesson/tone-text";
 import styles from "./contrast.module.css";
 
 const ROUND_SIZE = 10;
 
 export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
+  const prefs = useContext(MediaSettings);
   const [category, setCategory] = useState<ContrastCategory | "all">("all");
   const [hidePinyin, setHidePinyin] = useState(false);
   const [queue, setQueue] = useState<ContrastQuestion[] | null>(null);
@@ -24,8 +32,25 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
   const [firstPassCorrect, setFirstPassCorrect] = useState(0);
   const [initialTotal, setInitialTotal] = useState(0);
   const [mistakes, setMistakes] = useState<ContrastPair[]>([]);
+  const [autoNext, setAutoNext] = useState(false);
+
+  const speak = useCallback(
+    (text: string) => {
+      playMandarin({
+        text,
+        speed: prefs.audioRate,
+        voice: prefs.voice,
+        onStarted() {},
+        onFinish() {},
+      });
+    },
+    [prefs.audioRate, prefs.voice],
+  );
+
+  useEffect(() => () => stopMandarin(), []);
 
   function start(nextCategory = category) {
+    stopMandarin();
     const items = pickContrastRound(pairs, nextCategory, ROUND_SIZE);
     setCategory(nextCategory);
     setQueue(items);
@@ -34,6 +59,9 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
     setPicked(null);
     setFirstPassCorrect(0);
     setMistakes([]);
+    if (items[0]) {
+      speak(items[0].pair[items[0].targetSide].simplified);
+    }
   }
 
   function choose(side: "a" | "b") {
@@ -70,10 +98,17 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
     }
   }
 
-  function next() {
+  const next = useCallback(() => {
+    if (!queue) return;
+    stopMandarin();
+    const nextIdx = index + 1;
     setPicked(null);
-    setIndex((n) => n + 1);
-  }
+    setIndex(nextIdx);
+    const nextItem = queue[nextIdx];
+    if (nextItem) {
+      speak(nextItem.pair[nextItem.targetSide].simplified);
+    }
+  }, [queue, index, speak]);
 
   const available =
     category === "all"
@@ -82,6 +117,53 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
 
   const current = queue && index < queue.length ? queue[index] : null;
   const finished = queue !== null && index >= queue.length;
+
+  useEffect(() => {
+    if (!autoNext || !current || picked !== current.targetSide) return;
+    const timer = window.setTimeout(next, 950);
+    return () => window.clearTimeout(timer);
+  }, [autoNext, current, picked, next]);
+
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (!current || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+    const target = e.target as HTMLElement | null;
+    if (
+      target &&
+      (target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.tagName === "SELECT" ||
+        target.isContentEditable)
+    )
+      return;
+    if (e.key === "r" || e.key === "R") {
+      e.preventDefault();
+      speak(current.pair[current.targetSide].simplified);
+      return;
+    }
+    const sides = current.flipped
+      ? (["b", "a"] as const)
+      : (["a", "b"] as const);
+    if (!picked) {
+      if (e.key === "1" || e.key === "a" || e.key === "A") {
+        e.preventDefault();
+        choose(sides[0]);
+      } else if (e.key === "2" || e.key === "b" || e.key === "B") {
+        e.preventDefault();
+        choose(sides[1]);
+      }
+    } else if (
+      (e.key === "Enter" || e.key === " ") &&
+      !target?.closest("button, a")
+    ) {
+      e.preventDefault();
+      next();
+    }
+  });
+
+  useEffect(() => {
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   return (
     <section className={"panel " + styles.wrap}>
@@ -93,38 +175,53 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
             {pairs.length} cặp từ thật trong KineHSK.
           </small>
         </div>
-        <span className="chip">
-          <Headphones size={16} /> Tự luyện
-        </span>
+        {current ? (
+          <button
+            type="button"
+            className="textlink"
+            onClick={() => {
+              stopMandarin();
+              setQueue(null);
+            }}
+          >
+            Đổi nhóm
+          </button>
+        ) : (
+          <span className="chip">
+            <Headphones size={16} /> Tự luyện
+          </span>
+        )}
       </div>
 
-      <div
-        className={styles.filters}
-        role="group"
-        aria-label="Chọn nhóm âm cần luyện"
-      >
-        {CONTRAST_CATEGORIES.map((c) => {
-          const count =
-            c.id === "all"
-              ? pairs.length
-              : pairs.filter((p) => p.category === c.id).length;
-          if (!count) return null;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              className={styles.filter}
-              data-active={category === c.id}
-              onClick={() => {
-                setCategory(c.id);
-                if (queue) start(c.id);
-              }}
-            >
-              {c.label} ({count})
-            </button>
-          );
-        })}
-      </div>
+      {(!queue || finished) && (
+        <div
+          className={styles.filters}
+          role="group"
+          aria-label="Chọn nhóm âm cần luyện"
+        >
+          {CONTRAST_CATEGORIES.map((c) => {
+            const count =
+              c.id === "all"
+                ? pairs.length
+                : pairs.filter((p) => p.category === c.id).length;
+            if (!count) return null;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                className={styles.filter}
+                data-active={category === c.id}
+                onClick={() => {
+                  setCategory(c.id);
+                  if (finished) start(c.id);
+                }}
+              >
+                {c.label} ({count})
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {!queue ? (
         <div className="between">
@@ -213,14 +310,24 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
                 : `Câu ${index + 1} / ${queue.length}`}{" "}
               · Trọng tâm: <b>{current.pair.focus}</b>
             </small>
-            <label className={styles.toggle}>
-              <input
-                type="checkbox"
-                checked={hidePinyin}
-                onChange={(e) => setHidePinyin(e.target.checked)}
-              />
-              Ẩn Pinyin
-            </label>
+            <div className="row">
+              <label className={styles.toggle}>
+                <input
+                  type="checkbox"
+                  checked={autoNext}
+                  onChange={(e) => setAutoNext(e.target.checked)}
+                />
+                Tự chuyển khi đúng
+              </label>
+              <label className={styles.toggle}>
+                <input
+                  type="checkbox"
+                  checked={hidePinyin}
+                  onChange={(e) => setHidePinyin(e.target.checked)}
+                />
+                Ẩn Pinyin
+              </label>
+            </div>
           </div>
 
           <div className="row">
@@ -228,7 +335,7 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
               key={current.id}
               text={current.pair[current.targetSide].simplified}
               full
-              label="Nghe âm mẫu"
+              label="Nghe lại"
             />
           </div>
 
@@ -312,7 +419,7 @@ export function ContrastDrill({ pairs }: { pairs: ContrastPair[] }) {
                 })}
               </div>
               <div className="between">
-                <small>Bấm hai loa trên để so sánh trực tiếp A ↔ B.</small>
+                <small>Phím nhanh: 1/2 chọn · R nghe lại · Enter tiếp</small>
                 <button type="button" className="btn" onClick={next}>
                   {index + 1 === queue.length ? "Xem tổng kết" : "Câu tiếp"}{" "}
                   <ArrowRight size={18} />

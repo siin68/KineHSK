@@ -8,6 +8,7 @@ import {
   RadicalStrip,
   TonePinyin,
 } from "../components/tone-text";
+import { SwipeCard } from "../components/swipe-card";
 import {
   B,
   Card,
@@ -88,7 +89,7 @@ export function ReviewScreen() {
         <Card>
           <Head>Đã hết thẻ đến hạn</Head>
           <Sub>Lịch ôn sẽ được điều chỉnh theo mức độ bạn nhớ từng từ.</Sub>
-          <B title="Học thêm từ mới" on={() => go({ page: "road" }, true)} />
+          <B title="Học thêm từ mới" on={() => go({ page: "home" }, true)} />
         </Card>
       ) : card.direction === "SAY" ? (
         <Item
@@ -100,81 +101,103 @@ export function ReviewScreen() {
       ) : (
         <>
           <Head>Còn {data.length} thẻ đến hạn</Head>
-          <Card style={{ paddingVertical: 28, gap: 22 }}>
-            {card.direction === "LISTEN" && !show ? (
-              <B
-                kind="jade"
-                title="Nghe mẫu"
-                icon="volume-2"
-                on={() => listen(w.word.simplified, settings?.audioRate)}
-              />
-            ) : (
-              <T size={card.direction === "RECALL" ? 28 : 48} bold center>
-                {card.direction === "RECALL" ? w.meaningVi : w.word.simplified}
-              </T>
-            )}
-            {!show ? (
-              <B title="Xem đáp án" on={() => flip(true)} />
-            ) : (
-              <>
-                <Row style={{ justifyContent: "center" }}>
-                  <TonePinyin pinyin={w.pinyin} size={24} center />
-                  <Ear text={w.word.simplified} />
-                </Row>
-                <T bold center size={21}>
-                  {card.direction === "READ"
-                    ? w.meaningVi
-                    : w.word.simplified + " · " + w.meaningVi}
-                </T>
-                <RadicalStrip word={w.word.simplified} />
-                {w.examples[0] && (
-                  <Row style={{ justifyContent: "center" }}>
-                    <HighlightedSentence
-                      text={w.examples[0].text}
-                      target={w.word.simplified}
-                      size={16}
-                      center
-                    />
-                    <Ear text={w.examples[0].text} />
-                  </Row>
+          <SwipeCard
+            enabled={show && !busy}
+            leftLabel="Quên ↺"
+            rightLabel="Nhớ ✓"
+            onSwipeLeft={() => rate(card, 1)}
+            onSwipeRight={() => rate(card, 3)}
+          >
+            <Tap
+              disabled={show || card.direction === "LISTEN"}
+              onPress={() => flip(true)}
+            >
+              <Card style={{ paddingVertical: 28, gap: 22 }}>
+                {card.direction === "LISTEN" && !show ? (
+                  <B
+                    kind="jade"
+                    title="Nghe mẫu"
+                    icon="volume-2"
+                    on={() => listen(w.word.simplified, settings?.audioRate)}
+                  />
+                ) : (
+                  <T size={card.direction === "RECALL" ? 28 : 48} bold center>
+                    {card.direction === "RECALL"
+                      ? w.meaningVi
+                      : w.word.simplified}
+                  </T>
                 )}
-                {w.examples[0] && (
-                  <Sub center>{w.examples[0].translationVi}</Sub>
-                )}
-              </>
-            )}
-          </Card>
-          {show && (
-            <Row wrap>
-              {["Quên", "Khó", "Nhớ", "Dễ"].map((x, i) => (
-                <Tap
-                  key={x}
-                  disabled={busy}
-                  style={{ width: "48%" }}
-                  onPress={() => rate(card, i + 1)}
-                >
-                  <Card
-                    style={{
-                      gap: 1,
-                      backgroundColor: [p.wash, p.sand, p.mint, p.paper][i],
-                    }}
-                  >
-                    <T center bold>
-                      {x}
+                {!show ? (
+                  <B title="Xem đáp án" on={() => flip(true)} />
+                ) : (
+                  <>
+                    <Row style={{ justifyContent: "center" }}>
+                      <TonePinyin pinyin={w.pinyin} size={24} center />
+                      <Ear text={w.word.simplified} />
+                    </Row>
+                    <T bold center size={21}>
+                      {card.direction === "READ"
+                        ? w.meaningVi
+                        : w.word.simplified + " · " + w.meaningVi}
                     </T>
-                    <Sub center>{interval(card.intervals[i])}</Sub>
-                  </Card>
-                </Tap>
-              ))}
-            </Row>
+                    <RadicalStrip word={w.word.simplified} />
+                    {w.examples[0] && (
+                      <Row style={{ justifyContent: "center" }}>
+                        <HighlightedSentence
+                          text={w.examples[0].text}
+                          target={w.word.simplified}
+                          size={16}
+                          center
+                        />
+                        <Ear text={w.examples[0].text} />
+                      </Row>
+                    )}
+                    {w.examples[0] && (
+                      <Sub center>{w.examples[0].translationVi}</Sub>
+                    )}
+                  </>
+                )}
+              </Card>
+            </Tap>
+          </SwipeCard>
+          {show && (
+            <>
+              <Row wrap>
+                {["Quên", "Khó", "Nhớ", "Dễ"].map((x, i) => (
+                  <Tap
+                    key={x}
+                    disabled={busy}
+                    style={{ width: "48%" }}
+                    onPress={() => rate(card, i + 1)}
+                  >
+                    <Card
+                      style={{
+                        gap: 1,
+                        backgroundColor: [p.wash, p.sand, p.mint, p.paper][i],
+                      }}
+                    >
+                      <T center bold>
+                        {x}
+                      </T>
+                      <Sub center>{interval(card.intervals[i])}</Sub>
+                    </Card>
+                  </Tap>
+                ))}
+              </Row>
+              <Sub center>
+                Vuốt trái (Quên) hoặc vuốt phải (Nhớ) trực tiếp trên thẻ.
+              </Sub>
+            </>
           )}
         </>
       )}
-      <B
-        title="Ôn theo bộ và tải thẻ"
-        kind="outline"
-        on={() => go({ page: "web", id: "/review", arg: "Ôn tập đầy đủ" })}
-      />
+      {!show && (
+        <B
+          title="Ôn theo bộ & tải thẻ ngoại tuyến"
+          kind="ghost"
+          on={() => go({ page: "web", id: "/review", arg: "Ôn tập đầy đủ" })}
+        />
+      )}
     </Page>
   );
 }

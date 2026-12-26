@@ -74,8 +74,9 @@ export type Personal = {
   }[];
 };
 
-export type TabPage = "home" | "road" | "search" | "practice" | "profile";
+export type TabPage = "home" | "practice" | "search" | "profile";
 export type StackPage =
+  | "road"
   | "lesson"
   | "quiz"
   | "review"

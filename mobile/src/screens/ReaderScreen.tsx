@@ -9,7 +9,6 @@ import {
   B,
   Card,
   Chips,
-  Ear,
   Field,
   Head,
   Page,
@@ -80,6 +79,7 @@ export function ReaderScreen() {
   const [analysis, setAnalysis] = useState<ReaderAnalysis | null>(null);
   const [selected, setSelected] = useState<WordToken | null>(null);
   const [showPinyin, setShowPinyin] = useState(true);
+  const [showEditor, setShowEditor] = useState(true);
   const [fallbackMsg, setFallbackMsg] = useState("");
 
   function analyze(source = text) {
@@ -94,6 +94,7 @@ export function ReaderScreen() {
         setAnalysis(res);
         const first = res.tokens.find((t): t is WordToken => t.kind === "word");
         setSelected(first ?? null);
+        setShowEditor(false);
       } catch (e) {
         if (e instanceof HttpError && e.status === 404) {
           setFallbackMsg(
@@ -108,18 +109,20 @@ export function ReaderScreen() {
 
   return (
     <Page>
-      <Card style={{ backgroundColor: p.mint, borderColor: p.jade }}>
-        <T size={12} bold color={p.jade} style={{ letterSpacing: 1.4 }}>
-          PHÒNG ĐỌC THÔNG MINH · 122.597 TỪ CVDICT
-        </T>
-        <T size={22} bold>
-          Dán tin nhắn hoặc đoạn tiếng Trung bất kỳ
-        </T>
-        <Sub>
-          Tự động tách cụm từ, gắn cấp HSK và cho chạm vào từng từ để xem Pinyin
-          màu thanh điệu, nghĩa tiếng Việt, bộ thủ và nghe phát âm.
-        </Sub>
-      </Card>
+      {!analysis && (
+        <Card style={{ backgroundColor: p.mint, borderColor: p.jade }}>
+          <T size={12} bold color={p.jade} style={{ letterSpacing: 1.4 }}>
+            PHÒNG ĐỌC THÔNG MINH · 122.597 TỪ CVDICT
+          </T>
+          <T size={22} bold>
+            Dán tin nhắn hoặc đoạn tiếng Trung bất kỳ
+          </T>
+          <Sub>
+            Tự động tách cụm từ, gắn cấp HSK và cho chạm vào từng từ để xem
+            Pinyin màu thanh điệu, nghĩa tiếng Việt, bộ thủ và nghe phát âm.
+          </Sub>
+        </Card>
+      )}
 
       {offline && (
         <Card style={{ backgroundColor: p.sand }}>
@@ -129,41 +132,57 @@ export function ReaderScreen() {
         </Card>
       )}
 
-      <Chips
-        items={SAMPLES.map((s) => s.label)}
-        active={SAMPLES.find((s) => s.text === text)?.label || ""}
-        on={(label) => {
-          const hit = SAMPLES.find((s) => s.label === label);
-          if (hit) {
-            setText(hit.text);
-            if (!offline) analyze(hit.text);
-          }
-        }}
-      />
+      {analysis && (
+        <Row style={{ justifyContent: "space-between" }}>
+          <B
+            kind="ghost"
+            icon={showEditor ? "chevron-up" : "edit-2"}
+            title={showEditor ? "Ẩn ô nhập" : "Dán đoạn khác"}
+            on={() => setShowEditor(!showEditor)}
+          />
+          <B
+            kind={showPinyin ? "jade" : "outline"}
+            title={showPinyin ? "Pinyin ✓" : "Ẩn Py"}
+            on={() => setShowPinyin(!showPinyin)}
+          />
+        </Row>
+      )}
 
-      <Field
-        multiline
-        value={text}
-        onChangeText={setText}
-        maxLength={1200}
-        placeholder="Dán tin nhắn WeChat, quy trình hoặc đoạn văn tiếng Trung…"
-        style={{ minHeight: 96, paddingVertical: 12, textAlignVertical: "top" }}
-      />
+      {showEditor && (
+        <>
+          <Chips
+            items={SAMPLES.map((s) => s.label)}
+            active={SAMPLES.find((s) => s.text === text)?.label || ""}
+            on={(label) => {
+              const hit = SAMPLES.find((s) => s.label === label);
+              if (hit) {
+                setText(hit.text);
+                if (!offline) analyze(hit.text);
+              }
+            }}
+          />
 
-      <Row>
-        <B
-          flex={1}
-          title={busy ? "Đang tách từ…" : "Phân tích đoạn văn"}
-          icon="book-open"
-          disabled={busy || offline || !text.trim()}
-          on={() => analyze()}
-        />
-        <B
-          kind={showPinyin ? "jade" : "outline"}
-          title={showPinyin ? "Pinyin ✓" : "Ẩn Py"}
-          on={() => setShowPinyin(!showPinyin)}
-        />
-      </Row>
+          <Field
+            multiline
+            value={text}
+            onChangeText={setText}
+            maxLength={1200}
+            placeholder="Dán tin nhắn WeChat, quy trình hoặc đoạn văn tiếng Trung…"
+            style={{
+              minHeight: 96,
+              paddingVertical: 12,
+              textAlignVertical: "top",
+            }}
+          />
+
+          <B
+            title={busy ? "Đang tách từ…" : "Phân tích đoạn văn"}
+            icon="book-open"
+            disabled={busy || offline || !text.trim()}
+            on={() => analyze()}
+          />
+        </>
+      )}
 
       {!!fallbackMsg && (
         <Card style={{ backgroundColor: p.wash }}>
@@ -229,22 +248,17 @@ export function ReaderScreen() {
 
           {selected && (
             <Card style={{ borderColor: p.jade, borderWidth: 1.5, gap: 10 }}>
-              <Row>
-                <View style={{ flex: 1 }}>
-                  <Row wrap style={{ gap: 8 }}>
-                    <T bold size={28}>
-                      {selected.text}
-                    </T>
-                    {selected.level && (
-                      <T bold size={13} color={p.jade}>
-                        HSK {selected.level}
-                      </T>
-                    )}
-                  </Row>
-                  <TonePinyin pinyin={selected.pinyin} size={17} />
-                </View>
-                <Ear text={selected.text} />
+              <Row wrap style={{ gap: 8 }}>
+                <T bold size={28}>
+                  {selected.text}
+                </T>
+                {selected.level && (
+                  <T bold size={13} color={p.jade}>
+                    HSK {selected.level}
+                  </T>
+                )}
               </Row>
+              <TonePinyin pinyin={selected.pinyin} size={17} />
               <T size={16}>{selected.meaningVi}</T>
               {selected.alternates.length > 0 && (
                 <Sub>

@@ -26,7 +26,7 @@ type Entry = PickWord & {
   tone?: boolean;
 };
 
-export function NotebookScreen() {
+export function NotebookBody() {
   const { p, route, run, go, busy, login } = useApp();
   const [personal, set] = useState<Personal>();
   const [error, setError] = useState<string>();
@@ -110,7 +110,7 @@ export function NotebookScreen() {
     picks.some((a) => a.id === x.id && a.source === x.source);
 
   return (
-    <Page>
+    <>
       <Chips
         items={["Yêu thích", "Sai âm", "Gõ sai"]}
         active={tab}
@@ -223,6 +223,14 @@ export function NotebookScreen() {
           })
         }
       />
+    </>
+  );
+}
+
+export function NotebookScreen() {
+  return (
+    <Page>
+      <NotebookBody />
     </Page>
   );
 }

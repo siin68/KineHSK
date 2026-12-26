@@ -18,10 +18,10 @@ import Link from "next/link";
 
 type SubtitleLevel = 1 | 2 | 3 | 4;
 const LEVELS: [SubtitleLevel, string][] = [
-  [1, "1. Nghe mù"],
-  [2, "2. Chỉ chữ Hán"],
-  [3, "3. + Pinyin màu"],
-  [4, "4. Đầy đủ"],
+  [1, "Nghe mù"],
+  [2, "Chỉ chữ"],
+  [3, "+ Pinyin"],
+  [4, "Đầy đủ"],
 ];
 
 export function Reading({
@@ -47,10 +47,7 @@ export function Reading({
   function chooseLevel(next: SubtitleLevel) {
     setLevel(next);
     setPeek({});
-    if (next === 1) {
-      setPy(false);
-      setVi(false);
-    } else if (next === 2) {
+    if (next === 1 || next === 2) {
       setPy(false);
       setVi(false);
     } else if (next === 3) {
@@ -73,45 +70,24 @@ export function Reading({
     <section className="panel stack">
       <h2>Mẫu câu và hội thoại</h2>
       <p>{body.grammar}</p>
-      <div className="rail" role="group" aria-label="Bóc lớp phụ đề 4 mức">
-        {LEVELS.map(([lv, label]) => (
-          <button
-            key={lv}
-            type="button"
-            className={level === lv ? "active" : ""}
-            aria-pressed={level === lv}
-            onClick={() => chooseLevel(lv)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      <div className="rail">
+      <div className="between">
+        <div className="rail" role="group" aria-label="Bóc lớp phụ đề 4 mức">
+          {LEVELS.map(([lv, label]) => (
+            <button
+              key={lv}
+              type="button"
+              className={level === lv ? "active" : ""}
+              aria-pressed={level === lv}
+              onClick={() => chooseLevel(lv)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
         <button
           type="button"
-          className={py ? "active" : ""}
-          onClick={() => {
-            const next = !py;
-            setPy(next);
-            if (level === 1 && next) setLevel(3);
-          }}
-        >
-          Pinyin
-        </button>
-        <button
-          type="button"
-          className={vi ? "active" : ""}
-          onClick={() => {
-            const next = !vi;
-            setVi(next);
-            if (level === 1 && next) setLevel(4);
-          }}
-        >
-          Bản dịch
-        </button>
-        <button
-          type="button"
-          className={large ? "active" : ""}
+          className={large ? "choice" : "textlink"}
+          aria-pressed={large}
           onClick={() => size(!large)}
         >
           Cỡ chữ +

@@ -49,39 +49,3 @@
     display: none;
   }
 }
-.steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
-  margin-bottom: 18px;
-}
-.step {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  min-height: 46px;
-  border-radius: 14px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--foreground);
-}
-.step span {
-  width: 26px;
-  height: 26px;
-  border-radius: 999px;
-  background: var(--tint);
-  color: var(--primary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.82rem;
-  font-weight: 700;
-  flex: none;
-}
-.step:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}

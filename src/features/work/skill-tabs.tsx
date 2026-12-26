@@ -13,11 +13,15 @@ export type SkillTab = {
 export function SkillTabs({
   label,
   tabs,
+  initialTab,
 }: {
   label: string;
   tabs: SkillTab[];
+  initialTab?: string;
 }) {
-  const [active, setActive] = useState(tabs[0]?.id ?? "");
+  const defaultId =
+    tabs.find((t) => t.id === initialTab)?.id ?? tabs[0]?.id ?? "";
+  const [active, setActive] = useState(defaultId);
   const current = tabs.find((t) => t.id === active) ?? tabs[0];
 
   return (
