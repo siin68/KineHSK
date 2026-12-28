@@ -103,10 +103,11 @@
   gap: 8px;
   min-width: 0;
 }
-.cardBar .eyebrow {
+.cardBar :global(.eyebrow) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
 }
 .cardTools {
   display: flex;
@@ -203,9 +204,10 @@
 /* Fixed word focus zone: Hanzi never jumps vertically */
 .wordTrigger {
   width: 100%;
-  height: 124px;
+  height: 126px;
   display: grid;
-  grid-template-rows: 60px 28px 30px;
+  grid-template-rows: 62px 28px 30px;
+  gap: 2px;
   align-items: center;
   justify-items: center;
   text-align: center;
@@ -223,12 +225,12 @@
 .hanLine {
   display: grid;
   place-items: center;
-  height: 60px;
+  height: 62px;
   max-width: 100%;
 }
-.hanLine .han {
-  font-size: clamp(2.4rem, 7cqi, 3.35rem);
-  line-height: 1.08;
+.hanLine :global(.han) {
+  font-size: clamp(2.35rem, 6.5cqi, 3.15rem);
+  line-height: 1.05;
 }
 .reversePrompt {
   font-size: 1.45rem;
@@ -367,6 +369,8 @@
     border-color 140ms ease,
     opacity 140ms ease;
 }
+.dock button:global(.btn):hover,
+.dock button:global(.btn):active,
 .dock button:hover,
 .dock button:active {
   translate: none;
@@ -460,7 +464,7 @@
     margin: 6px 0 8px;
     gap: 8px;
   }
-  .cardBar .eyebrow {
+  .cardBar :global(.eyebrow) {
     font-size: 0.7rem;
   }
 }
