@@ -28,7 +28,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker
+        .register("/sw.js", { updateViaCache: "none" })
+        .then((reg) => reg.update().catch(() => {}))
+        .catch(() => {});
     return () => {
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);

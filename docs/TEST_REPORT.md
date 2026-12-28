@@ -2,6 +2,15 @@
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
 
+## Vá lỗi không phát âm thanh MP3 do Service Worker cache HTTP 206 · 28/12/2026
+
+- **Nguyên nhân gốc**: Khi trình duyệt phát `<audio>` các tệp `/audio/zh-v1/*.mp3`, Chrome gửi header `Range: bytes=0-` và máy chủ trả `206 Partial Content` (`response.ok === true`). Service Worker cũ (`kine-public-v4`) gọi `cache.put(r, fresh.clone())` trên phản hồi `206`, vi phạm đặc tả Cache Storage (`TypeError: Partial response (status code 206) is unsupported`) khiến `event.respondWith()` thất bại với `net::ERR_FAILED` và hiển thị *"Chưa phát được âm thanh"*.
+- **Khắc phục**:
+  - [sw.js](../public/sw.js): nâng khóa cache sang `kine-public-v5`, bổ sung `self.skipWaiting()` và `self.clients.claim()` để người dùng đang chạy SW cũ tự chuyển sang SW mới ngay; chỉ gọi `cache.put()` khi `fresh.status === 200` (bọc `try/catch`); với yêu cầu có `Range` trả thẳng `206` từ mạng và tải nền bản `200` đầy đủ để lưu cache; khi đọc lại hoặc ngoại tuyến tự cắt lát `ArrayBuffer` trả về `206 Partial Content` kèm `Content-Range` hợp lệ.
+  - [next.config.ts](../next.config.ts) & [providers.tsx](../src/components/providers.tsx): gắn `Cache-Control: no-cache, no-store, must-revalidate` cho `/sw.js` và đăng ký với `{ updateViaCache: "none" }` kèm `reg.update()`.
+  - [mandarin.ts](../src/features/lesson/mandarin.ts): gán cả `el.defaultPlaybackRate` và `el.playbackRate` trước khi nạp `src` để giữ đúng tốc độ phát.
+- Đạt Prettier, `pnpm lint` (`0` lỗi), `pnpm typecheck`, `pnpm test` (**15/15 tệp, 88/88 test**, gồm ca mới kiểm thử `sw.js` xử lý `Range` / `206` trong [mandarin.test.ts](../tests/unit/mandarin.test.ts)) và `pnpm build` (**27/27** trang tĩnh). Không cần build lại APK Android vì màn native dùng tệp MP3 nội bộ qua `expo-audio`, còn WebView trong app tự nạp `sw.js` mới từ máy chủ web.
+
 ## Rà soát trực quan & tinh chỉnh UX/UI, âm thanh hội thoại (v1.6.1) · 28/12/2026
 
 - **Kiểm thử thực tế bản live trên trình duyệt** (`https://kine-hsk.vercel.app`, khung di động `390×844` và desktop `1280×800`, sáng & tối) trên các luồng `/`, `/learn/chao-hoi` (*Thẻ lật · Xem nhanh · Danh sách*), `/practice`, `/dialogues` (*Đóng vai chat* Vai B/A, *Tự nói* & *Chọn câu đáp*, mở ngăn Vosk cục bộ, *81 tình huống*), `/practice/listening`, `/games/pinyin` và `/android`: ghi nhận `0` lỗi console, `0` lỗi HTTP 4xx/5xx và `0` tràn ngang trên toàn bộ màn hình kiểm tra.

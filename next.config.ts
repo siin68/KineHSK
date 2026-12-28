@@ -36,6 +36,16 @@ const nextConfig: NextConfig = {
           { key: "Cache-Control", value: "public, max-age=0, must-revalidate" },
         ],
       },
+      {
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+        ],
+      },
       { source: "/audio/zh-v1/:path*", headers: immutable },
       { source: "/speech/:path*", headers: immutable },
       { source: "/strokes/2.0.1/:path*", headers: immutable },

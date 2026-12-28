@@ -95,6 +95,7 @@ export function playMandarin({
     el.onplaying = startedPlaying;
     el.onended = () => finish();
     el.onerror = failed;
+    el.defaultPlaybackRate = speed;
     el.playbackRate = speed;
     el.src = url;
     void el.play().catch(failed);
