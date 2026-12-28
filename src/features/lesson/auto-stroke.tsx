@@ -3,7 +3,10 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   extractHanzi,
   medianPath,
+  medianWaypoints,
+  sampleMedian,
   strokeDurationMs,
+  type MedianWaypoints,
   type StrokeData,
 } from "@/lib/stroke-order";
 
@@ -57,6 +60,7 @@ export function AutoStroke({
     data: null,
   });
   const activePathRef = useRef<SVGPathElement | null>(null);
+  const tipRef = useRef<SVGCircleElement | null>(null);
   const onCharRef = useRef(onCharChange);
 
   useEffect(() => {
@@ -108,8 +112,12 @@ export function AutoStroke({
           raf = window.requestAnimationFrame(() => resolve());
         });
 
-      // Mutate only strokeDashoffset on the active SVGPathElement -> zero React re-renders per frame (60-120fps).
-      const glideStroke = (totalLength: number, duration: number) =>
+      // Mutate SVG strokeDashoffset + brush-tip circle directly in rAF -> 0 React re-renders per frame (60-120fps).
+      const glideStroke = (
+        totalLength: number,
+        waypoints: MedianWaypoints,
+        duration: number,
+      ) =>
         new Promise<void>((resolve) => {
           const startedAt = performance.now();
           const tick = (now: number) => {
@@ -120,7 +128,20 @@ export function AutoStroke({
             const el = activePathRef.current;
             if (el) {
               el.style.strokeDashoffset = String(totalLength * (1 - eased));
-              el.style.opacity = raw < 0.005 ? "0" : "1";
+              el.style.opacity = raw < 0.008 ? "0" : "1";
+            }
+            const tip = tipRef.current;
+            if (tip) {
+              const [tx, ty] = sampleMedian(waypoints, eased);
+              tip.setAttribute("cx", String(tx));
+              tip.setAttribute("cy", String(ty));
+              const tipAlpha =
+                raw < 0.06
+                  ? raw / 0.06
+                  : raw > 0.9
+                    ? Math.max(0, (1 - raw) / 0.1)
+                    : 1;
+              tip.style.opacity = String(tipAlpha);
             }
             if (raw < 1) {
               raf = window.requestAnimationFrame(tick);
@@ -137,25 +158,27 @@ export function AutoStroke({
           const data = loaded[cIdx]!;
           onCharRef.current?.(cIdx);
           const medians = data.medians.map((pts) => medianPath(pts));
+          const waypoints = data.medians.map((pts) => medianWaypoints(pts));
 
           // Clean ghost preview before stroke 1 begins.
           setStage({ charIndex: cIdx, strokeIndex: -1, data });
-          await wait(240);
+          await wait(260);
           if (!alive) return;
 
           for (let s = 0; s < data.strokes.length; s++) {
             if (!alive) return;
             const totalLen = medians[s]?.length ?? 360;
+            const wp = waypoints[s] ?? medianWaypoints([]);
             const dur = strokeDurationMs(totalLen);
             setStage({ charIndex: cIdx, strokeIndex: s, data });
             // Wait 1 paint frame so activePathRef mounts at full offset before gliding.
             await nextFrame();
             if (!alive) return;
-            await glideStroke(totalLen, dur);
+            await glideStroke(totalLen, wp, dur);
             if (!alive) return;
-            // Solidify the stroke seamlessly before lifting brush for the next stroke.
+            // Solidify stroke seamlessly before lifting brush for the next stroke.
             setStage({ charIndex: cIdx, strokeIndex: s + 1, data });
-            await wait(140);
+            await wait(160);
           }
 
           setStage({
@@ -163,7 +186,7 @@ export function AutoStroke({
             strokeIndex: data.strokes.length,
             data,
           });
-          await wait(validIndices.length > 1 ? 750 : 1050);
+          await wait(validIndices.length > 1 ? 780 : 1080);
         }
       }
     }
@@ -182,14 +205,21 @@ export function AutoStroke({
     () => (data ? data.medians.map((pts) => medianPath(pts)) : []),
     [data],
   );
+  const activeWaypointsList = useMemo(
+    () => (data ? data.medians.map((pts) => medianWaypoints(pts)) : []),
+    [data],
+  );
 
   if (!chars.length) return null;
 
+  const activeChar = chars[stage.charIndex] ?? chars[0];
+  const charCode = activeChar.codePointAt(0) ?? 0;
   const sIdx = stage.strokeIndex;
   const isDrawing = data !== null && sIdx >= 0 && sIdx < data.strokes.length;
   const activeMedian = isDrawing ? activeMedians[sIdx] : undefined;
+  const activeWaypoints = isDrawing ? activeWaypointsList[sIdx] : undefined;
   const dashTotal = activeMedian ? activeMedian.length : 0;
-  const clipId = `as-${uid}-${stage.charIndex}-${sIdx}`;
+  const clipId = `as-${uid}-${charCode}-${sIdx}`;
   const doneCount = sIdx < 0 ? 0 : sIdx;
 
   return (
@@ -220,13 +250,18 @@ export function AutoStroke({
           flexShrink: 0,
         }}
       >
-        {isDrawing && activeMedian && (
+        {/* SVG spec requires direct geometry (<path>) inside <clipPath> (no <g> wrapper).
+            Because clipPath is applied on the <path> inside the transformed <g>, both share raw glyph coords. */}
+        {data && (
           <defs>
-            <clipPath id={clipId}>
-              <g transform="translate(0, 900) scale(1, -1)">
-                <path d={data.strokes[sIdx]} />
-              </g>
-            </clipPath>
+            {data.strokes.map((d, idx) => (
+              <clipPath
+                key={`cp-${charCode}-${idx}`}
+                id={`as-${uid}-${charCode}-${idx}`}
+              >
+                <path d={d} />
+              </clipPath>
+            ))}
           </defs>
         )}
 
@@ -245,42 +280,50 @@ export function AutoStroke({
         </g>
 
         {data ? (
-          <>
-            <g transform="translate(0, 900) scale(1, -1)">
-              {data.strokes.map((d, idx) => (
-                <path
-                  key={"bg-" + idx}
-                  d={d}
-                  fill="var(--border)"
-                  opacity="0.55"
-                />
-              ))}
-              {data.strokes.slice(0, doneCount).map((d, idx) => (
-                <path key={"done-" + idx} d={d} fill="var(--foreground)" />
-              ))}
-            </g>
+          <g transform="translate(0, 900) scale(1, -1)">
+            {data.strokes.map((d, idx) => (
+              <path
+                key={"bg-" + idx}
+                d={d}
+                fill="var(--border)"
+                opacity="0.55"
+              />
+            ))}
+            {data.strokes.slice(0, doneCount).map((d, idx) => (
+              <path key={"done-" + idx} d={d} fill="var(--foreground)" />
+            ))}
             {isDrawing && activeMedian && (
-              <g clipPath={`url(#${clipId})`}>
-                <g transform="translate(0, 900) scale(1, -1)">
-                  <path
-                    key={`draw-${stage.charIndex}-${sIdx}`}
-                    ref={activePathRef}
-                    d={activeMedian.d}
-                    fill="none"
-                    stroke="var(--foreground)"
-                    strokeWidth="200"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeDasharray={dashTotal}
-                    style={{
-                      strokeDashoffset: dashTotal,
-                      opacity: 0,
-                    }}
-                  />
-                </g>
-              </g>
+              <path
+                key={`draw-${charCode}-${sIdx}`}
+                ref={activePathRef}
+                d={activeMedian.d}
+                clipPath={`url(#${clipId})`}
+                fill="none"
+                stroke="var(--foreground)"
+                strokeWidth="200"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeDasharray={`${dashTotal} ${dashTotal}`}
+                style={{
+                  strokeDashoffset: dashTotal,
+                  opacity: 0,
+                }}
+              />
             )}
-          </>
+            {isDrawing && activeWaypoints && (
+              <circle
+                key={`tip-${charCode}-${sIdx}`}
+                ref={tipRef}
+                cx={activeWaypoints.xs[0]}
+                cy={activeWaypoints.ys[0]}
+                r="34"
+                fill="var(--primary)"
+                stroke="var(--card)"
+                strokeWidth="14"
+                style={{ opacity: 0 }}
+              />
+            )}
+          </g>
         ) : (
           <text
             x="512"

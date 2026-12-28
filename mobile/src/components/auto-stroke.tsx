@@ -1,10 +1,11 @@
 import strokesRaw from "../../generated/strokes.json";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, Text, View } from "react-native";
-import Svg, { ClipPath, Defs, G, Line, Path } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, G, Line, Path } from "react-native-svg";
 import {
   extractHanzi,
   medianPath,
+  medianWaypoints,
   strokeDurationMs,
   type StrokeData,
 } from "../../generated/stroke-order";
@@ -12,6 +13,7 @@ import { useApp } from "../state/app-context";
 
 const STROKES = strokesRaw as Record<string, StrokeData>;
 const AnimatedPath = Animated.createAnimatedComponent(Path);
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 export function AutoStroke({
   word,
@@ -25,7 +27,7 @@ export function AutoStroke({
   const { p } = useApp();
   const chars = useMemo(() => extractHanzi(word), [word]);
   const [step, setStep] = useState({ charIndex: 0, strokeIndex: -1 });
-  const dashProgress = useRef(new Animated.Value(0)).current;
+  const [dashProgress] = useState(() => new Animated.Value(0));
   const onCharRef = useRef(onCharChange);
 
   useEffect(() => {
@@ -40,11 +42,17 @@ export function AutoStroke({
 
     let alive = true;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let raf = 0;
     let anim: Animated.CompositeAnimation | null = null;
 
     const wait = (ms: number) =>
       new Promise<void>((resolve) => {
         timer = setTimeout(resolve, ms);
+      });
+
+    const nextFrame = () =>
+      new Promise<void>((resolve) => {
+        raf = requestAnimationFrame(() => resolve());
       });
 
     const playStroke = (duration: number) =>
@@ -69,23 +77,25 @@ export function AutoStroke({
           onCharRef.current?.(cIdx);
           dashProgress.setValue(0);
           setStep({ charIndex: cIdx, strokeIndex: -1 });
-          await wait(240);
+          await wait(260);
           if (!alive) return;
 
           for (let s = 0; s < data.strokes.length; s++) {
             if (!alive) return;
             dashProgress.setValue(0);
             setStep({ charIndex: cIdx, strokeIndex: s });
+            await nextFrame();
+            if (!alive) return;
             const dur = strokeDurationMs(medians[s]?.length ?? 360);
             await playStroke(dur);
             if (!alive) return;
             dashProgress.setValue(0);
             setStep({ charIndex: cIdx, strokeIndex: s + 1 });
-            await wait(140);
+            await wait(160);
           }
 
           setStep({ charIndex: cIdx, strokeIndex: data.strokes.length });
-          await wait(validIndices.length > 1 ? 750 : 1050);
+          await wait(validIndices.length > 1 ? 780 : 1080);
         }
       }
     }
@@ -94,6 +104,7 @@ export function AutoStroke({
     return () => {
       alive = false;
       if (timer) clearTimeout(timer);
+      if (raf) cancelAnimationFrame(raf);
       anim?.stop();
     };
   }, [chars, dashProgress]);
@@ -104,12 +115,18 @@ export function AutoStroke({
     () => (data ? data.medians.map((pts) => medianPath(pts)) : []),
     [data],
   );
+  const waypoints = useMemo(
+    () => (data ? data.medians.map((pts) => medianWaypoints(pts)) : []),
+    [data],
+  );
 
   if (!data) return null;
 
+  const charCode = activeChar.codePointAt(0) ?? 0;
   const sIdx = step.strokeIndex;
   const isDrawing = sIdx >= 0 && sIdx < data.strokes.length;
   const activeMedian = isDrawing ? medians[sIdx] : undefined;
+  const activeWaypoints = isDrawing ? waypoints[sIdx] : undefined;
   const dashTotal = activeMedian ? activeMedian.length : 1;
   const dashOffset = dashProgress.interpolate({
     inputRange: [0, 1],
@@ -119,7 +136,23 @@ export function AutoStroke({
     inputRange: [0, 0.015, 1],
     outputRange: [0, 1, 1],
   });
-  const clipId = `ms-${step.charIndex}-${sIdx}`;
+  const tipX = activeWaypoints
+    ? dashProgress.interpolate({
+        inputRange: activeWaypoints.inputRange,
+        outputRange: activeWaypoints.xs,
+      })
+    : 512;
+  const tipY = activeWaypoints
+    ? dashProgress.interpolate({
+        inputRange: activeWaypoints.inputRange,
+        outputRange: activeWaypoints.ys,
+      })
+    : 450;
+  const tipOpacity = dashProgress.interpolate({
+    inputRange: [0, 0.06, 0.9, 1],
+    outputRange: [0, 1, 1, 0],
+  });
+  const clipId = `ms-${charCode}-${sIdx}`;
   const doneCount = sIdx < 0 ? 0 : sIdx;
 
   return (
@@ -138,15 +171,16 @@ export function AutoStroke({
       }}
     >
       <Svg width={size} height={size} viewBox="-16 -16 1056 1056">
-        {isDrawing && activeMedian ? (
-          <Defs>
-            <ClipPath id={clipId}>
-              <G transform="translate(0, 900) scale(1, -1)">
-                <Path d={data.strokes[sIdx]} />
-              </G>
+        <Defs>
+          {data.strokes.map((d, idx) => (
+            <ClipPath
+              key={`cp-${charCode}-${idx}`}
+              id={`ms-${charCode}-${idx}`}
+            >
+              <Path d={d} />
             </ClipPath>
-          </Defs>
-        ) : null}
+          ))}
+        </Defs>
 
         <G
           stroke={p.line}
@@ -169,26 +203,36 @@ export function AutoStroke({
           {data.strokes.slice(0, doneCount).map((d, idx) => (
             <Path key={`done-${idx}`} d={d} fill={p.ink} />
           ))}
-        </G>
 
-        {isDrawing && activeMedian ? (
-          <G clipPath={`url(#${clipId})`}>
-            <G transform="translate(0, 900) scale(1, -1)">
-              <AnimatedPath
-                key={`draw-${step.charIndex}-${sIdx}`}
-                d={activeMedian.d}
-                fill="none"
-                stroke={p.ink}
-                strokeOpacity={strokeOpacity}
-                strokeWidth={200}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray={`${dashTotal},${dashTotal}`}
-                strokeDashoffset={dashOffset}
-              />
-            </G>
-          </G>
-        ) : null}
+          {isDrawing && activeMedian ? (
+            <AnimatedPath
+              key={`draw-${charCode}-${sIdx}`}
+              clipPath={`url(#${clipId})`}
+              d={activeMedian.d}
+              fill="none"
+              stroke={p.ink}
+              strokeOpacity={strokeOpacity}
+              strokeWidth={200}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeDasharray={[dashTotal, dashTotal]}
+              strokeDashoffset={dashOffset}
+            />
+          ) : null}
+
+          {isDrawing && activeWaypoints ? (
+            <AnimatedCircle
+              key={`tip-${charCode}-${sIdx}`}
+              cx={tipX}
+              cy={tipY}
+              r={34}
+              fill={p.accent}
+              stroke={p.bg}
+              strokeWidth={14}
+              opacity={tipOpacity}
+            />
+          ) : null}
+        </G>
       </Svg>
       {chars.length > 1 && (
         <Text

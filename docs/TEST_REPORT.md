@@ -2,6 +2,17 @@
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
 
+## Sửa chuẩn SVG clipPath & đầu bút dẫn chiều nét lên/xuống/trái/phải (Web + Mobile, v1.6.9) · 28/12/2026
+
+- **Khắc phục triệt để lỗi nét bị bật hiện cả đoạn thay vì lướt theo chiều viết**:
+  - Nguyên nhân gốc: trước đây `<clipPath>` bọc thêm `<g transform="...">` bên trong; theo chuẩn SVG trình duyệt bỏ qua phần tử `<g>` trong `<clipPath>` khiến vùng cắt rỗng và toàn bộ hoạt ảnh nét đang chạy bị ẩn, tới khi nét xong mới hiện đồng loạt.
+  - **Hình học nét & đầu bút dùng chung** ([stroke-order.ts](../src/lib/stroke-order.ts), đồng bộ sang Mobile): thêm `dedupePoints`, chỉnh `medianPath(points, padStart = 108, padEnd = 24)` và bổ sung `medianWaypoints` + `sampleMedian` tính điểm nội suy tăng dần nghiêm ngặt dọc trục giữa từng nét; nhịp viết `520–1150ms` dễ quan sát chiều nét.
+  - **Web** ([auto-stroke.tsx](../src/features/lesson/auto-stroke.tsx)): đặt trực tiếp `<path d={d} />` trong `<clipPath>` (đồng chuẩn `hanzi-writer`), áp `clipPath` ngay trên `<path>` đang chạy nằm trong `<g transform="translate(0, 900) scale(1, -1)">`, bổ sung chấm đầu bút (`<circle fill="var(--primary)">`) chạy đồng bộ theo `requestAnimationFrame` (`0` lần re-render React mỗi khung hình).
+  - **Mobile** ([auto-stroke.tsx](../mobile/src/components/auto-stroke.tsx)): đồng bộ cấu trúc `<Defs><ClipPath><Path /></ClipPath></Defs>` không bọc `<G>`, dùng `useState(() => new Animated.Value(0))` đạt `0` lỗi `react-hooks/refs`, thêm `AnimatedCircle` đầu bút màu `p.accent` trượt theo `waypoints.inputRange` và chờ 1 khung hình trước khi bắt đầu kéo nét.
+- **Đóng gói bản phát hành Android `1.6.9` (`versionCode: 16`)**: chạy `pnpm mobile:build` và `pnpm mobile:prepare-download`, xuất `app.kinehsk.mobile` bản **1.6.9** (`versionCode: 16`), dung lượng **40.167.753 byte**, SHA-256 `814697F6D994916EA637D08DBD2746CC564E3BE063D605144C9CE76E968D6713`, cập nhật đồng bộ [KineHSK-Mobile.apk](../public/downloads/KineHSK-Mobile.apk) và [android-release.json](../src/lib/android-release.json).
+- Đạt Prettier, `node assets.cjs` trong `mobile/`, `pnpm lint` (`0` lỗi), `eslint --no-ignore mobile/src/components/auto-stroke.tsx` (`0` lỗi), `pnpm typecheck`, `pnpm --dir mobile typecheck`, `pnpm test` (**16/16 tệp, 90/90 test**, xác minh toàn bộ 343+ chữ học liệu có `medianWaypoints` tăng dần nghiêm ngặt) và `pnpm build` (**27/27** trang tĩnh).
+- Giới hạn đợt này: PostgreSQL cục bộ `localhost:55436` đang tắt nên chưa chạy lại `pnpm test:integration` / `pnpm test:e2e`, và APK `1.6.9` chưa cài thử trực tiếp trên điện thoại Android vật lý.
+
 ## Làm mượt hoạt ảnh tự động viết nét chữ Hán 60fps (Web + Mobile, v1.6.8) · 28/12/2026
 
 - **Xử lý triệt để hiện tượng giật cục / nhảy nét**:
