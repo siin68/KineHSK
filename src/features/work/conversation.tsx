@@ -527,7 +527,14 @@ export function Conversation({
                           : line.text}
                       </div>
                       {showPinyin && (
-                        <div className={styles.pinyin}>
+                        <div
+                          className={styles.pinyin}
+                          style={
+                            showVi && alignedLines[i]?.pairCount
+                              ? { color: "var(--muted-foreground)" }
+                              : undefined
+                          }
+                        >
                           {showVi && alignedLines[i]?.pairCount ? (
                             renderAligned(alignedLines[i].pinyin, i)
                           ) : (

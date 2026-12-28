@@ -358,7 +358,13 @@ export function Reading({
                         )}
                   </div>
                   {showPy && (
-                    <strong>
+                    <strong
+                      style={
+                        useSync
+                          ? { color: "var(--muted-foreground)" }
+                          : undefined
+                      }
+                    >
                       {useSync ? (
                         renderAlignedInline(aligned.pinyin, i, false)
                       ) : (
