@@ -396,7 +396,7 @@ export function Recall({
                       <AutoStroke
                         key={item.id}
                         word={item.word.simplified}
-                        size={146}
+                        className={styles.strokeBox}
                       />
                       <span className={styles.tapWhisper}>
                         <Eye size={14} />

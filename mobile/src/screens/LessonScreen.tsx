@@ -247,9 +247,9 @@ export function LessonScreen() {
                 >
                   <Card
                     style={{
-                      minHeight: 392,
+                      minHeight: 428,
                       padding: 16,
-                      gap: 10,
+                      gap: 8,
                       justifyContent: "space-between",
                     }}
                   >
@@ -438,9 +438,9 @@ export function LessonScreen() {
                 >
                   <Card
                     style={{
-                      minHeight: 392,
+                      minHeight: 428,
                       padding: 16,
-                      gap: 10,
+                      gap: 8,
                       justifyContent: "space-between",
                     }}
                   >
@@ -499,24 +499,24 @@ export function LessonScreen() {
                           <>
                             <View
                               style={{
-                                height: 64,
+                                height: 50,
                                 alignItems: "center",
                                 justifyContent: "center",
-                                gap: 2,
+                                gap: 1,
                               }}
                             >
                               <T
                                 center
                                 bold
                                 lines={1}
-                                size={w.word.simplified.length > 4 ? 24 : 30}
+                                size={w.word.simplified.length > 4 ? 22 : 26}
                               >
                                 {w.word.simplified}
                               </T>
                               {showPinyin ? (
                                 <TonePinyin
                                   pinyin={w.pinyin}
-                                  size={15}
+                                  size={14}
                                   center
                                   colored={toneColors}
                                 />
@@ -527,7 +527,7 @@ export function LessonScreen() {
                                 flex: 1,
                                 alignItems: "center",
                                 justifyContent: "center",
-                                gap: 10,
+                                gap: 8,
                                 borderTopWidth: 1,
                                 borderTopColor: p.line,
                                 paddingTop: 10,
@@ -536,7 +536,7 @@ export function LessonScreen() {
                               <AutoStroke
                                 key={w.id || w.word.simplified}
                                 word={w.word.simplified}
-                                size={156}
+                                size={228}
                               />
                               <Sub center>
                                 Chạm thẻ để lật xem Pinyin & nghĩa

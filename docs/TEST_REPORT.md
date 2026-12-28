@@ -2,6 +2,15 @@
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
 
+## Phóng to ô chữ tự động viết trên mặt trước Thẻ lật (Web + Mobile, v1.6.7) · 28/12/2026
+
+- **Phóng to >2× diện tích chữ tự động viết mà vẫn giữ `0px` giật khi lật**:
+  - **Web** ([auto-stroke.tsx](../src/features/lesson/auto-stroke.tsx), [recall.tsx](../src/features/lesson/recall.tsx), [recall.module.css](../src/features/lesson/recall.module.css)): nâng kích thước ô tự viết lên **`232×232px`** trên desktop và **`212×212px`** trên di động (`<= 435px`), thu gọn `viewBox` từ `-64 -64 1152 1152` xuống `-16 -16 1056 1056` để nét chữ Hán lấp đầy rõ ràng trong ô chữ điền, và chỉnh khung cố định `.card` lên `416px` / `396px` (đồng bộ cả mặt trước lẫn mặt sau).
+  - **Mobile** ([auto-stroke.tsx](../mobile/src/components/auto-stroke.tsx), [LessonScreen.tsx](../mobile/src/screens/LessonScreen.tsx)): nâng ô tự viết native lên **`228×228px`**, thu gọn `viewBox` sang `-16 -16 1056 1056`, giữ `minHeight: 428` đồng nhất cả hai mặt thẻ.
+- **Đóng gói bản phát hành Android `1.6.7` (`versionCode: 14`)**: chạy `pnpm mobile:build` và `pnpm mobile:prepare-download`, xuất `app.kinehsk.mobile` bản **1.6.7** (`versionCode: 14`), dung lượng **40.163.657 byte**, SHA-256 `1875313D9F05CD5BF796C9C6713EBC548F69DFF615702BD7FAA443EF1E7A2675`, cập nhật đồng bộ [KineHSK-Mobile.apk](../public/downloads/KineHSK-Mobile.apk) và [android-release.json](../src/lib/android-release.json).
+- Đạt Prettier, `node mobile/assets.cjs`, `pnpm lint` (`0` lỗi), `pnpm typecheck`, `pnpm --dir mobile typecheck`, ESLint mobile (`0` lỗi), `pnpm test` (**16/16 tệp, 90/90 test**) và `pnpm build` (**27/27** trang tĩnh).
+- Giới hạn đợt này: PostgreSQL cục bộ `localhost:55436` đang tắt nên chưa chạy lại `pnpm test:integration` / `pnpm test:e2e`, và APK `1.6.7` chưa cài thử trực tiếp trên điện thoại Android vật lý.
+
 ## Mặt trước Thẻ lật tự động viết thứ tự nét chữ Hán (Web + Mobile offline, v1.6.6) · 28/12/2026
 
 - **Bộ máy tự động viết nét dùng chung** ([stroke-order.ts](../src/lib/stroke-order.ts), đồng bộ sang `mobile/generated/stroke-order.ts` cùng 343 tệp nét chữ `mobile/generated/strokes.json` qua [assets.cjs](../mobile/assets.cjs)): tách chữ Hán (`extractHanzi`), tạo đường giữa nét (`medianPath`) và tính thời lượng nét tự nhiên (`strokeDurationMs`) dựa trên bộ dữ liệu nét chuẩn `hanzi-writer-data` 2.0.1 (`public/strokes/2.0.1/*.json`, đủ 343/343 chữ trong 27 bài, không thêm thư viện ngoài hay đổi giấy phép).

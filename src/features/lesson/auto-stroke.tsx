@@ -41,11 +41,13 @@ type Frame = {
 
 export function AutoStroke({
   word,
-  size = 146,
+  size = 228,
+  className,
   onCharChange,
 }: {
   word: string;
   size?: number;
+  className?: string;
   onCharChange?: (charIndex: number) => void;
 }) {
   const uid = useId().replace(/:/g, "");
@@ -186,12 +188,13 @@ export function AutoStroke({
   return (
     <span
       aria-hidden="true"
+      className={className}
       style={{
         display: "inline-grid",
         placeItems: "center",
-        width: size,
-        height: size,
-        borderRadius: 16,
+        width: className ? undefined : size,
+        height: className ? undefined : size,
+        borderRadius: 18,
         border: "1px solid var(--border)",
         background: "var(--card)",
         position: "relative",
@@ -202,8 +205,13 @@ export function AutoStroke({
       <svg
         width={size}
         height={size}
-        viewBox="-64 -64 1152 1152"
-        style={{ display: "block", width: size, height: size, flexShrink: 0 }}
+        viewBox="-16 -16 1056 1056"
+        style={{
+          display: "block",
+          width: "100%",
+          height: "100%",
+          flexShrink: 0,
+        }}
       >
         {data &&
           activeStrokeIdx < data.strokes.length &&
@@ -221,15 +229,15 @@ export function AutoStroke({
         {/* Tianzige (田字格) writing guide grid */}
         <g
           stroke="var(--border)"
-          strokeWidth="12"
-          strokeDasharray="36 28"
+          strokeWidth="10"
+          strokeDasharray="34 26"
           fill="none"
-          opacity="0.85"
+          opacity="0.82"
         >
-          <line x1="512" y1="-40" x2="512" y2="1064" />
-          <line x1="-40" y1="512" x2="1064" y2="512" />
-          <line x1="-40" y1="-40" x2="1064" y2="1064" opacity="0.45" />
-          <line x1="1064" y1="-40" x2="-40" y2="1064" opacity="0.45" />
+          <line x1="512" y1="-16" x2="512" y2="1040" />
+          <line x1="-16" y1="512" x2="1040" y2="512" />
+          <line x1="-16" y1="-16" x2="1040" y2="1040" opacity="0.42" />
+          <line x1="1040" y1="-16" x2="-16" y2="1040" opacity="0.42" />
         </g>
 
         {data ? (

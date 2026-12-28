@@ -15,7 +15,7 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 export function AutoStroke({
   word,
-  size = 152,
+  size = 228,
   onCharChange,
 }: {
   word: string;
@@ -132,7 +132,7 @@ export function AutoStroke({
         overflow: "hidden",
       }}
     >
-      <Svg width={size} height={size} viewBox="-64 -64 1152 1152">
+      <Svg width={size} height={size} viewBox="-16 -16 1056 1056">
         {sIdx < data.strokes.length && activeMedian ? (
           <Defs>
             <ClipPath id={clipId}>
@@ -145,15 +145,15 @@ export function AutoStroke({
 
         <G
           stroke={p.line}
-          strokeWidth={12}
-          strokeDasharray="36,28"
+          strokeWidth={10}
+          strokeDasharray="34,26"
           fill="none"
-          opacity={0.85}
+          opacity={0.82}
         >
-          <Line x1={512} y1={-40} x2={512} y2={1064} />
-          <Line x1={-40} y1={512} x2={1064} y2={512} />
-          <Line x1={-40} y1={-40} x2={1064} y2={1064} opacity={0.45} />
-          <Line x1={1064} y1={-40} x2={-40} y2={1064} opacity={0.45} />
+          <Line x1={512} y1={-16} x2={512} y2={1040} />
+          <Line x1={-16} y1={512} x2={1040} y2={512} />
+          <Line x1={-16} y1={-16} x2={1040} y2={1040} opacity={0.42} />
+          <Line x1={1040} y1={-16} x2={-16} y2={1040} opacity={0.42} />
         </G>
 
         <G transform="translate(0, 900) scale(1, -1)">
