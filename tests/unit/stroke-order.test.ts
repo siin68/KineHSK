@@ -14,14 +14,23 @@ describe("Bộ dữ liệu & hình học tự động viết thứ tự nét ch�
     expect(extractHanzi("你好！")).toEqual(["你", "好"]);
     expect(extractHanzi("HSK 1 · 谢谢")).toEqual(["谢", "谢"]);
 
-    const seg = medianPath([
+    const raw = medianPath(
+      [
+        [0, 0],
+        [300, 400],
+      ],
+      0,
+    );
+    expect(raw.d).toBe("M 0 0 L 300 400");
+    expect(raw.length).toBe(500);
+
+    const padded = medianPath([
       [0, 0],
       [300, 400],
     ]);
-    expect(seg.d).toBe("M 0 0 L 300 400");
-    expect(seg.length).toBe(500);
-    expect(strokeDurationMs(500)).toBeGreaterThanOrEqual(260);
-    expect(strokeDurationMs(500)).toBeLessThanOrEqual(720);
+    expect(padded.length).toBeCloseTo(724, 0);
+    expect(strokeDurationMs(padded.length)).toBeGreaterThanOrEqual(480);
+    expect(strokeDurationMs(padded.length)).toBeLessThanOrEqual(1050);
   });
 
   it("đủ 100% tệp nét hợp lệ cho toàn bộ chữ Hán trong 27 bài học", () => {

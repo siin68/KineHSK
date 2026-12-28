@@ -32,10 +32,9 @@ async function loadStroke(
   }
 }
 
-type Frame = {
+type Stage = {
   charIndex: number;
   strokeIndex: number;
-  progress: number;
   data: StrokeData | null;
 };
 
@@ -52,12 +51,12 @@ export function AutoStroke({
 }) {
   const uid = useId().replace(/:/g, "");
   const chars = useMemo(() => extractHanzi(word), [word]);
-  const [frame, setFrame] = useState<Frame>({
+  const [stage, setStage] = useState<Stage>({
     charIndex: 0,
     strokeIndex: 0,
-    progress: 0,
     data: null,
   });
+  const activePathRef = useRef<SVGPathElement | null>(null);
   const onCharRef = useRef(onCharChange);
 
   useEffect(() => {
@@ -91,10 +90,9 @@ export function AutoStroke({
         const firstIdx = validIndices[0];
         const firstData = loaded[firstIdx]!;
         onCharRef.current?.(firstIdx);
-        setFrame({
+        setStage({
           charIndex: firstIdx,
           strokeIndex: firstData.strokes.length,
-          progress: 1,
           data: firstData,
         });
         return;
@@ -105,24 +103,25 @@ export function AutoStroke({
           timer = window.setTimeout(resolve, ms);
         });
 
-      const animateStroke = (
-        charIdx: number,
-        strokeIdx: number,
-        duration: number,
-        data: StrokeData,
-      ) =>
+      const nextFrame = () =>
+        new Promise<void>((resolve) => {
+          raf = window.requestAnimationFrame(() => resolve());
+        });
+
+      // Mutate only strokeDashoffset on the active SVGPathElement -> zero React re-renders per frame (60-120fps).
+      const glideStroke = (totalLength: number, duration: number) =>
         new Promise<void>((resolve) => {
           const startedAt = performance.now();
           const tick = (now: number) => {
             if (!alive) return;
             const raw = Math.min(1, (now - startedAt) / duration);
-            const eased = 1 - (1 - raw) * (1 - raw);
-            setFrame({
-              charIndex: charIdx,
-              strokeIndex: strokeIdx,
-              progress: eased,
-              data,
-            });
+            // Silky sine ease-in-out mimicking natural brush acceleration & deceleration.
+            const eased = 0.5 - 0.5 * Math.cos(Math.PI * raw);
+            const el = activePathRef.current;
+            if (el) {
+              el.style.strokeDashoffset = String(totalLength * (1 - eased));
+              el.style.opacity = raw < 0.005 ? "0" : "1";
+            }
             if (raw < 1) {
               raf = window.requestAnimationFrame(tick);
             } else {
@@ -139,25 +138,32 @@ export function AutoStroke({
           onCharRef.current?.(cIdx);
           const medians = data.medians.map((pts) => medianPath(pts));
 
-          setFrame({ charIndex: cIdx, strokeIndex: 0, progress: 0, data });
-          await wait(200);
+          // Clean ghost preview before stroke 1 begins.
+          setStage({ charIndex: cIdx, strokeIndex: -1, data });
+          await wait(240);
           if (!alive) return;
 
           for (let s = 0; s < data.strokes.length; s++) {
             if (!alive) return;
-            const dur = strokeDurationMs(medians[s]?.length ?? 300);
-            await animateStroke(cIdx, s, dur, data);
+            const totalLen = medians[s]?.length ?? 360;
+            const dur = strokeDurationMs(totalLen);
+            setStage({ charIndex: cIdx, strokeIndex: s, data });
+            // Wait 1 paint frame so activePathRef mounts at full offset before gliding.
+            await nextFrame();
             if (!alive) return;
-            await wait(110);
+            await glideStroke(totalLen, dur);
+            if (!alive) return;
+            // Solidify the stroke seamlessly before lifting brush for the next stroke.
+            setStage({ charIndex: cIdx, strokeIndex: s + 1, data });
+            await wait(140);
           }
 
-          setFrame({
+          setStage({
             charIndex: cIdx,
             strokeIndex: data.strokes.length,
-            progress: 1,
             data,
           });
-          await wait(validIndices.length > 1 ? 650 : 950);
+          await wait(validIndices.length > 1 ? 750 : 1050);
         }
       }
     }
@@ -171,7 +177,7 @@ export function AutoStroke({
     };
   }, [chars]);
 
-  const data = frame.data;
+  const data = stage.data;
   const activeMedians = useMemo(
     () => (data ? data.medians.map((pts) => medianPath(pts)) : []),
     [data],
@@ -179,11 +185,12 @@ export function AutoStroke({
 
   if (!chars.length) return null;
 
-  const activeStrokeIdx = frame.strokeIndex;
-  const activeMedian = activeMedians[activeStrokeIdx];
-  const dashTotal = activeMedian ? activeMedian.length + 260 : 0;
-  const dashOffset = dashTotal * (1 - frame.progress);
-  const clipId = `as-${uid}-${frame.charIndex}-${activeStrokeIdx}`;
+  const sIdx = stage.strokeIndex;
+  const isDrawing = data !== null && sIdx >= 0 && sIdx < data.strokes.length;
+  const activeMedian = isDrawing ? activeMedians[sIdx] : undefined;
+  const dashTotal = activeMedian ? activeMedian.length : 0;
+  const clipId = `as-${uid}-${stage.charIndex}-${sIdx}`;
+  const doneCount = sIdx < 0 ? 0 : sIdx;
 
   return (
     <span
@@ -213,18 +220,15 @@ export function AutoStroke({
           flexShrink: 0,
         }}
       >
-        {data &&
-          activeStrokeIdx < data.strokes.length &&
-          activeMedian &&
-          frame.progress > 0.01 && (
-            <defs>
-              <clipPath id={clipId}>
-                <g transform="translate(0, 900) scale(1, -1)">
-                  <path d={data.strokes[activeStrokeIdx]} />
-                </g>
-              </clipPath>
-            </defs>
-          )}
+        {isDrawing && activeMedian && (
+          <defs>
+            <clipPath id={clipId}>
+              <g transform="translate(0, 900) scale(1, -1)">
+                <path d={data.strokes[sIdx]} />
+              </g>
+            </clipPath>
+          </defs>
+        )}
 
         {/* Tianzige (田字格) writing guide grid */}
         <g
@@ -248,31 +252,34 @@ export function AutoStroke({
                   key={"bg-" + idx}
                   d={d}
                   fill="var(--border)"
-                  opacity="0.58"
+                  opacity="0.55"
                 />
               ))}
-              {data.strokes.slice(0, activeStrokeIdx).map((d, idx) => (
+              {data.strokes.slice(0, doneCount).map((d, idx) => (
                 <path key={"done-" + idx} d={d} fill="var(--foreground)" />
               ))}
             </g>
-            {activeStrokeIdx < data.strokes.length &&
-              activeMedian &&
-              frame.progress > 0.01 && (
-                <g clipPath={`url(#${clipId})`}>
-                  <g transform="translate(0, 900) scale(1, -1)">
-                    <path
-                      d={activeMedian.d}
-                      fill="none"
-                      stroke="var(--primary)"
-                      strokeWidth="230"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeDasharray={dashTotal}
-                      strokeDashoffset={dashOffset}
-                    />
-                  </g>
+            {isDrawing && activeMedian && (
+              <g clipPath={`url(#${clipId})`}>
+                <g transform="translate(0, 900) scale(1, -1)">
+                  <path
+                    key={`draw-${stage.charIndex}-${sIdx}`}
+                    ref={activePathRef}
+                    d={activeMedian.d}
+                    fill="none"
+                    stroke="var(--foreground)"
+                    strokeWidth="200"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray={dashTotal}
+                    style={{
+                      strokeDashoffset: dashTotal,
+                      opacity: 0,
+                    }}
+                  />
                 </g>
-              )}
+              </g>
+            )}
           </>
         ) : (
           <text
@@ -298,7 +305,7 @@ export function AutoStroke({
             fontVariantNumeric: "tabular-nums",
           }}
         >
-          {frame.charIndex + 1}/{chars.length}
+          {stage.charIndex + 1}/{chars.length}
         </span>
       )}
     </span>

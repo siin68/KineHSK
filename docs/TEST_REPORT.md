@@ -2,6 +2,16 @@
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
 
+## Làm mượt hoạt ảnh tự động viết nét chữ Hán 60fps (Web + Mobile, v1.6.8) · 28/12/2026
+
+- **Xử lý triệt để hiện tượng giật cục / nhảy nét**:
+  - **Hình học đường nét dùng chung** ([stroke-order.ts](../src/lib/stroke-order.ts), đồng bộ sang Mobile): kéo lùi đầu nét và kéo dài cuối nét đúng bằng bán kính đầu cọ (`pad = 112` với `strokeWidth = 200`), bỏ khoảng đệm chết `+260` trên `strokeDasharray` để nét bắt đầu lướt mịn ngay từ mép đầu chữ (không nhảy cục ở nét ngắn); điều chỉnh nhịp viết tự nhiên `480–1050ms` kèm đường cong `ease-in-out`.
+  - **Web** ([auto-stroke.tsx](../src/features/lesson/auto-stroke.tsx)): chuyển sang cập nhật `strokeDashoffset` trực tiếp trên `SVGPathElement` qua `ref` trong `requestAnimationFrame` (`0` lần re-render React trong lúc vẽ nét — chạy mượt 60/120fps), dùng 1 màu mực đồng nhất (`var(--foreground)`) bỏ hiện tượng chớp đổi màu đỏ → đen sau mỗi nét.
+  - **Mobile** ([auto-stroke.tsx](../mobile/src/components/auto-stroke.tsx)): dùng `Easing.inOut(Easing.sin)` + đặt `dashProgress.setValue(0)` trước khi chuyển sang nét kế tiếp để không nháy nét sau, đồng nhất màu mực `p.ink`.
+- **Đóng gói bản phát hành Android `1.6.8` (`versionCode: 15`)**: chạy `pnpm mobile:build` và `pnpm mobile:prepare-download`, xuất `app.kinehsk.mobile` bản **1.6.8** (`versionCode: 15`), dung lượng **40.163.657 byte**, SHA-256 `069C8951604C6744E77E13BA144481DA64785906D1D3DA615B4F9F8031CF863E`, cập nhật đồng bộ [KineHSK-Mobile.apk](../public/downloads/KineHSK-Mobile.apk) và [android-release.json](../src/lib/android-release.json).
+- Đạt Prettier, `node mobile/assets.cjs`, `pnpm lint` (`0` lỗi), `pnpm typecheck`, `pnpm --dir mobile typecheck`, ESLint mobile (`0` lỗi), `pnpm test` (**16/16 tệp, 90/90 test**, gồm ca cập nhật trong [stroke-order.test.ts](../tests/unit/stroke-order.test.ts)) và `pnpm build` (**27/27** trang tĩnh).
+- Giới hạn đợt này: PostgreSQL cục bộ `localhost:55436` đang tắt nên chưa chạy lại `pnpm test:integration` / `pnpm test:e2e`, và APK `1.6.8` chưa cài thử trực tiếp trên điện thoại Android vật lý.
+
 ## Phóng to ô chữ tự động viết trên mặt trước Thẻ lật (Web + Mobile, v1.6.7) · 28/12/2026
 
 - **Phóng to >2× diện tích chữ tự động viết mà vẫn giữ `0px` giật khi lật**:

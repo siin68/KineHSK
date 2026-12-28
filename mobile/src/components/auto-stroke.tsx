@@ -24,7 +24,7 @@ export function AutoStroke({
 }) {
   const { p } = useApp();
   const chars = useMemo(() => extractHanzi(word), [word]);
-  const [step, setStep] = useState({ charIndex: 0, strokeIndex: 0 });
+  const [step, setStep] = useState({ charIndex: 0, strokeIndex: -1 });
   const dashProgress = useRef(new Animated.Value(0)).current;
   const onCharRef = useRef(onCharChange);
 
@@ -53,7 +53,7 @@ export function AutoStroke({
         anim = Animated.timing(dashProgress, {
           toValue: 1,
           duration,
-          easing: Easing.out(Easing.quad),
+          easing: Easing.inOut(Easing.sin),
           useNativeDriver: false,
         });
         anim.start(() => resolve());
@@ -68,21 +68,24 @@ export function AutoStroke({
           const medians = data.medians.map((pts) => medianPath(pts));
           onCharRef.current?.(cIdx);
           dashProgress.setValue(0);
-          setStep({ charIndex: cIdx, strokeIndex: 0 });
-          await wait(200);
+          setStep({ charIndex: cIdx, strokeIndex: -1 });
+          await wait(240);
           if (!alive) return;
 
           for (let s = 0; s < data.strokes.length; s++) {
             if (!alive) return;
+            dashProgress.setValue(0);
             setStep({ charIndex: cIdx, strokeIndex: s });
-            const dur = strokeDurationMs(medians[s]?.length ?? 300);
+            const dur = strokeDurationMs(medians[s]?.length ?? 360);
             await playStroke(dur);
             if (!alive) return;
-            await wait(110);
+            dashProgress.setValue(0);
+            setStep({ charIndex: cIdx, strokeIndex: s + 1 });
+            await wait(140);
           }
 
           setStep({ charIndex: cIdx, strokeIndex: data.strokes.length });
-          await wait(validIndices.length > 1 ? 650 : 950);
+          await wait(validIndices.length > 1 ? 750 : 1050);
         }
       }
     }
@@ -105,17 +108,19 @@ export function AutoStroke({
   if (!data) return null;
 
   const sIdx = step.strokeIndex;
-  const activeMedian = medians[sIdx];
-  const dashTotal = activeMedian ? activeMedian.length + 260 : 1;
+  const isDrawing = sIdx >= 0 && sIdx < data.strokes.length;
+  const activeMedian = isDrawing ? medians[sIdx] : undefined;
+  const dashTotal = activeMedian ? activeMedian.length : 1;
   const dashOffset = dashProgress.interpolate({
     inputRange: [0, 1],
     outputRange: [dashTotal, 0],
   });
   const strokeOpacity = dashProgress.interpolate({
-    inputRange: [0, 0.02, 1],
+    inputRange: [0, 0.015, 1],
     outputRange: [0, 1, 1],
   });
   const clipId = `ms-${step.charIndex}-${sIdx}`;
+  const doneCount = sIdx < 0 ? 0 : sIdx;
 
   return (
     <View
@@ -123,7 +128,7 @@ export function AutoStroke({
       style={{
         width: size,
         height: size,
-        borderRadius: 16,
+        borderRadius: 18,
         borderWidth: 1,
         borderColor: p.line,
         backgroundColor: p.bg,
@@ -133,7 +138,7 @@ export function AutoStroke({
       }}
     >
       <Svg width={size} height={size} viewBox="-16 -16 1056 1056">
-        {sIdx < data.strokes.length && activeMedian ? (
+        {isDrawing && activeMedian ? (
           <Defs>
             <ClipPath id={clipId}>
               <G transform="translate(0, 900) scale(1, -1)">
@@ -158,23 +163,24 @@ export function AutoStroke({
 
         <G transform="translate(0, 900) scale(1, -1)">
           {data.strokes.map((d, idx) => (
-            <Path key={`bg-${idx}`} d={d} fill={p.line} opacity={0.62} />
+            <Path key={`bg-${idx}`} d={d} fill={p.line} opacity={0.55} />
           ))}
 
-          {data.strokes.slice(0, sIdx).map((d, idx) => (
+          {data.strokes.slice(0, doneCount).map((d, idx) => (
             <Path key={`done-${idx}`} d={d} fill={p.ink} />
           ))}
         </G>
 
-        {sIdx < data.strokes.length && activeMedian ? (
+        {isDrawing && activeMedian ? (
           <G clipPath={`url(#${clipId})`}>
             <G transform="translate(0, 900) scale(1, -1)">
               <AnimatedPath
+                key={`draw-${step.charIndex}-${sIdx}`}
                 d={activeMedian.d}
                 fill="none"
-                stroke={p.accent}
+                stroke={p.ink}
                 strokeOpacity={strokeOpacity}
-                strokeWidth={230}
+                strokeWidth={200}
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 strokeDasharray={`${dashTotal},${dashTotal}`}
