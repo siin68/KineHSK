@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import React from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -11,17 +12,31 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { ContrastDrill } from "@/features/work/contrast";
+import { Conversation } from "@/features/work/conversation";
 import { ReflexDrill } from "@/features/work/reflex";
 import { ShadowingPlayer } from "@/features/work/shadowing";
 import { SkillTabs } from "@/features/work/skill-tabs";
+import { Recall } from "@/features/lesson/recall";
 import { LookupTabs } from "@/components/section-tabs";
 import type { ContrastPair } from "@/lib/contrast";
+import type { SpeakingSituation } from "@/lib/dialogue";
 import type { ReflexSentence } from "@/lib/reflex";
 
 vi.mock("@/features/lesson/mandarin", () => ({
   playMandarin: vi.fn(() => () => {}),
   stopMandarin: vi.fn(),
   mandarinClip: vi.fn(() => "/audio/zh-v1/mock.mp3"),
+}));
+
+vi.mock("@/lib/client", () => ({
+  api: vi.fn((path: string) =>
+    Promise.resolve(path === "me/saved-words" ? [] : {}),
+  ),
+  notify: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
 
 afterEach(() => cleanup());
@@ -180,5 +195,134 @@ describe("Tối ưu thao tác nút bấm và phím tắt trên màn luyện tậ
         .getAttribute("aria-current"),
     ).toBe("page");
     expect(screen.getByText("Nội dung 5s")).toBeDefined();
+  });
+
+  it("Luyện giao tiếp hỗ trợ đóng vai chat (tự nói / chọn câu đáp) và chế độ tình huống", async () => {
+    const user = userEvent.setup();
+    const lines = [
+      { text: "你好！", pinyin: "nǐ hǎo!", translationVi: "Xin chào!" },
+      {
+        text: "你好，我叫安。",
+        pinyin: "nǐ hǎo, wǒ jiào Ān.",
+        translationVi: "Chào bạn, tôi tên An.",
+      },
+      {
+        text: "很高兴认识你。",
+        pinyin: "hěn gāoxìng rènshi nǐ.",
+        translationVi: "Rất vui được làm quen với bạn.",
+      },
+      {
+        text: "我也很高兴认识你。",
+        pinyin: "wǒ yě hěn gāoxìng rènshi nǐ.",
+        translationVi: "Tôi cũng rất vui được làm quen.",
+      },
+    ];
+    const situations: SpeakingSituation[] = [
+      {
+        slug: "chao-hoi",
+        lessonTitle: "Chào hỏi",
+        track: "daily",
+        term: "我",
+        task: "Giới thiệu tên của mình với bạn mới.",
+        frame: "我叫…。",
+        pinyin: "Wǒ jiào…",
+        tip: "Thay chỗ trống bằng tên bạn.",
+        sample: lines[1],
+      },
+      {
+        slug: "ca-lam",
+        lessonTitle: "Ca làm",
+        track: "factory",
+        term: "班",
+        task: "Hỏi đồng nghiệp hôm nay làm ca nào.",
+        frame: "你今天上什么班？",
+        pinyin: "Nǐ jīntiān shàng shénme bān?",
+        tip: "Thêm tên ca làm việc nếu cần.",
+      },
+    ];
+
+    render(
+      <Conversation
+        id="dialogues-chao-hoi"
+        lessonTitle="Chào hỏi"
+        track="daily"
+        lines={lines}
+        versionId="v1"
+        allLines={[
+          ...lines.map((l) => ({ ...l, track: "daily" })),
+          {
+            text: "谢谢你。",
+            pinyin: "xiè xie nǐ.",
+            translationVi: "Cảm ơn bạn.",
+            track: "daily",
+          },
+          {
+            text: "不客气。",
+            pinyin: "bú kè qi.",
+            translationVi: "Không có gì.",
+            track: "daily",
+          },
+        ]}
+        situations={situations}
+      />,
+    );
+
+    // Partner opens first in default Vai B
+    expect(screen.getByText("你好！")).toBeDefined();
+    expect(screen.getByText(/Chào bạn, tôi tên An\./)).toBeDefined();
+
+    // Switch to Chọn câu đáp and pick the right answer
+    await user.click(screen.getByRole("button", { name: "Chọn câu đáp" }));
+    const rightBtn = screen.getByRole("button", { name: /你好，我叫安。/ });
+    await user.click(rightBtn);
+    expect(screen.getByText("你好，我叫安。")).toBeDefined();
+
+    // Switch to Situations mode and reveal frame
+    await user.click(screen.getByRole("button", { name: /2 tình huống/ }));
+    expect(
+      screen.getByText("Giới thiệu tên của mình với bạn mới."),
+    ).toBeDefined();
+    await user.click(
+      screen.getByRole("button", { name: /Xem khung câu & mẹo nói/ }),
+    );
+    expect(screen.getByText("我叫…。")).toBeDefined();
+  });
+
+  it("Thẻ từ vựng trên Web cho phép chuyển sang Xem nhanh không cần bấm Hiện nghĩa", async () => {
+    const user = userEvent.setup();
+    const qc = new QueryClient();
+    render(
+      <QueryClientProvider client={qc}>
+        <Recall
+          showPinyin
+          cards={[
+            {
+              id: "s1",
+              word: { simplified: "你好" },
+              pinyin: "nǐ hǎo",
+              meaningVi: "xin chào",
+              pos: "thán từ",
+            },
+            {
+              id: "s2",
+              word: { simplified: "谢谢" },
+              pinyin: "xiè xie",
+              meaningVi: "cảm ơn",
+              pos: "động từ",
+            },
+          ]}
+        />
+      </QueryClientProvider>,
+    );
+
+    // Default remains Thẻ lật for backward compatibility
+    expect(screen.getByText("Hiện nghĩa")).toBeDefined();
+
+    // Switching to Xem nhanh immediately shows meaning and 1-tap next button
+    await user.click(screen.getByRole("button", { name: "Xem nhanh" }));
+    expect(screen.getByText("xin chào")).toBeDefined();
+    expect(screen.queryByText("Hiện nghĩa")).toBeNull();
+    await user.click(screen.getByRole("button", { name: /Từ tiếp/ }));
+    expect(screen.getByText("cảm ơn")).toBeDefined();
   });
 });

@@ -113,9 +113,22 @@ export default async function PracticeHub() {
           )}
         </section>
 
-        <section className={styles.group} aria-label="Tai và Miệng">
-          <h2 className={styles.groupTitle}>Tai & Miệng</h2>
+        <section className={styles.group} aria-label="Giao tiếp, Tai và Miệng">
+          <h2 className={styles.groupTitle}>Giao tiếp · Tai & Miệng</h2>
           <div className={styles.grid}>
+            <Link className={styles.card} href="/dialogues">
+              <span className="skill-icon">
+                <MessagesSquare />
+              </span>
+              <div className="grow">
+                <b>Luyện giao tiếp (Đóng vai & 81 tình huống)</b>
+                <small>
+                  Chat vai A/B tự nói hoặc chọn câu đáp · 81 tình huống đời
+                  sống, văn phòng, nhà máy
+                </small>
+              </div>
+              <ChevronRight size={18} />
+            </Link>
             <Link className={styles.card} href="/practice/listening?tab=reflex">
               <span className="skill-icon">
                 <Zap />
@@ -159,16 +172,6 @@ export default async function PracticeHub() {
               <div className="grow">
                 <b>Luyện nói & Chấm phát âm</b>
                 <small>Nhận dạng cục bộ + đường cao độ</small>
-              </div>
-              <ChevronRight size={18} />
-            </Link>
-            <Link className={styles.card} href="/dialogues">
-              <span className="skill-icon">
-                <MessagesSquare />
-              </span>
-              <div className="grow">
-                <b>Hội thoại đóng vai</b>
-                <small>Chọn vai A/B và phản hồi theo tình huống</small>
               </div>
               <ChevronRight size={18} />
             </Link>

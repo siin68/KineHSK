@@ -1,13 +1,14 @@
 import React, { useState } from "react";
 import { View } from "react-native";
 import { api } from "../services/api";
+import { listen } from "../services/audio";
 import { useApp } from "../state/app-context";
 import { type Sense } from "../types/model";
 import { HighlightedSentence, RadicalStrip, TonePinyin } from "./tone-text";
 import { B, Card, Ear, Row, Sub, T, Tap } from "./ui";
 
 export function WordCard({ w }: { w: Sense }) {
-  const { p, saved, favorite, go, user, run } = useApp();
+  const { p, saved, favorite, go, user, run, settings } = useApp();
   const [open, toggle] = useState(false);
   const [added, add] = useState(false);
   const liked = saved.includes(w.id);
@@ -15,7 +16,13 @@ export function WordCard({ w }: { w: Sense }) {
   return (
     <Card style={{ padding: 15, gap: 10 }}>
       <Row>
-        <Tap style={{ flex: 1 }} onPress={() => toggle(!open)}>
+        <Tap
+          style={{ flex: 1 }}
+          onPress={() => {
+            if (!open) listen(w.word.simplified, settings?.audioRate);
+            toggle(!open);
+          }}
+        >
           <Row wrap style={{ gap: 6 }}>
             <T bold size={23}>
               {w.word.simplified}

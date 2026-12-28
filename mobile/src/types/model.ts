@@ -91,7 +91,8 @@ export type StackPage =
   | "shadowing"
   | "families"
   | "reader"
-  | "reflex";
+  | "reflex"
+  | "dialogue";
 export type MobileRelease = {
   version: string;
   versionCode: number;

@@ -6,6 +6,7 @@ import { api, uid } from "../services/api";
 import { type Sense } from "../types/model";
 import { useApp, useLoad } from "../state/app-context";
 import { PinyinPad } from "../components/pinyin-pad";
+import { TonePinyin } from "../components/tone-text";
 import {
   B,
   Bar,
@@ -13,7 +14,6 @@ import {
   Chips,
   Ear,
   Field,
-  Hanzi,
   Head,
   Page,
   Row,
@@ -103,7 +103,6 @@ export function GameScreen() {
   const [input, type] = useState("");
   const [left, time] = useState(0);
   const [deck, cards] = useState<{ versionId: string; cards: Sense[] }>();
-  const [i, step] = useState(0);
   const [waiting, wait] = useState(false);
   const startKey = useRef<string | undefined>(undefined);
   const request = useRef<{ key: string; id: string } | undefined>(undefined);
@@ -335,45 +334,53 @@ export function GameScreen() {
     );
 
   if (deck) {
-    const w = deck.cards[i];
     return (
       <Page>
-        <Head>
-          Học nhanh · {i + 1}/{deck.cards.length}
-        </Head>
-        <Card>
-          <Hanzi key={i} text={w.word.simplified} py={w.pinyin} />
-          <T bold size={20} center>
-            {w.meaningVi}
-          </T>
-          <Row style={{ justifyContent: "center" }}>
-            <Ear text={w.word.simplified} />
-            <T>{w.pinyin}</T>
-          </Row>
-          <B
-            title={
-              i === deck.cards.length - 1
-                ? "Lưu từ và chơi"
-                : "Đã nhớ, từ tiếp theo"
-            }
-            on={() => {
-              if (i + 1 < deck.cards.length) {
-                step(i + 1);
-                return;
-              }
-              void run(async () => {
-                await api(url, {
-                  action: "study",
-                  requestId: uid(),
-                  versionId: deck.versionId,
-                  ids: deck.cards.map((card) => card.id),
-                });
-                cards(undefined);
-                lobby.reload();
+        <Head>5 từ làm quen nhanh</Head>
+        <Sub>Chạm loa để nghe thử rồi bấm 1 nút vào chơi ngay.</Sub>
+        {deck.cards.map((w) => (
+          <Card key={w.id} style={{ padding: 14 }}>
+            <Row>
+              <View style={{ flex: 1 }}>
+                <Row wrap style={{ gap: 8 }}>
+                  <T bold size={22}>
+                    {w.word.simplified}
+                  </T>
+                  <TonePinyin pinyin={w.pinyin} size={16} />
+                </Row>
+                <Sub>{w.meaningVi}</Sub>
+              </View>
+              <Ear text={w.word.simplified} />
+            </Row>
+          </Card>
+        ))}
+        <B
+          title="Chơi ngay với 5 từ này"
+          icon="play"
+          disabled={busy}
+          on={() =>
+            void run(async () => {
+              await api(url, {
+                action: "study",
+                requestId: uid(),
+                versionId: deck.versionId,
+                ids: deck.cards.map((card) => card.id),
               });
-            }}
-          />
-        </Card>
+              cards(undefined);
+              startKey.current ??= uid();
+              const r = await api<Round>(url, {
+                action: "start",
+                seconds,
+                tones,
+                requestId: startKey.current,
+                setId: route.id,
+              });
+              startKey.current = undefined;
+              present(r);
+            })
+          }
+        />
+        <B kind="ghost" title="Quay lại" on={() => cards(undefined)} />
       </Page>
     );
   }
@@ -443,7 +450,6 @@ export function GameScreen() {
             on={() =>
               run(async () => {
                 cards(await api(url + "/starter"));
-                step(0);
               })
             }
           />

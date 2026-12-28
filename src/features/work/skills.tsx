@@ -1,11 +1,14 @@
 import articles from "../../../content/academic.json";
 import rawLessons from "../../../content/lessons.json";
+import speakingData from "../../../content/speaking.json";
 import { Translation } from "./translation";
 import { ContrastDrill } from "./contrast";
 import { ShadowingPlayer } from "./shadowing";
 import { ReflexDrill } from "./reflex";
 import { SmartReader } from "./smart-reader";
 import { SkillTabs } from "./skill-tabs";
+import { Conversation } from "./conversation";
+import type { SpeakingSituation } from "@/lib/dialogue";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { catalog, lesson } from "@/server/services/catalog";
@@ -21,7 +24,7 @@ const skills = {
   listening: "Luyện nghe",
   speaking: "Luyện nói",
   reading: "Đọc hiểu và ngữ pháp",
-  dialogues: "Hội thoại",
+  dialogues: "Luyện giao tiếp",
 };
 export async function Skills({
   kind,
@@ -93,13 +96,57 @@ export async function Skills({
           { label: "Biên tập (HSK cao)", text: articles["bien-tap"].text },
         ]
       : [];
+  const dialogueAllLines =
+    kind === "dialogues"
+      ? rawLessons.flatMap((l) =>
+          l.examples.slice(0, 4).map((ex) => ({
+            text: ex.text,
+            pinyin: ex.pinyin,
+            translationVi: ex.translationVi,
+            track: l.track,
+          })),
+        )
+      : [];
+  const speakingSituations: SpeakingSituation[] =
+    kind === "dialogues"
+      ? rawLessons.flatMap((l) => {
+          const prompts =
+            (
+              speakingData as Record<
+                string,
+                {
+                  term: string;
+                  task: string;
+                  frame: string;
+                  pinyin: string;
+                  tip: string;
+                }[]
+              >
+            )[l.slug] ?? [];
+          return prompts.map((p) => ({
+            slug: l.slug,
+            lessonTitle: l.title,
+            track: l.track,
+            ...p,
+            sample: l.examples.find((ex) => ex.text.includes(p.term)),
+          }));
+        })
+      : [];
+  const nextDialogue =
+    kind === "dialogues" && list.length > 1
+      ? (() => {
+          const idx = list.findIndex((l) => l.slug === item.slug);
+          const next = list[(idx + 1) % list.length];
+          return next ? { slug: next.slug, title: next.title } : null;
+        })()
+      : null;
   return (
     <>
       <Heading
         title={skills[kind]}
         sub={
           kind === "dialogues"
-            ? "Chọn vai, nghe bạn thoại và tự nói trước khi mở gợi ý."
+            ? "Đóng vai hội thoại như nhắn tin thực tế (tự nói hoặc chọn câu đáp) và phản xạ qua 81 tình huống."
             : "Chọn một chủ đề trong chương trình."
         }
       >
@@ -204,6 +251,19 @@ export async function Skills({
                   content: <SmartReader samples={readerSamples} />,
                 },
               ]}
+            />
+          ) : kind === "dialogues" ? (
+            <Conversation
+              key={id}
+              id={id}
+              lessonTitle={item.title}
+              track={item.track}
+              lines={item.body.examples.slice(0, 4)}
+              versionId={item.id}
+              allLines={dialogueAllLines}
+              situations={speakingSituations}
+              nextLesson={nextDialogue}
+              initialTab={initialTab}
             />
           ) : (
             <Script

@@ -56,8 +56,15 @@ export function PracticeScreen() {
         </Sub>
         <Row wrap>
           <Tile
-            icon="zap"
+            icon="message-circle"
             kind={0}
+            title="Luyện giao tiếp"
+            sub="Đóng vai & 81 tình huống"
+            on={() => go({ page: "dialogue" })}
+          />
+          <Tile
+            icon="zap"
+            kind={2}
             title="Phản xạ 5 giây"
             sub="Nghe ẩn chữ"
             on={() => go({ page: "reflex" })}
@@ -75,13 +82,6 @@ export function PracticeScreen() {
             title="Phân biệt âm"
             sub="Thanh & bật hơi"
             on={() => go({ page: "contrast" })}
-          />
-          <Tile
-            icon="git-branch"
-            kind={1}
-            title="Họ chữ bộ thủ"
-            sub="Học 1 biết 5"
-            on={() => go({ page: "families" })}
           />
         </Row>
       </Page>
@@ -142,7 +142,14 @@ export function PracticeScreen() {
         />
       )}
 
-      <Head>Tai & Miệng</Head>
+      <Head>Giao tiếp · Tai & Miệng</Head>
+      <Item
+        icon="message-circle"
+        kind={1}
+        title="Luyện giao tiếp (Đóng vai & 81 tình huống)"
+        sub="Hội thoại 2 chiều, tự nói hoặc chọn câu đáp — chạy cả ngoại tuyến"
+        on={() => go({ page: "dialogue" })}
+      />
       <Row wrap>
         <Tile
           icon="zap"
@@ -168,8 +175,8 @@ export function PracticeScreen() {
         <Tile
           icon="mic"
           kind={1}
-          title="Nói & Hội thoại"
-          sub="Chấm âm trên máy"
+          title="Chấm phát âm AI"
+          sub="Thu âm kiểm tra thanh điệu"
           on={() =>
             go({ page: "web", id: "/practice/speaking", arg: "Luyện nói" })
           }

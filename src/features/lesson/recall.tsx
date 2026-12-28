@@ -51,7 +51,7 @@ export function Recall({
   radicals?: Record<string, string>;
 }) {
   const prefs = useContext(MediaSettings);
-  const [list, setList] = useState(false);
+  const [mode, setMode] = useState<"flip" | "quick" | "list">("flip");
   const [round, setRound] = useState(cards);
   const [missed, setMissed] = useState<Card[]>([]);
   const [index, setIndex] = useState(0);
@@ -65,8 +65,10 @@ export function Recall({
   const [retriedIds, setRetriedIds] = useState<Set<string>>(() => new Set());
   const face = useRef<HTMLButtonElement>(null);
   const repeat = useRef<HTMLButtonElement>(null);
+  const list = mode === "list";
+  const quick = mode === "quick";
   const item = round[index];
-  const showWord = !reverse || flipped;
+  const showWord = quick || !reverse || flipped;
 
   const speakCurrent = useCallback(
     (text: string) => {
@@ -82,10 +84,10 @@ export function Recall({
   );
 
   useEffect(() => {
-    if (!autoPlay || list || !item || !showWord) return;
+    if ((!autoPlay && !quick) || list || !item || !showWord) return;
     speakCurrent(item.word.simplified);
     return () => stopMandarin();
-  }, [autoPlay, list, item, showWord, speakCurrent]);
+  }, [autoPlay, quick, list, item, showWord, speakCurrent]);
 
   const advance = useCallback(
     (known: boolean) => {
@@ -137,6 +139,19 @@ export function Recall({
         }
         return;
       }
+      if (quick) {
+        if (
+          (e.key === "ArrowRight" || e.key === "Enter") &&
+          !target?.closest("button, a")
+        ) {
+          e.preventDefault();
+          setIndex((i) => i + 1);
+        } else if (e.key === "ArrowLeft" && index > 0) {
+          e.preventDefault();
+          setIndex((i) => Math.max(0, i - 1));
+        }
+        return;
+      }
       if (
         (e.key === " " || (e.key === "Enter" && !flipped)) &&
         !target?.closest("button, a")
@@ -157,7 +172,7 @@ export function Recall({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [list, item, flipped, showWord, advance, speakCurrent]);
+  }, [list, quick, index, item, flipped, showWord, advance, speakCurrent]);
 
   function restart(items: Card[]) {
     setRound(items);
@@ -184,11 +199,24 @@ export function Recall({
           {title} <span className="chip">{cards.length}</span>
         </h2>
         <div className={styles.tabs} role="group" aria-label="Cách học từ">
-          <button aria-pressed={!list} onClick={() => setList(false)}>
+          <button
+            aria-pressed={mode === "flip"}
+            onClick={() => setMode("flip")}
+          >
             <Layers />
             Thẻ lật
           </button>
-          <button aria-pressed={list} onClick={onList ?? (() => setList(true))}>
+          <button
+            aria-pressed={mode === "quick"}
+            onClick={() => setMode("quick")}
+          >
+            <Volume2 />
+            Xem nhanh
+          </button>
+          <button
+            aria-pressed={list}
+            onClick={onList ?? (() => setMode("list"))}
+          >
             <List />
             Danh sách
           </button>
@@ -206,26 +234,30 @@ export function Recall({
               aria-label="Từ đã tự kiểm tra"
               value={(100 * index) / round.length}
             />
-            <button
-              className="textlink"
-              onClick={() => {
-                setReverse(!reverse);
-                flip(false);
-              }}
-            >
-              <RefreshCw size={16} />
-              {reverse ? "Nghĩa → Chữ" : "Chữ → Nghĩa"}
-            </button>
+            {!quick && (
+              <button
+                className="textlink"
+                onClick={() => {
+                  setReverse(!reverse);
+                  flip(false);
+                }}
+              >
+                <RefreshCw size={16} />
+                {reverse ? "Nghĩa → Chữ" : "Chữ → Nghĩa"}
+              </button>
+            )}
           </div>
           <div className={styles.card}>
             <button
               ref={face}
               className={styles.face}
-              aria-expanded={flipped}
-              onClick={() => flip(!flipped)}
+              aria-expanded={quick ? true : flipped}
+              onClick={() =>
+                quick ? speakCurrent(item.word.simplified) : flip(!flipped)
+              }
             >
               <span className="eyebrow">
-                {flipped
+                {quick || flipped
                   ? item.pos
                   : reverse
                     ? "Bạn nhớ chữ nào?"
@@ -237,14 +269,14 @@ export function Recall({
                     {item.word.simplified}
                   </span>
                 )}
-                {showWord && (flipped || hint) && (
+                {showWord && (quick || flipped || hint) && (
                   <strong>
                     <TonePinyin pinyin={item.pinyin} colored={toneColors} />
                   </strong>
                 )}
-                {(flipped || reverse) && <b>{item.meaningVi}</b>}
+                {(quick || flipped || reverse) && <b>{item.meaningVi}</b>}
               </span>
-              {!flipped && (
+              {!quick && !flipped && (
                 <span className={styles.reveal}>
                   <Eye />
                   {reverse ? "Hiện chữ" : "Hiện nghĩa"}
@@ -252,52 +284,56 @@ export function Recall({
               )}
             </button>
 
-            {flipped && (item.example || radicalItems.length > 0) && (
-              <div className={styles.extras}>
-                {item.example && (
-                  <div className={styles.example}>
-                    <div className={styles.exampleText}>
-                      <div className={styles.exampleZh} lang="zh-Hans">
-                        <HighlightedSentence
-                          text={item.example.text}
-                          target={item.word.simplified}
-                        />
+            {(quick || flipped) &&
+              (item.example || radicalItems.length > 0) && (
+                <div className={styles.extras}>
+                  {item.example && (
+                    <div className={styles.example}>
+                      <div className={styles.exampleText}>
+                        <div className={styles.exampleZh} lang="zh-Hans">
+                          <HighlightedSentence
+                            text={item.example.text}
+                            target={item.word.simplified}
+                          />
+                        </div>
+                        <small>
+                          <TonePinyin
+                            pinyin={item.example.pinyin}
+                            colored={toneColors}
+                          />
+                        </small>
+                        <p>{item.example.translationVi}</p>
                       </div>
-                      <small>
-                        <TonePinyin
-                          pinyin={item.example.pinyin}
-                          colored={toneColors}
-                        />
-                      </small>
-                      <p>{item.example.translationVi}</p>
+                      <AudioButton
+                        text={item.example.text}
+                        label="Nghe câu ví dụ"
+                      />
                     </div>
-                    <AudioButton
-                      text={item.example.text}
-                      label="Nghe câu ví dụ"
-                    />
-                  </div>
-                )}
-                {radicalItems.length > 0 && (
-                  <div className={styles.radicals} aria-label="Cấu tạo bộ thủ">
-                    {radicalItems.map((r) => (
-                      <Link
-                        key={r.char}
-                        href={"/hanzi/" + encodeURIComponent(r.char)}
-                        className={styles.radicalChip}
-                      >
-                        <span lang="zh-Hans" className={styles.radicalChar}>
-                          {r.char}
-                        </span>
-                        <span>
-                          bộ <b lang="zh-Hans">{r.radical}</b>
-                          {r.meaningVi ? ` (${r.meaningVi})` : ""}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+                  )}
+                  {radicalItems.length > 0 && (
+                    <div
+                      className={styles.radicals}
+                      aria-label="Cấu tạo bộ thủ"
+                    >
+                      {radicalItems.map((r) => (
+                        <Link
+                          key={r.char}
+                          href={"/hanzi/" + encodeURIComponent(r.char)}
+                          className={styles.radicalChip}
+                        >
+                          <span lang="zh-Hans" className={styles.radicalChar}>
+                            {r.char}
+                          </span>
+                          <span>
+                            bộ <b lang="zh-Hans">{r.radical}</b>
+                            {r.meaningVi ? ` (${r.meaningVi})` : ""}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
             {showWord && (
               <div className={styles.tools}>
@@ -307,7 +343,7 @@ export function Recall({
                   label="Nghe phát âm"
                 />
                 <Save id={item.id} />
-                {!flipped && (
+                {!quick && !flipped && (
                   <button
                     className={"textlink " + styles.hint}
                     aria-pressed={hint}
@@ -368,7 +404,21 @@ export function Recall({
               </div>
             )}
           </div>
-          {flipped ? (
+          {quick ? (
+            <div className={styles.grades}>
+              <button
+                className="btn outline"
+                disabled={index === 0}
+                onClick={() => setIndex((i) => Math.max(0, i - 1))}
+              >
+                Từ trước
+              </button>
+              <button className="btn" onClick={() => setIndex((i) => i + 1)}>
+                {index === round.length - 1 ? "Xong bộ từ" : "Từ tiếp"}{" "}
+                <ChevronRight />
+              </button>
+            </div>
+          ) : flipped ? (
             <div className={styles.grades}>
               <button className="btn outline" onClick={() => advance(false)}>
                 <RotateCcw />

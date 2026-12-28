@@ -58,6 +58,7 @@ import { ShadowingScreen } from "./src/screens/ShadowingScreen";
 import { FamiliesScreen } from "./src/screens/FamiliesScreen";
 import { ReaderScreen } from "./src/screens/ReaderScreen";
 import { ReflexScreen } from "./src/screens/ReflexScreen";
+import { DialogueScreen } from "./src/screens/DialogueScreen";
 
 const home: Route = { page: "home" };
 
@@ -82,6 +83,7 @@ const names: Record<Route["page"], string> = {
   families: "Họ chữ bộ thủ",
   reader: "Phòng Đọc",
   reflex: "Phản xạ 5 giây",
+  dialogue: "Luyện giao tiếp",
 };
 
 const tabs: [TabPage, string, Glyph][] = [
@@ -115,6 +117,7 @@ const stackScreens: Record<StackPage, React.ComponentType> = {
   families: FamiliesScreen,
   reader: ReaderScreen,
   reflex: ReflexScreen,
+  dialogue: DialogueScreen,
 };
 
 function isTabPage(page: Route["page"]): page is TabPage {
