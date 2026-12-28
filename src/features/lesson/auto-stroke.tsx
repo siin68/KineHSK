@@ -203,7 +203,7 @@ export function AutoStroke({
         width={size}
         height={size}
         viewBox="-64 -64 1152 1152"
-        style={{ display: "block" }}
+        style={{ display: "block", width: size, height: size, flexShrink: 0 }}
       >
         {data &&
           activeStrokeIdx < data.strokes.length &&
