@@ -6,6 +6,7 @@ import { catalog, localLesson, type Lesson, type Sense } from "../types/model";
 import { useApp, useLoad } from "../state/app-context";
 import { WordCard } from "../components/word-card";
 import { SwipeCard } from "../components/swipe-card";
+import { AutoStroke } from "../components/auto-stroke";
 import {
   HighlightedSentence,
   RadicalStrip,
@@ -491,57 +492,81 @@ export function LessonScreen() {
                         style={({ pressed }) => ({
                           flex: 1,
                           justifyContent: "space-between",
-                          opacity: pressed ? 0.76 : 1,
+                          opacity: pressed ? 0.78 : 1,
                         })}
                       >
-                        <View style={{ height: 122, justifyContent: "center" }}>
-                          <View
-                            style={{ height: 60, justifyContent: "center" }}
-                          >
-                            {showWord ? (
+                        {showWord ? (
+                          <>
+                            <View
+                              style={{
+                                height: 64,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 2,
+                              }}
+                            >
                               <T
                                 center
                                 bold
                                 lines={1}
-                                size={w.word.simplified.length > 4 ? 34 : 48}
+                                size={w.word.simplified.length > 4 ? 24 : 30}
                               >
                                 {w.word.simplified}
                               </T>
-                            ) : (
+                              {showPinyin ? (
+                                <TonePinyin
+                                  pinyin={w.pinyin}
+                                  size={15}
+                                  center
+                                  colored={toneColors}
+                                />
+                              ) : null}
+                            </View>
+                            <View
+                              style={{
+                                flex: 1,
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 10,
+                                borderTopWidth: 1,
+                                borderTopColor: p.line,
+                                paddingTop: 10,
+                              }}
+                            >
+                              <AutoStroke
+                                key={w.id || w.word.simplified}
+                                word={w.word.simplified}
+                                size={156}
+                              />
+                              <Sub center>
+                                Chạm thẻ để lật xem Pinyin & nghĩa
+                              </Sub>
+                            </View>
+                          </>
+                        ) : (
+                          <>
+                            <View
+                              style={{ height: 122, justifyContent: "center" }}
+                            >
                               <T center bold lines={2} size={22}>
                                 {w.meaningVi}
                               </T>
-                            )}
-                          </View>
-                          <View
-                            style={{ height: 28, justifyContent: "center" }}
-                          >
-                            {showWord && showPinyin ? (
-                              <TonePinyin
-                                pinyin={w.pinyin}
-                                size={20}
-                                center
-                                colored={toneColors}
-                              />
-                            ) : null}
-                          </View>
-                          <View style={{ height: 30 }} />
-                        </View>
-                        <View
-                          style={{
-                            flex: 1,
-                            justifyContent: "center",
-                            borderTopWidth: 1,
-                            borderTopColor: p.line,
-                            paddingTop: 10,
-                          }}
-                        >
-                          <Sub center>
-                            {reverse
-                              ? "Chạm thẻ để lật xem chữ Hán & Pinyin"
-                              : "Chạm thẻ để lật xem Pinyin & nghĩa"}
-                          </Sub>
-                        </View>
+                            </View>
+                            <View
+                              style={{
+                                flex: 1,
+                                justifyContent: "center",
+                                borderTopWidth: 1,
+                                borderTopColor: p.line,
+                                paddingTop: 10,
+                              }}
+                            >
+                              <Sub center>
+                                Chạm thẻ để lật xem chữ Hán & Pinyin
+                              </Sub>
+                            </View>
+                          </>
+                        )}
                       </Pressable>
                     ) : (
                       <>

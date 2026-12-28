@@ -107,8 +107,26 @@ fs.copyFileSync("../src/lib/tones.ts", "generated/tones.ts");
 fs.copyFileSync("../src/lib/families.ts", "generated/families.ts");
 fs.copyFileSync("../src/lib/reflex.ts", "generated/reflex.ts");
 fs.copyFileSync("../src/lib/dialogue.ts", "generated/dialogue.ts");
+fs.copyFileSync("../src/lib/stroke-order.ts", "generated/stroke-order.ts");
 fs.copyFileSync("../content/radicals.json", "generated/radicals.json");
 fs.copyFileSync("../content/speaking.json", "generated/speaking.json");
+// Bundle stroke paths & medians for all curriculum Hanzi so auto-writing runs 100% offline.
+const strokeChars = new Set(
+  lessons.flatMap((l) =>
+    l.words.flatMap((w) =>
+      [...w.simplified].filter((c) => /[\u4e00-\u9fff]/.test(c)),
+    ),
+  ),
+);
+const strokesMap = {};
+for (const ch of strokeChars) {
+  const src = "../public/strokes/2.0.1/" + ch + ".json";
+  if (fs.existsSync(src)) {
+    const raw = JSON.parse(fs.readFileSync(src, "utf8"));
+    strokesMap[ch] = { strokes: raw.strokes, medians: raw.medians };
+  }
+}
+fs.writeFileSync("generated/strokes.json", JSON.stringify(strokesMap));
 // Bundle the binary template file directly as an Expo asset instead of base64 JSON in JS.
 fs.copyFileSync("../public/handwriting-v1.bin", "generated/handwriting.bin");
 

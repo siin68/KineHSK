@@ -30,6 +30,7 @@ import { describeWordRadicals } from "@/lib/tones";
 import { AudioButton, MediaSettings } from "./audio";
 import { playMandarin, stopMandarin } from "./mandarin";
 import { HighlightedSentence, ToneLegend, TonePinyin } from "./tone-text";
+import { AutoStroke } from "./auto-stroke";
 import { Enroll, Save } from "./actions";
 import styles from "./recall.module.css";
 
@@ -369,36 +370,55 @@ export function Recall({
               <button
                 ref={face}
                 type="button"
-                className={styles.frontSurface}
+                className={
+                  showWord ? styles.frontWriterSurface : styles.frontSurface
+                }
                 aria-expanded={false}
                 aria-label={reverse ? "Hiện chữ" : "Hiện nghĩa"}
                 onClick={() => flip(true)}
               >
-                <span className={styles.wordBlock} aria-live="polite">
-                  <span className={styles.hanLine}>
-                    {showWord ? (
-                      <span className="han" lang="zh">
+                {showWord ? (
+                  <>
+                    <span className={styles.frontCompactTop} aria-live="polite">
+                      <span className={styles.smallHan} lang="zh">
                         {item.word.simplified}
                       </span>
-                    ) : (
-                      <b className={styles.reversePrompt}>{item.meaningVi}</b>
-                    )}
-                  </span>
-                  <span className={styles.pyLine}>
-                    {showWord && hint ? (
-                      <strong>
-                        <TonePinyin pinyin={item.pinyin} colored={toneColors} />
-                      </strong>
-                    ) : null}
-                  </span>
-                  <span className={styles.meaningLine} />
-                </span>
-                <span className={styles.tapCue}>
-                  <Eye size={15} />
-                  {reverse
-                    ? "Chạm thẻ để lật xem chữ Hán & Pinyin"
-                    : "Chạm thẻ để lật xem Pinyin & nghĩa"}
-                </span>
+                      {hint ? (
+                        <strong className={styles.smallPy}>
+                          <TonePinyin
+                            pinyin={item.pinyin}
+                            colored={toneColors}
+                          />
+                        </strong>
+                      ) : null}
+                    </span>
+                    <span className={styles.frontWriterBody}>
+                      <AutoStroke
+                        key={item.id}
+                        word={item.word.simplified}
+                        size={146}
+                      />
+                      <span className={styles.tapWhisper}>
+                        <Eye size={14} />
+                        Chạm thẻ để lật xem Pinyin & nghĩa
+                      </span>
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className={styles.wordBlock} aria-live="polite">
+                      <span className={styles.hanLine}>
+                        <b className={styles.reversePrompt}>{item.meaningVi}</b>
+                      </span>
+                      <span className={styles.pyLine} />
+                      <span className={styles.meaningLine} />
+                    </span>
+                    <span className={styles.tapCue}>
+                      <Eye size={15} />
+                      Chạm thẻ để lật xem chữ Hán & Pinyin
+                    </span>
+                  </>
+                )}
               </button>
             ) : (
               <>

@@ -221,8 +221,66 @@
 .frontSurface:hover {
   background: color-mix(in srgb, var(--muted) 42%, transparent);
 }
-.frontSurface:focus-visible {
+.frontSurface:focus-visible,
+.frontWriterSurface:focus-visible {
   outline-offset: 2px;
+}
+.frontWriterSurface {
+  grid-row: 2 / 4;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 68px minmax(0, 1fr);
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+  padding: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+}
+.frontWriterSurface:hover {
+  background: color-mix(in srgb, var(--muted) 38%, transparent);
+}
+.frontCompactTop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 68px;
+}
+.smallHan {
+  font-size: 1.95rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  color: var(--foreground);
+}
+.smallPy {
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.frontWriterBody {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed color-mix(in srgb, var(--border) 90%, transparent);
+}
+.tapWhisper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
 }
 .wordBlock {
   width: 100%;
@@ -492,6 +550,19 @@
   }
   .frontSurface {
     grid-template-rows: 116px minmax(0, 1fr);
+  }
+  .frontWriterSurface {
+    grid-template-rows: 60px minmax(0, 1fr);
+  }
+  .frontCompactTop {
+    height: 60px;
+  }
+  .smallHan {
+    font-size: 1.72rem;
+  }
+  .frontWriterBody {
+    gap: 8px;
+    padding-top: 6px;
   }
   .hanLine {
     height: 54px;
