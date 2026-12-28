@@ -37,16 +37,16 @@ export function LessonScreen() {
     offline ? "" : "lessons/" + encodeURIComponent(slug),
   );
   const [part, select] = useState("Từ mới");
-  // Default to direct "browse" mode: show full word + meaning + example + auto-audio, glide with 1 tap/swipe.
-  const [studyMode, setStudyMode] = useState<"browse" | "test">("browse");
+  // Default to flashcard flip mode: front shows pure Hanzi, tap flips back and forth to Pinyin + meaning.
+  const [studyMode, setStudyMode] = useState<"browse" | "test">("test");
   const [round, setRound] = useState<Sense[] | null>(null);
   const [missed, setMissed] = useState<Sense[]>([]);
   const [i, set] = useState(0);
   const [flipped, flip] = useState(false);
   const [reverse, setReverse] = useState(false);
-  const [showPinyin, setShowPinyin] = useState(settings?.showPinyin ?? true);
+  const [showPinyin, setShowPinyin] = useState(false);
   const [toneColors, setToneColors] = useState(true);
-  const [autoPlay, setAutoPlay] = useState(true);
+  const [autoPlay, setAutoPlay] = useState(false);
   const [spacedRecall, setSpacedRecall] = useState(true);
   const [showPrefs, setShowPrefs] = useState(false);
   const [showMoreActions, setShowMoreActions] = useState(false);
@@ -147,12 +147,12 @@ export function LessonScreen() {
       setMissed(last.missed);
       setRetriedKeys(last.retriedKeys);
       set(last.index);
-      flip(true);
+      flip(false);
       return;
     }
     if (i > 0) {
       set(i - 1);
-      flip(true);
+      flip(false);
     }
   }
 
@@ -223,9 +223,9 @@ export function LessonScreen() {
                   />
                 )}
                 <B
-                  kind={isBrowse ? "ghost" : "jade"}
-                  icon={isBrowse ? "eye-off" : "book-open"}
-                  title={isBrowse ? "Tự kiểm tra" : "Xem đầy đủ"}
+                  kind={isBrowse ? "jade" : "ghost"}
+                  icon={isBrowse ? "layers" : "book-open"}
+                  title={isBrowse ? "Thẻ lật" : "Xem nhanh"}
                   on={() => switchStudyMode(isBrowse ? "test" : "browse")}
                 />
               </Row>
@@ -538,17 +538,15 @@ export function LessonScreen() {
                         >
                           <Sub center>
                             {reverse
-                              ? "Chạm vào thẻ để hiện chữ Hán"
-                              : "Chạm vào thẻ để xem nghĩa"}
+                              ? "Chạm thẻ để lật xem chữ Hán & Pinyin"
+                              : "Chạm thẻ để lật xem Pinyin & nghĩa"}
                           </Sub>
                         </View>
                       </Pressable>
                     ) : (
                       <>
                         <Pressable
-                          onPress={() =>
-                            listen(w.word.simplified, settings?.audioRate)
-                          }
+                          onPress={() => flip((f) => !f)}
                           style={({ pressed }) => ({
                             height: 122,
                             justifyContent: "center",
@@ -586,7 +584,8 @@ export function LessonScreen() {
                           </View>
                         </Pressable>
 
-                        <View
+                        <Pressable
+                          onPress={() => flip(false)}
                           style={{
                             flex: 1,
                             justifyContent: "center",
@@ -630,7 +629,7 @@ export function LessonScreen() {
                             </Pressable>
                           )}
                           <RadicalStrip word={w.word.simplified} />
-                        </View>
+                        </Pressable>
                       </>
                     )}
 

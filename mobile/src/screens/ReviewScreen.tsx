@@ -111,10 +111,10 @@ export function ReviewScreen() {
             onSwipeRight={() => rate(card, 3)}
           >
             <Pressable
-              disabled={show || card.direction === "LISTEN"}
-              onPress={() => flip(true)}
+              disabled={card.direction === "LISTEN" && !show}
+              onPress={() => flip((s) => !s)}
               style={({ pressed }) => ({
-                opacity: pressed && !show ? 0.82 : 1,
+                opacity: pressed ? 0.86 : 1,
               })}
             >
               <Card

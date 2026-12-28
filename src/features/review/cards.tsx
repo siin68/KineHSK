@@ -262,7 +262,7 @@ export function Review({
               <button
                 type="button"
                 className="text-inherit"
-                onClick={() => !open && flip(true)}
+                onClick={() => flip((o) => !o)}
               >
                 <h2>{s.meaningVi}</h2>
               </button>
@@ -270,7 +270,7 @@ export function Review({
               <button
                 type="button"
                 className="han text-inherit"
-                onClick={() => !open && flip(true)}
+                onClick={() => flip((o) => !o)}
               >
                 {s.word.simplified}
               </button>

@@ -315,22 +315,28 @@ describe("Tối ưu thao tác nút bấm và phím tắt trên màn luyện tậ
       </QueryClientProvider>,
     );
 
-    // Default remains Thẻ lật: tapping the card itself reveals meaning (no separate Hiện nghĩa button), Back disabled on card 1
+    // Default Thẻ lật: front shows ONLY Hanzi (no Pinyin, no meaning), no separate Hiện nghĩa button
+    expect(screen.getByText("你好")).toBeDefined();
+    expect(screen.queryByText("nǐ")).toBeNull();
+    expect(screen.queryByText("xin chào")).toBeNull();
     const cardReveal = screen.getByRole("button", { name: "Hiện nghĩa" });
-    expect(cardReveal).toBeDefined();
     const backBtn = screen.getByRole("button", { name: "Quay lại từ trước" });
     expect((backBtn as HTMLButtonElement).disabled).toBe(true);
-    // Đã nhớ is immediately available for 1-tap skip of known words
-    expect(screen.getByRole("button", { name: /Đã nhớ/ })).toBeDefined();
 
-    // Tap the card to reveal meaning, mark Đã nhớ -> moves to word 2, then click Quay lại -> restores word 1 revealed
+    // Tap card -> flips to Pinyin + meaning; tap again -> flips back to Hanzi only (lật đi lật lại)
     await user.click(cardReveal);
+    expect(screen.getByText("nǐ")).toBeDefined();
+    expect(screen.getByText("hǎo")).toBeDefined();
     expect(screen.getByText("xin chào")).toBeDefined();
+    await user.click(screen.getByRole("button", { name: "Lật lại mặt trước" }));
+    expect(screen.queryByText("nǐ")).toBeNull();
+    expect(screen.queryByText("xin chào")).toBeNull();
+
+    // Advance with Đã nhớ -> word 2, then Quay lại -> restores word 1 cleanly
     await user.click(screen.getByRole("button", { name: /Đã nhớ/ }));
     expect(screen.getByText("谢谢")).toBeDefined();
     await user.click(screen.getByRole("button", { name: "Quay lại từ trước" }));
     expect(screen.getByText("你好")).toBeDefined();
-    expect(screen.getByText("xin chào")).toBeDefined();
 
     // Switching to Xem nhanh immediately shows meaning and 1-tap next button
     await user.click(screen.getByRole("button", { name: "Xem nhanh" }));

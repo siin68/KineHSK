@@ -2,6 +2,14 @@
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
 
+## Khôi phục đúng logic Thẻ lật đi lật lại & ẩn Pinyin mặt trước (v1.6.5) · 28/12/2026
+
+- **Web** ([recall.tsx](../src/features/lesson/recall.tsx), [cards.tsx](../src/features/review/cards.tsx)): đặt mặt trước thẻ lật mặc định **chỉ hiện chữ Hán** (`hint = false`, vẫn giữ nút *Hiện Pinyin* ở góc trên trái nếu muốn hé xem); khôi phục chạm vào mặt thẻ (hoặc vùng trống mặt sau) để **lật đi lật lại** giữa mặt trước (chữ Hán) và mặt sau (Pinyin + nghĩa + ví dụ + bộ thủ), giữ nút loa riêng ở góc trên để phát âm; nút *Quay lại từ trước* trả về mặt trước sạch; cho phép chạm lật đi lật lại cả trên `/review`.
+- **Mobile** ([LessonScreen.tsx](../mobile/src/screens/LessonScreen.tsx), [ReviewScreen.tsx](../mobile/src/screens/ReviewScreen.tsx)): đặt mặc định mở bài vào chế độ **Thẻ lật** đồng bộ với Web (mặt trước chỉ chữ Hán, `showPinyin = false`, chạm mặt thẻ lật đi lật lại giữa chữ Hán ↔ Pinyin + nghĩa + ví dụ + bộ thủ, giữ thanh cố định `[ ← ] [ Cần ôn ] [ Đã nhớ ]`, không có nút đỏ *Hiện nghĩa* thừa, vẫn giữ tùy chọn chuyển sang *Xem nhanh*); khôi phục lật đi lật lại trên `ReviewScreen`.
+- **Đóng gói bản phát hành Android `1.6.5` (`versionCode: 12`)**: chạy `pnpm mobile:build` và `pnpm mobile:prepare-download`, xuất `app.kinehsk.mobile` bản **1.6.5** (`versionCode: 12`), dung lượng **39.184.713 byte**, SHA-256 `8939577106C60EE0421779A354C30DCE46E42CBFD8661532B267EE4973B3A60D`. Đã xác minh chữ ký v2/v3, `zipalign -c -P 16 4`, HTTPS (`usesCleartextTraffic=false`), không `debuggable`, đủ 496 MP3, trỏ `https://kine-hsk.vercel.app`, cập nhật đồng bộ [KineHSK-Mobile.apk](../public/downloads/KineHSK-Mobile.apk) và [android-release.json](../src/lib/android-release.json).
+- Đạt Prettier, `git diff --check`, `node mobile/assets.cjs`, `pnpm lint` (`0` lỗi), `pnpm typecheck`, `pnpm --dir mobile typecheck`, ESLint mobile (`0` lỗi), `pnpm test` (**15/15 tệp, 88/88 test**, gồm ca xác minh mặt trước ẩn Pinyin/nghĩa và lật đi lật lại trong [components.test.tsx](../tests/unit/components.test.tsx)) và `pnpm build` (**27/27** trang tĩnh).
+- Giới hạn đợt này: PostgreSQL cục bộ `localhost:55436` đang tắt nên chưa chạy lại `pnpm test:integration` / `pnpm test:e2e` trên DB `_test`, và chưa cài thử trực tiếp APK `1.6.5` trên điện thoại Android vật lý.
+
 ## Tinh giản tối đa nút & UX thừa trên thẻ học, ôn tập và giao tiếp (v1.6.4) · 28/12/2026
 
 - **Gỡ nút `Hiện nghĩa` thừa và rút gọn 50% thao tác ở Thẻ lật (Web + Mobile)**:

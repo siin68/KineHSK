@@ -47,7 +47,7 @@ type Snapshot = {
 export function Recall({
   cards,
   children,
-  showPinyin,
+  showPinyin: _showPinyin,
   title = "Từ mới",
   onList,
   radicals,
@@ -59,13 +59,15 @@ export function Recall({
   onList?: () => void;
   radicals?: Record<string, string>;
 }) {
+  void _showPinyin;
   const prefs = useContext(MediaSettings);
   const [mode, setMode] = useState<"flip" | "quick" | "list">("flip");
   const [round, setRound] = useState(cards);
   const [missed, setMissed] = useState<Card[]>([]);
   const [index, setIndex] = useState(0);
   const [flipped, flip] = useState(false);
-  const [hint, setHint] = useState(showPinyin);
+  // Front of flashcard shows pure Hanzi by default; click flips to Pinyin + meaning (and back).
+  const [hint, setHint] = useState(false);
   const [reverse, setReverse] = useState(false);
   const [toneColors, setToneColors] = useState(true);
   const [autoPlay, setAutoPlay] = useState(false);
@@ -147,12 +149,12 @@ export function Recall({
       setMissed(last.missed);
       setRetriedIds(last.retriedIds);
       setIndex(last.index);
-      flip(true);
+      flip(false);
       return;
     }
     if (index > 0) {
       setIndex((i) => Math.max(0, i - 1));
-      flip(true);
+      flip(false);
     }
   }, [history, index]);
 
@@ -394,8 +396,8 @@ export function Recall({
                 <span className={styles.tapCue}>
                   <Eye size={15} />
                   {reverse
-                    ? "Chạm vào thẻ để hiện chữ Hán"
-                    : "Chạm vào thẻ để xem nghĩa"}
+                    ? "Chạm thẻ để lật xem chữ Hán & Pinyin"
+                    : "Chạm thẻ để lật xem Pinyin & nghĩa"}
                 </span>
               </button>
             ) : (
@@ -404,8 +406,15 @@ export function Recall({
                   ref={face}
                   type="button"
                   className={styles.wordTrigger}
-                  aria-label={"Nghe phát âm " + item.word.simplified}
-                  onClick={() => speakCurrent(item.word.simplified)}
+                  aria-expanded={quick ? true : flipped}
+                  aria-label={
+                    quick
+                      ? "Nghe phát âm " + item.word.simplified
+                      : "Lật lại mặt trước"
+                  }
+                  onClick={() =>
+                    quick ? speakCurrent(item.word.simplified) : flip((f) => !f)
+                  }
                 >
                   <span className={styles.hanLine} aria-live="polite">
                     <span className="han" lang="zh">
@@ -422,7 +431,17 @@ export function Recall({
                   </span>
                 </button>
 
-                <div className={styles.contextSlot}>
+                <div
+                  className={styles.contextSlot}
+                  onClick={(e) => {
+                    if (
+                      !quick &&
+                      !(e.target as HTMLElement).closest("button, a")
+                    ) {
+                      flip(false);
+                    }
+                  }}
+                >
                   <div className={styles.revealed} key={item.id + "-ctx"}>
                     {item.example && (
                       <div className={styles.example}>
