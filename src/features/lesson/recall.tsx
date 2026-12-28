@@ -293,17 +293,6 @@ export function Recall({
               </span>
               {showWord && (
                 <div className={styles.cardTools}>
-                  {!quick && !flipped && (
-                    <button
-                      type="button"
-                      className={styles.hint}
-                      aria-pressed={hint}
-                      onClick={() => setHint(!hint)}
-                    >
-                      {hint ? <EyeOff size={15} /> : <Eye size={15} />}
-                      {hint ? "Ẩn Pinyin" : "Hiện Pinyin"}
-                    </button>
-                  )}
                   <AudioButton text={item.word.simplified} key={item.id} />
                   <Save id={item.id} />
                   <button
@@ -396,9 +385,22 @@ export function Recall({
                   )}
                 </div>
               ) : (
-                <p className={styles.hiddenPrompt}>
-                  Thử đọc thành tiếng trước khi mở đáp án.
-                </p>
+                <div className={styles.hiddenBox}>
+                  <p className={styles.hiddenPrompt}>
+                    Thử đọc thành tiếng trước khi mở đáp án.
+                  </p>
+                  {showWord && (
+                    <button
+                      type="button"
+                      className={styles.hint}
+                      aria-pressed={hint}
+                      onClick={() => setHint(!hint)}
+                    >
+                      {hint ? <EyeOff size={15} /> : <Eye size={15} />}
+                      {hint ? "Ẩn Pinyin" : "Hiện Pinyin"}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 

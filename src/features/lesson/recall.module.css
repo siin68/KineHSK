@@ -265,6 +265,13 @@
   border-top: 1px dashed color-mix(in srgb, var(--border) 90%, transparent);
   overflow-y: auto;
 }
+.hiddenBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
 .hiddenPrompt {
   margin: 0;
   text-align: center;
