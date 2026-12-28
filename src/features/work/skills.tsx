@@ -18,6 +18,7 @@ import { Begin } from "@/features/lesson/actions";
 import { mandarinClip } from "@/features/lesson/mandarin";
 import { Reading } from "@/features/lesson/reading";
 import { buildContrastPairs } from "@/lib/contrast";
+import { collectSentenceEntries } from "@/lib/meaning-align";
 import { Script } from "./practice";
 import { Empty, Heading } from "@/components/common";
 const skills = {
@@ -140,6 +141,24 @@ export async function Skills({
           return next ? { slug: next.slug, title: next.title } : null;
         })()
       : null;
+  const sentenceGlossary =
+    kind === "reading" || kind === "dialogues"
+      ? collectSentenceEntries(
+          item.body.examples,
+          item.senses.map((s) => ({
+            simplified: s.word.simplified,
+            pinyin: s.pinyin,
+            meaningVi: s.meaningVi,
+          })),
+          rawLessons.flatMap((l) =>
+            l.words.map((w) => ({
+              simplified: w.simplified,
+              pinyin: w.pinyin,
+              meaningVi: w.meaningVi,
+            })),
+          ),
+        )
+      : [];
   return (
     <>
       <Heading
@@ -234,6 +253,7 @@ export async function Skills({
                         version={item.id}
                         userId={u.id}
                         words={item.senses}
+                        glossary={sentenceGlossary}
                       />
                       <Begin
                         lessonId={item.lessonId}
@@ -259,6 +279,7 @@ export async function Skills({
               lessonTitle={item.title}
               track={item.track}
               lines={item.body.examples.slice(0, 4)}
+              glossary={sentenceGlossary}
               versionId={item.id}
               allLines={dialogueAllLines}
               situations={speakingSituations}

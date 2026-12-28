@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 import { api } from "../services/api";
 import { listen, silence } from "../services/audio";
@@ -7,6 +7,8 @@ import { useApp, useLoad } from "../state/app-context";
 import { WordCard } from "../components/word-card";
 import { SwipeCard } from "../components/swipe-card";
 import { AutoStroke } from "../components/auto-stroke";
+import { AlignedSentence } from "../components/aligned-sentence";
+import { collectSentenceEntries } from "../../generated/meaning-align";
 import {
   HighlightedSentence,
   RadicalStrip,
@@ -64,6 +66,7 @@ export function LessonScreen() {
   const [subLevel, setSubLevel] = useState<
     "Nghe mù" | "Chỉ chữ" | "+ Pinyin" | "Đầy đủ"
   >("Đầy đủ");
+  const [colorSync, setColorSync] = useState(true);
   const [peeked, setPeeked] = useState<Record<number, boolean>>({});
 
   const local = offline || !!result.error;
@@ -71,6 +74,23 @@ export function LessonScreen() {
     local && catalog.some((x) => x.slug === slug)
       ? localLesson(slug)
       : result.data;
+
+  const sentenceEntries = useMemo(() => {
+    if (!l) return [];
+    const primary = l.senses.map((s) => ({
+      simplified: s.word.simplified,
+      pinyin: s.pinyin,
+      meaningVi: s.meaningVi,
+    }));
+    const fallback = catalog.flatMap((c) =>
+      c.words.map((item) => ({
+        simplified: item.simplified,
+        pinyin: item.pinyin,
+        meaningVi: item.meaningVi,
+      })),
+    );
+    return collectSentenceEntries(l.body.examples, primary, fallback);
+  }, [l]);
 
   const deck = round ?? l?.senses ?? [];
   const w = deck[i];
@@ -863,6 +883,29 @@ export function LessonScreen() {
               setPeeked({});
             }}
           />
+          <Row style={{ justifyContent: "space-between" }}>
+            <Sub>
+              {colorSync
+                ? "Chạm từ có màu để xem nghĩa ghép."
+                : "Đang dùng màu thanh điệu Pinyin."}
+            </Sub>
+            <Tap onPress={() => setColorSync(!colorSync)}>
+              <View
+                style={{
+                  paddingHorizontal: 11,
+                  paddingVertical: 5,
+                  borderRadius: 999,
+                  backgroundColor: colorSync ? p.mint : p.paper,
+                  borderColor: colorSync ? p.jade : p.line,
+                  borderWidth: 1,
+                }}
+              >
+                <T size={12} bold color={colorSync ? p.jade : p.muted}>
+                  Khớp màu
+                </T>
+              </View>
+            </Tap>
+          </Row>
           {subLevel === "Nghe mù" && (
             <Sub>
               Chế độ Nghe mù: bấm Nghe trước rồi chạm vào khung câu để hé xem
@@ -897,15 +940,15 @@ export function LessonScreen() {
                     </View>
                   </Tap>
                 ) : (
-                  <>
-                    <T size={20} bold>
-                      {x.text}
-                    </T>
-                    {showPy && (
-                      <TonePinyin pinyin={x.pinyin} size={15} bold={false} />
-                    )}
-                    {showVi && <T color={p.muted}>{x.translationVi}</T>}
-                  </>
+                  <AlignedSentence
+                    text={x.text}
+                    pinyin={x.pinyin}
+                    translationVi={x.translationVi}
+                    entries={sentenceEntries}
+                    showPinyin={showPy}
+                    showVi={showVi}
+                    colorSync={colorSync}
+                  />
                 )}
                 <Row>
                   <B

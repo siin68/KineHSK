@@ -35,6 +35,11 @@ import {
   type DialogueLine,
   type SpeakingSituation,
 } from "@/lib/dialogue";
+import {
+  alignSentence,
+  type AlignEntry,
+  type AlignedSpan,
+} from "@/lib/meaning-align";
 import { api } from "@/lib/client";
 import { toast } from "sonner";
 import styles from "./conversation.module.css";
@@ -46,11 +51,21 @@ const TRACK_LABELS: Record<string, string> = {
   hsk: "HSK",
 };
 
+const ALIGN_VARS = [
+  "var(--align-0)",
+  "var(--align-1)",
+  "var(--align-2)",
+  "var(--align-3)",
+  "var(--align-4)",
+  "var(--align-5)",
+] as const;
+
 export function Conversation({
   id,
   lessonTitle,
   track,
   lines,
+  glossary = [],
   versionId,
   allLines,
   situations,
@@ -61,6 +76,7 @@ export function Conversation({
   lessonTitle: string;
   track: string;
   lines: Phrase[];
+  glossary?: AlignEntry[];
   versionId: string;
   allLines: (DialogueLine & { track?: string })[];
   situations: SpeakingSituation[];
@@ -78,6 +94,10 @@ export function Conversation({
   const [replyMode, setReplyMode] = useState<"speak" | "pick">("speak");
   const [showPinyin, setShowPinyin] = useState(prefs.showPinyin);
   const [showVi, setShowVi] = useState(true);
+  const [hoverPair, setHoverPair] = useState<{
+    row: number;
+    pairId: number;
+  } | null>(null);
   const [hintOpen, setHintOpen] = useState(false);
   const [wrongText, setWrongText] = useState<string | null>(null);
   const [correctText, setCorrectText] = useState<string | null>(null);
@@ -88,6 +108,50 @@ export function Conversation({
   const [sitTrack, setSitTrack] = useState("all");
   const [sitIndex, setSitIndex] = useState(0);
   const [sitRevealed, setSitRevealed] = useState(false);
+
+  const alignedLines = useMemo(
+    () =>
+      lines.map((line) =>
+        alignSentence(line.text, line.pinyin, line.translationVi, glossary),
+      ),
+    [lines, glossary],
+  );
+
+  const renderAligned = (
+    spans: AlignedSpan[],
+    rowIdx: number,
+    boldMatch = false,
+  ) =>
+    spans.map((seg, idx) => {
+      if (seg.pairId === null) return <span key={idx}>{seg.text}</span>;
+      const pid = seg.pairId;
+      const color = ALIGN_VARS[pid % ALIGN_VARS.length];
+      const active = hoverPair?.row === rowIdx && hoverPair.pairId === pid;
+      return (
+        <span
+          key={idx}
+          style={{
+            color,
+            fontWeight: boldMatch ? 600 : undefined,
+            borderRadius: 5,
+            padding: active ? "0 3px" : undefined,
+            background: active
+              ? `color-mix(in srgb, ${color} 18%, transparent)`
+              : undefined,
+            transition: "background-color 140ms ease",
+          }}
+          title={
+            seg.entry
+              ? `${seg.entry.simplified} (${seg.entry.pinyin}) · ${seg.entry.meaningVi}`
+              : undefined
+          }
+          onMouseEnter={() => setHoverPair({ row: rowIdx, pairId: pid })}
+          onMouseLeave={() => setHoverPair(null)}
+        >
+          {seg.text}
+        </span>
+      );
+    });
 
   const clearTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -458,15 +522,25 @@ export function Conversation({
                         <AudioButton text={line.text} />
                       </div>
                       <div className={styles.zh} lang="zh-Hans">
-                        {line.text}
+                        {showVi && alignedLines[i]?.pairCount
+                          ? renderAligned(alignedLines[i].hanzi, i)
+                          : line.text}
                       </div>
                       {showPinyin && (
                         <div className={styles.pinyin}>
-                          <TonePinyin pinyin={line.pinyin} />
+                          {showVi && alignedLines[i]?.pairCount ? (
+                            renderAligned(alignedLines[i].pinyin, i)
+                          ) : (
+                            <TonePinyin pinyin={line.pinyin} />
+                          )}
                         </div>
                       )}
                       {showVi && (
-                        <p className={styles.vi}>{line.translationVi}</p>
+                        <p className={styles.vi}>
+                          {alignedLines[i]?.pairCount
+                            ? renderAligned(alignedLines[i].vi, i, true)
+                            : line.translationVi}
+                        </p>
                       )}
                     </div>
                   </div>

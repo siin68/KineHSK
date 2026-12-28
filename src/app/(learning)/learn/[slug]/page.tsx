@@ -10,7 +10,9 @@ import {
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import radicals from "../../../../../content/radicals.json";
+import rawLessons from "../../../../../content/lessons.json";
 import { lesson, catalog } from "@/server/services/catalog";
+import { collectSentenceEntries } from "@/lib/meaning-align";
 import { advanceLink, stepFor } from "@/lib/stages";
 import { learner } from "@/server/auth";
 import { db } from "@/server/repositories/db";
@@ -52,6 +54,22 @@ export default async function Detail({
   const chars = [
     ...new Set(item.senses.flatMap((s) => [...s.word.simplified])),
   ];
+  const courseWords = rawLessons.flatMap((l) =>
+    l.words.map((w) => ({
+      simplified: w.simplified,
+      pinyin: w.pinyin,
+      meaningVi: w.meaningVi,
+    })),
+  );
+  const readingGlossary = collectSentenceEntries(
+    item.body.examples,
+    item.senses.map((s) => ({
+      simplified: s.word.simplified,
+      pinyin: s.pinyin,
+      meaningVi: s.meaningVi,
+    })),
+    courseWords,
+  );
   return (
     <>
       <header className={styles.intro}>
@@ -145,6 +163,7 @@ export default async function Detail({
               body={item.body}
               title={item.title}
               words={item.senses}
+              glossary={readingGlossary}
               version={item.id}
               userId={u.id}
             />

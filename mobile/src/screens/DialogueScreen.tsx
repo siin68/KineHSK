@@ -13,6 +13,8 @@ import { listen, silence } from "../services/audio";
 import { catalog, tracks } from "../types/model";
 import { useApp } from "../state/app-context";
 import { TonePinyin } from "../components/tone-text";
+import { AlignedSentence } from "../components/aligned-sentence";
+import { collectSentenceEntries } from "../../generated/meaning-align";
 import { SwipeCard } from "../components/swipe-card";
 import {
   B,
@@ -40,6 +42,18 @@ export function DialogueScreen() {
   const { p, route, settings, go, offline } = useApp();
   const [mode, setMode] = useState<"chat" | "situations">("chat");
   const [track, setTrack] = useState("all");
+
+  const allCourseWords = useMemo(
+    () =>
+      catalog.flatMap((l) =>
+        l.words.map((w) => ({
+          simplified: w.simplified,
+          pinyin: w.pinyin,
+          meaningVi: w.meaningVi,
+        })),
+      ),
+    [],
+  );
 
   const scenarios = useMemo<DialogueScenario[]>(
     () =>
@@ -324,6 +338,18 @@ export function DialogueScreen() {
         <View style={{ gap: 10 }}>
           {scenario.lines.slice(0, shown).map((line, idx) => {
             const mine = idx % 2 === myRole;
+            const lessonMeta = catalog.find((l) => l.slug === scenario.slug);
+            const entries = collectSentenceEntries(
+              [line],
+              lessonMeta
+                ? lessonMeta.words.map((w) => ({
+                    simplified: w.simplified,
+                    pinyin: w.pinyin,
+                    meaningVi: w.meaningVi,
+                  }))
+                : [],
+              allCourseWords,
+            );
             return (
               <Tap
                 key={idx}
@@ -351,17 +377,18 @@ export function DialogueScreen() {
                       color={mine ? p.jade : p.accent}
                     />
                   </Row>
-                  <T bold size={19}>
-                    {line.text}
-                  </T>
-                  {showPinyin && (
-                    <TonePinyin pinyin={line.pinyin} size={14} bold={false} />
-                  )}
-                  {showVi && (
-                    <T size={14} color={p.muted}>
-                      {line.translationVi}
-                    </T>
-                  )}
+                  <AlignedSentence
+                    text={line.text}
+                    pinyin={line.pinyin}
+                    translationVi={line.translationVi}
+                    entries={entries}
+                    showPinyin={showPinyin}
+                    showVi={showVi}
+                    zhSize={19}
+                    pySize={14}
+                    viSize={14}
+                    interactive={false}
+                  />
                 </View>
               </Tap>
             );

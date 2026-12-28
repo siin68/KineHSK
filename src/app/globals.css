@@ -28,6 +28,12 @@
   --tone-3: #1d56a3;
   --tone-4: #7b3fa0;
   --tone-5: #566c70;
+  --align-0: #c03424;
+  --align-1: #0e6f4e;
+  --align-2: #1d56a3;
+  --align-3: #9c5605;
+  --align-4: #7b3fa0;
+  --align-5: #ad2b63;
   --zh: 56px;
 }
 .dark {
@@ -57,6 +63,12 @@
   --tone-3: #8ec5ff;
   --tone-4: #d7a7ff;
   --tone-5: #b0c4c8;
+  --align-0: #ff9b85;
+  --align-1: #7be3b8;
+  --align-2: #8ec5ff;
+  --align-3: #f8c462;
+  --align-4: #d7a7ff;
+  --align-5: #ff99c2;
   color-scheme: dark;
 }
 @theme inline {

@@ -2,6 +2,17 @@
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
 
+## Khớp màu 3 dòng Chữ Hán · Pinyin · Nghĩa tiếng Việt theo từng từ (Web + Mobile, v1.6.11) · 28/12/2026
+
+- **Bộ máy đối chiếu 3 dòng dùng chung** ([meaning-align.ts](../src/lib/meaning-align.ts), đồng bộ sang `mobile/generated/meaning-align.ts` qua [assets.cjs](../mobile/assets.cjs)):
+  - Tách từ tiếng Trung ưu tiên cụm dài nhất từ từ vựng bài học + từ điển 27 bài đã lọc gọn (`collectSentenceEntries`), ghép cụm nghĩa tiếng Việt dài nhất trước với kiểm tra ranh giới chữ Unicode không phụ thuộc regex lookbehind (an toàn trên cả Chrome, Safari lẫn Hermes Android), và căn thẳng từng âm tiết Pinyin theo đúng `pairId`.
+  - Chỉ gắn màu từ bảng 6 màu chuẩn WCAG AA (`--align-0` .. `--align-5` sáng/tối trong [globals.css](../src/app/globals.css) và `ALIGN_COLORS`) khi khớp đủ cặp Chữ Hán ↔ Nghĩa tiếng Việt; tái sử dụng cùng màu cho từ lặp lại trong câu và hỗ trợ cả câu đảo trật tự từ (`你家` ↔ `Nhà bạn`).
+- **Web** ([reading.tsx](../src/features/lesson/reading.tsx), [learn/[slug]/page.tsx](../src/app/(learning)/learn/[slug]/page.tsx), [skills.tsx](../src/features/work/skills.tsx), [conversation.tsx](../src/features/work/conversation.tsx)): đồng bộ màu cả 3 dòng Chữ Hán, Pinyin và Nghĩa tiếng Việt trong *Mẫu câu và hội thoại* (kèm nút bật/tắt **Khớp màu** mặc định bật, giữ nguyên popup bấm xem từ của bài học và hiệu ứng nổi bật đồng bộ 3 dòng khi rê chuột/focus) và trong bong bóng *Luyện giao tiếp* (`/dialogues`).
+- **Mobile native offline** ([aligned-sentence.tsx](../mobile/src/components/aligned-sentence.tsx), [LessonScreen.tsx](../mobile/src/screens/LessonScreen.tsx), [DialogueScreen.tsx](../mobile/src/screens/DialogueScreen.tsx)): hiển thị khớp màu 3 dòng trong tab *Mẫu câu* (kèm công tắc **Khớp màu** và chạm từ để nổi bật 3 dòng + hiện thẻ nghĩa rút gọn) và trong khung chat *Luyện giao tiếp*.
+- **Đóng gói bản phát hành Android `1.6.11` (`versionCode: 18`)**: chạy `pnpm mobile:build` và `pnpm mobile:prepare-download`, xuất `app.kinehsk.mobile` bản **1.6.11** (`versionCode: 18`), dung lượng **40.180.041 byte**, SHA-256 `BA1D7DEA84AF6E944939E25339BA63B5AAEC80985345CB677B4337B69CD13B95`, cập nhật đồng bộ [KineHSK-Mobile.apk](../public/downloads/KineHSK-Mobile.apk) và [android-release.json](../src/lib/android-release.json).
+- Đạt Prettier, `node assets.cjs`, `pnpm lint` (`0` lỗi), `eslint --no-ignore mobile/src/components/aligned-sentence.tsx` (`0` lỗi), `pnpm typecheck`, `pnpm --dir mobile typecheck`, `pnpm test` (**17/17 tệp, 93/93 test**, gồm bộ mới [meaning-align.test.ts](../tests/unit/meaning-align.test.ts) xác minh 100% khớp Pinyin và không mất ký tự trên toàn bộ 135 câu mẫu của 27 bài) và `pnpm build` (**27/27** trang tĩnh).
+- Giới hạn đợt này: PostgreSQL cục bộ `localhost:55436` đang tắt nên chưa chạy lại `pnpm test:integration` / `pnpm test:e2e`, và APK `1.6.11` chưa cài thử trực tiếp trên điện thoại Android vật lý.
+
 ## Chấm báo cập nhật, nút Kiểm tra cập nhật & tải APK 1 chạm (Mobile v1.6.10) · 28/12/2026
 
 - **Kiểm tra cập nhật chủ động & tự động trên Mobile**:
