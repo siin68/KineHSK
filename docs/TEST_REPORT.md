@@ -2,6 +2,16 @@
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
 
+## Chấm báo cập nhật, nút Kiểm tra cập nhật & tải APK 1 chạm (Mobile v1.6.10) · 28/12/2026
+
+- **Kiểm tra cập nhật chủ động & tự động trên Mobile**:
+  - [api.ts](../mobile/src/services/api.ts): bổ sung tham số chống cache `?_t=...` cho `mobileInfo()` khi đọc `/api/v1/mobile`.
+  - [App.tsx](../mobile/App.tsx) & [app-context.tsx](../mobile/src/state/app-context.tsx): cung cấp `checkUpdate()` kiểm tra bản mới tự động khi mở app, khi quay lại app từ nền (`AppState "active"`) và khi kéo làm mới (`pullRefresh`); hiển thị chấm báo xanh gọn trên tab **Tôi** khi `latestRelease.versionCode` lớn hơn bản đang cài.
+  - [ProfileScreen.tsx](../mobile/src/screens/ProfileScreen.tsx): đưa thẻ **Có bản mới vX.Y.Z** lên ngay đầu màn **Tôi** (thấy liền không cần đổi sang mục Cài đặt) với nút **Tải APK vX.Y.Z** 1 chạm (mở trực tiếp `/downloads/KineHSK-Mobile.apk`) kèm nút **Trang tải** (`/android`), đồng thời bổ sung mục **Kiểm tra cập nhật** thủ công trong Cài đặt.
+- **Đóng gói bản phát hành Android `1.6.10` (`versionCode: 17`)**: chạy `pnpm mobile:build` và `pnpm mobile:prepare-download`, xuất `app.kinehsk.mobile` bản **1.6.10** (`versionCode: 17`), dung lượng **40.167.753 byte**, SHA-256 `AC48675FA1B4AF837DE98090CB7FF2E15988235475FB95031A347ACA4B82BC11`, cập nhật đồng bộ [KineHSK-Mobile.apk](../public/downloads/KineHSK-Mobile.apk) và [android-release.json](../src/lib/android-release.json).
+- Đạt Prettier, `pnpm lint` (`0` lỗi), `eslint --no-ignore mobile/src/services/api.ts mobile/src/screens/ProfileScreen.tsx` (`0` lỗi), `pnpm typecheck`, `pnpm --dir mobile typecheck`, `pnpm test` (**16/16 tệp, 90/90 test**) và `pnpm build` (**27/27** trang tĩnh).
+- Giới hạn đợt này: PostgreSQL cục bộ `localhost:55436` đang tắt nên chưa chạy lại `pnpm test:integration` / `pnpm test:e2e`, và APK `1.6.10` chưa cài thử trực tiếp trên điện thoại Android vật lý.
+
 ## Sửa chuẩn SVG clipPath & đầu bút dẫn chiều nét lên/xuống/trái/phải (Web + Mobile, v1.6.9) · 28/12/2026
 
 - **Khắc phục triệt để lỗi nét bị bật hiện cả đoạn thay vì lướt theo chiều viết**:

@@ -21,6 +21,7 @@ export type AppState = {
   settings?: Settings;
   stats?: Stats;
   latestRelease: MobileRelease | null;
+  checkUpdate: () => Promise<MobileRelease | null>;
   saved: string[];
   offline: boolean;
   route: Route;

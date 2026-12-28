@@ -1,3 +1,4 @@
+import appConfig from "./app.json";
 import iconPng from "./generated/icon.png";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -137,6 +138,7 @@ function Layout({
     p,
     user,
     stats,
+    latestRelease,
     offline,
     route,
     back,
@@ -149,6 +151,10 @@ function Layout({
   } = useApp();
   const onTab = isTabPage(route.page);
   const signed = user || offline;
+  const hasUpdate =
+    Platform.OS === "android" &&
+    latestRelease !== null &&
+    latestRelease.versionCode > appConfig.expo.android.versionCode;
   const StackScreen = onTab ? null : stackScreens[route.page as StackPage];
 
   return (
@@ -262,6 +268,7 @@ function Layout({
               const selected = route.page === page;
               const color = selected ? p.accent : p.muted;
               const dueCount = page === "practice" ? stats?.due || 0 : 0;
+              const showUpdateDot = page === "profile" && hasUpdate;
               return (
                 <Tap
                   key={page}
@@ -280,6 +287,21 @@ function Layout({
                       }}
                     >
                       <Icon size={20} name={icon} color={color} />
+                      {showUpdateDot && (
+                        <View
+                          style={{
+                            position: "absolute",
+                            top: 4,
+                            right: 14,
+                            width: 9,
+                            height: 9,
+                            borderRadius: 5,
+                            backgroundColor: p.jade,
+                            borderWidth: 1.5,
+                            borderColor: p.paper,
+                          }}
+                        />
+                      )}
                       {dueCount > 0 && (
                         <View
                           style={{
@@ -393,15 +415,22 @@ export default function App() {
     }
   }, [user, login]);
 
+  const checkUpdate = useCallback(async (): Promise<MobileRelease | null> => {
+    const info = await mobileInfo();
+    const latest = info?.latest ?? null;
+    if (latest) setLatestRelease(latest);
+    return latest;
+  }, []);
+
   const pullRefresh = useCallback(async () => {
     if (!user) return;
     setRefreshing(true);
     try {
-      await refresh();
+      await Promise.all([refresh(), checkUpdate().catch(() => null)]);
     } finally {
       setRefreshing(false);
     }
-  }, [user, refresh]);
+  }, [user, refresh, checkUpdate]);
 
   // Handle initial deep link and active-session deep links (e.g. Google connect callback).
   useEffect(() => {
@@ -447,10 +476,11 @@ export default function App() {
     const sub = AppState.addEventListener("change", (s) => {
       if (s === "active") {
         if (!lock.current) void refresh();
+        void checkUpdate().catch(() => {});
       } else silence();
     });
     return () => sub.remove();
-  }, [refresh]);
+  }, [refresh, checkUpdate]);
 
   const go = useCallback((r: Route, reset = false) => {
     silence();
@@ -574,6 +604,7 @@ export default function App() {
           stats,
           settings,
           latestRelease,
+          checkUpdate,
           saved,
           offline,
           route,

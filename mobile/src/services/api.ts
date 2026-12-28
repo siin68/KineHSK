@@ -121,13 +121,13 @@ export async function logout() {
 let connecting: Promise<User | undefined> | null = null;
 
 export async function mobileInfo() {
-  return api<{ connect: number; latest?: MobileRelease }>("mobile").catch(
-    (err) => {
-      if (err instanceof HttpError && [401, 404].includes(err.status))
-        return null;
-      throw err;
-    },
-  );
+  return api<{ connect: number; latest?: MobileRelease }>(
+    "mobile?_t=" + Date.now(),
+  ).catch((err) => {
+    if (err instanceof HttpError && [401, 404].includes(err.status))
+      return null;
+    throw err;
+  });
 }
 
 export async function loadSettings(): Promise<Settings> {
