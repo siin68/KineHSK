@@ -610,6 +610,7 @@ export function DialogueScreen() {
 
           <SwipeCard
             enabled
+            cardKey={`sit-${track}-${sitIndex}`}
             leftTone="neutral"
             leftLabel="Tình huống tiếp →"
             rightLabel="← Trước"

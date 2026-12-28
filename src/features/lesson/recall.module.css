@@ -1,5 +1,5 @@
 .deck.deck {
-  padding: 20px;
+  padding: 18px;
   container-type: inline-size;
 }
 .deck h2 {
@@ -19,13 +19,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   font-size: 0.85rem;
   font-weight: 600;
-  padding: 0 13px;
-  min-height: 44px;
+  padding: 0 12px;
+  min-height: 40px;
   border-radius: 11px;
   color: var(--muted-foreground);
+  white-space: nowrap;
 }
 .tabs button[aria-pressed="true"] {
   background: var(--card);
@@ -40,195 +41,257 @@
   width: 16px;
   height: 16px;
 }
-.tracker,
-.tools,
-.summary {
+.tracker {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 15px;
-}
-.tracker {
-  margin: 10px 0 6px;
+  gap: 12px;
+  min-height: 36px;
+  margin: 8px 0 10px;
   font-size: 0.86rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.tracker > span {
+  min-width: 48px;
+  flex: none;
+}
 .tracker button {
   font-size: 0.82rem;
-  gap: 8px;
-}
-.tracker > span,
-.tracker button {
+  gap: 6px;
   flex: none;
+  white-space: nowrap;
 }
 .tracker [role="progressbar"] {
   height: 6px;
 }
+
+/* Fixed-geometry card frame: 0px vertical jump across flips, word changes, or settings */
 .card {
   position: relative;
   isolation: isolate;
+  height: 376px;
+  display: grid;
+  grid-template-rows: 42px 124px minmax(0, 1fr);
+  padding: 12px 16px 14px;
   background: radial-gradient(
-    ellipse at 50% 35%,
+    ellipse at 50% 28%,
     var(--card),
-    var(--paper) 72%
+    var(--paper) 74%
   );
   border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--amber) 17%, transparent);
   box-shadow:
     0 4px 0 -1px var(--paper),
-    0 5px 0 -1px color-mix(in srgb, var(--amber) 32%, var(--card)),
-    0 12px 18px -10px rgb(var(--shadow-color) / 16%);
+    0 5px 0 -1px color-mix(in srgb, var(--amber) 28%, var(--card)),
+    0 10px 18px -10px rgb(var(--shadow-color) / 14%);
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  min-height: 328px;
-  justify-content: center;
-  padding-bottom: 20px;
 }
 .card::before {
   content: "";
   position: absolute;
-  inset: 8px;
+  inset: 7px;
   z-index: -1;
   border-radius: 15px;
-  border: 1px solid color-mix(in srgb, var(--amber) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--amber) 11%, transparent);
+  pointer-events: none;
 }
-.card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(to right, var(--amber) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--amber) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-position: center;
-  opacity: 0.11;
-  mask-image: linear-gradient(
-    105deg,
-    black,
-    transparent 46%,
-    transparent 65%,
-    black
-  );
-}
-.face,
-.content {
+
+.cardBar {
   display: flex;
   align-items: center;
-  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.cardBar .eyebrow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cardTools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.cardTools .audio {
+  gap: 0;
+}
+.hint {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
-}
-.face {
-  width: 100%;
-  padding: 26px 14px 20px;
-  gap: 14px;
-  flex: 1;
-  border-radius: inherit;
-}
-.face:focus-visible {
-  outline-offset: -4px;
-}
-.content {
-  gap: 3px;
-  line-height: 1.5;
-}
-.content b {
-  font-size: 1.38rem;
-}
-.content strong {
-  font-size: 1.25rem;
+  gap: 5px;
+  min-width: 92px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 0.8rem;
   font-weight: 600;
+  color: var(--indigo);
+  background: var(--sky);
+  white-space: nowrap;
 }
-.reveal {
+.iconBtn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+.iconBtn:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+.iconBtn[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--jade);
+}
+
+/* Floating settings popover inside card -> 0px layout shift */
+.prefTray {
+  position: absolute;
+  top: 56px;
+  left: 14px;
+  right: 14px;
+  z-index: 20;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 14px 30px rgb(var(--shadow-color) / 20%);
+}
+.prefHead {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+}
+.prefButtons {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(var(--action-top), var(--action-base));
-  color: var(--primary-foreground);
+}
+.prefBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  min-height: 36px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  background: var(--muted);
+}
+.prefBtn[aria-pressed="true"] {
+  background: var(--mint);
+  color: var(--jade);
+}
+.legend {
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+/* Fixed word focus zone: Hanzi never jumps vertically */
+.wordTrigger {
+  width: 100%;
+  height: 124px;
+  display: grid;
+  grid-template-rows: 60px 28px 30px;
+  align-items: center;
+  justify-items: center;
+  text-align: center;
+  padding: 2px 4px;
   border-radius: 14px;
-  box-shadow:
-    0 3px var(--action-edge),
-    0 8px 16px -6px color-mix(in srgb, var(--primary) 32%, transparent);
-  transition:
-    translate 160ms ease-out,
-    box-shadow 160ms ease-out;
-  min-width: 152px;
-  min-height: 44px;
-  font-size: 0.9rem;
+  background: transparent;
+  cursor: pointer;
+}
+.wordTrigger:hover {
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+.wordTrigger:focus-visible {
+  outline-offset: 2px;
+}
+.hanLine {
+  display: grid;
+  place-items: center;
+  height: 60px;
+  max-width: 100%;
+}
+.hanLine .han {
+  font-size: clamp(2.4rem, 7cqi, 3.35rem);
+  line-height: 1.08;
+}
+.reversePrompt {
+  font-size: 1.45rem;
+  line-height: 1.25;
+  color: var(--foreground);
+}
+.pyLine {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  font-size: 1.15rem;
   font-weight: 600;
 }
-.face:active .reveal {
-  box-shadow: none;
+.meaningLine {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: var(--foreground);
 }
-@keyframes reveal {
+
+/* Reserved answer & context zone: cross-fades cleanly inside existing height */
+.contextSlot {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 10px;
+  margin-top: 4px;
+  border-top: 1px dashed color-mix(in srgb, var(--border) 90%, transparent);
+  overflow-y: auto;
+}
+.hiddenPrompt {
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+}
+@keyframes fadeOnly {
   from {
     opacity: 0;
-    translate: 0 5px;
+  }
+  to {
+    opacity: 1;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .content > *,
-  .grades {
-    animation: reveal 200ms ease-out;
-  }
-  @media (hover: hover) {
-    .face:hover .reveal {
-      translate: 0 -2px;
-    }
-    .tracker button svg {
-      transition: rotate 0.3s;
-    }
-    .tracker button:hover svg {
-      rotate: 90deg;
-    }
-  }
-  .face:active .reveal {
-    translate: 0 2px;
+  .revealed {
+    animation: fadeOnly 150ms ease-out;
   }
 }
-.tools {
-  padding: 0 10px;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-}
-.tools button {
-  font-size: 0.86rem;
-}
-.tools .hint {
-  padding: 8px 12px;
-  color: var(--indigo);
-  background: var(--sky);
-  border-radius: 12px;
-  gap: 6px;
-}
-.tools .hint svg {
-  width: 17px;
-}
-.tools > span {
-  justify-content: center;
-  text-align: center;
-}
-.grades {
+.revealed {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin-top: 22px;
-}
-.extras {
-  display: grid;
-  gap: 10px;
-  margin: 0 16px 14px;
+  gap: 8px;
 }
 .example {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 10px;
+  padding: 10px 12px;
   border-radius: 14px;
   background: var(--card);
   border: 1px solid var(--border);
@@ -239,30 +302,36 @@
   min-width: 0;
 }
 .exampleZh {
-  font-size: 1.12rem;
+  font-size: 1.04rem;
   font-weight: 600;
+  line-height: 1.35;
   color: var(--foreground);
 }
+.exampleText small {
+  font-size: 0.84rem;
+  line-height: 1.3;
+}
 .exampleText p {
-  font-size: 0.88rem;
+  font-size: 0.84rem;
+  line-height: 1.3;
   margin: 0;
 }
 .radicals {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
 }
 .radicalChip {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 5px 11px;
-  min-height: 36px;
+  gap: 5px;
+  padding: 4px 10px;
+  min-height: 32px;
   border-radius: 999px;
   background: var(--card);
   border: 1px solid var(--border);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   color: var(--muted-foreground);
 }
 .radicalChip:hover {
@@ -270,68 +339,71 @@
   color: var(--primary);
 }
 .radicalChar {
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--foreground);
 }
-.prefBtn {
-  padding: 6px 10px;
-  border-radius: 10px;
-  gap: 6px;
-  color: var(--muted-foreground);
-}
-.prefBtn[aria-pressed="true"] {
-  background: var(--mint);
-  color: var(--jade);
-}
-.prefTray {
+
+/* Pinned constant-height bottom action dock */
+.dock {
   display: grid;
-  gap: 8px;
-  margin: 10px 16px 0;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: var(--muted);
-  border: 1px solid var(--border);
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  height: 50px;
+  margin-top: 12px;
 }
-.prefButtons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+.dock[data-cols="1"] {
+  grid-template-columns: 1fr;
 }
-.legend {
-  padding: 2px 4px 0;
-  border-top: 1px solid var(--border);
+.dock[data-cols="quick"] {
+  grid-template-columns: 1fr 1.6fr;
 }
-.keys {
-  display: none;
-}
-@media (hover: hover) and (min-width: 768px) {
-  .keys {
-    display: inline;
-  }
-}
-.grades button {
+.dock button {
   min-height: 48px;
+  height: 50px;
+  margin: 0;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    opacity 140ms ease;
 }
-.grades button:last-child {
+.dock button:hover,
+.dock button:active {
+  translate: none;
+}
+.jadeAction {
   --edge: color-mix(in srgb, var(--jade) 72%, black);
   --glow: color-mix(in srgb, var(--jade) 30%, transparent);
   background: var(--jade);
   color: var(--card);
 }
-.instruction {
-  font-size: 0.84rem;
+
+.keys {
+  display: none;
+  margin: 10px 0 0;
   text-align: center;
-  margin-top: 20px;
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
 }
+@media (hover: hover) and (min-width: 768px) {
+  .keys {
+    display: block;
+  }
+}
+
 .summary {
+  display: flex;
   flex-direction: column;
-  margin-top: 14px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 438px;
+  margin-top: 10px;
   text-align: center;
   padding: 24px 14px;
   background: var(--paper);
   border-radius: 18px;
+  border: 1px solid var(--border);
 }
 .summary > div {
   justify-content: center;
@@ -339,24 +411,35 @@
 .summary [lang="zh"] {
   font-size: 1.2rem;
 }
+
 @container (max-width:435px) {
   .card {
-    min-height: 272px;
-    padding-bottom: 14px;
+    height: 360px;
+    grid-template-rows: 40px 116px minmax(0, 1fr);
+    padding: 10px 12px 12px;
   }
-  .face {
-    padding: 18px 12px 14px;
-    gap: 10px;
+  .wordTrigger {
+    height: 116px;
+    grid-template-rows: 54px 26px 28px;
   }
-  .extras {
-    margin: 0 12px 10px;
-    gap: 8px;
+  .hanLine {
+    height: 54px;
   }
-  .example {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-    padding: 10px 12px;
+  .pyLine {
+    height: 26px;
+    font-size: 1.06rem;
+  }
+  .meaningLine {
+    height: 28px;
+    font-size: 1.08rem;
+  }
+  .hint {
+    min-width: 82px;
+    padding: 0 8px;
+    font-size: 0.76rem;
+  }
+  .hint svg {
+    display: none;
   }
   .tabs svg {
     display: none;
@@ -368,38 +451,20 @@
   .deck h2 {
     font-size: 1.05rem;
   }
-  .grades {
-    margin-top: 14px;
-  }
-  .grades button {
+  .dock button {
     padding-inline: 8px;
     gap: 6px;
-    font-size: 0.86rem;
-  }
-  .tools button,
-  .tools .hint {
-    font-size: 0.8rem;
-    padding-inline: 8px;
-    gap: 5px;
-  }
-  .tools {
-    gap: 6px;
+    font-size: 0.88rem;
   }
   .tracker {
-    margin: 4px 0;
-    gap: 10px;
+    margin: 6px 0 8px;
+    gap: 8px;
   }
-  .face > span:first-child {
+  .cardBar .eyebrow {
     font-size: 0.7rem;
   }
 }
 @container (max-width:305px) {
-  .tools .hint svg {
-    display: none;
-  }
-  .tools .hint {
-    padding-inline: 5px;
-  }
   .deck h2 span {
     display: none;
   }

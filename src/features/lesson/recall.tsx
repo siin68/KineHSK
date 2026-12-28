@@ -20,6 +20,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Volume2,
+  X,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import type { Entry } from "@/features/dictionary/words";
@@ -108,6 +109,7 @@ export function Recall({
         }
       }
       flip(false);
+      setShowPrefs(false);
       setIndex((i) => i + 1);
       requestAnimationFrame(() =>
         (face.current ?? repeat.current)?.focus({ preventScroll: true }),
@@ -132,6 +134,11 @@ export function Recall({
         return;
       }
       if (document.querySelector('[role="dialog"]')) return;
+      if (e.key === "Escape" && showPrefs) {
+        e.preventDefault();
+        setShowPrefs(false);
+        return;
+      }
       if (e.key === "r" || e.key === "R") {
         if (showWord) {
           e.preventDefault();
@@ -172,7 +179,17 @@ export function Recall({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [list, quick, index, item, flipped, showWord, advance, speakCurrent]);
+  }, [
+    list,
+    quick,
+    index,
+    item,
+    flipped,
+    showWord,
+    showPrefs,
+    advance,
+    speakCurrent,
+  ]);
 
   function restart(items: Card[]) {
     setRound(items);
@@ -180,6 +197,7 @@ export function Recall({
     setMissed([]);
     setRetriedIds(new Set());
     flip(false);
+    setShowPrefs(false);
     requestAnimationFrame(() => face.current?.focus({ preventScroll: true }));
   }
 
@@ -200,22 +218,37 @@ export function Recall({
         </h2>
         <div className={styles.tabs} role="group" aria-label="Cách học từ">
           <button
+            type="button"
             aria-pressed={mode === "flip"}
-            onClick={() => setMode("flip")}
+            onClick={() => {
+              setMode("flip");
+              setShowPrefs(false);
+            }}
           >
             <Layers />
             Thẻ lật
           </button>
           <button
+            type="button"
             aria-pressed={mode === "quick"}
-            onClick={() => setMode("quick")}
+            onClick={() => {
+              setMode("quick");
+              setShowPrefs(false);
+            }}
           >
             <Volume2 />
             Xem nhanh
           </button>
           <button
+            type="button"
             aria-pressed={list}
-            onClick={onList ?? (() => setMode("list"))}
+            onClick={
+              onList ??
+              (() => {
+                setMode("list");
+                setShowPrefs(false);
+              })
+            }
           >
             <List />
             Danh sách
@@ -232,10 +265,11 @@ export function Recall({
             </span>
             <Progress
               aria-label="Từ đã tự kiểm tra"
-              value={(100 * index) / round.length}
+              value={(100 * (index + (quick ? 1 : 0))) / round.length}
             />
             {!quick && (
               <button
+                type="button"
                 className="textlink"
                 onClick={() => {
                   setReverse(!reverse);
@@ -247,15 +281,9 @@ export function Recall({
               </button>
             )}
           </div>
+
           <div className={styles.card}>
-            <button
-              ref={face}
-              className={styles.face}
-              aria-expanded={quick ? true : flipped}
-              onClick={() =>
-                quick ? speakCurrent(item.word.simplified) : flip(!flipped)
-              }
-            >
+            <div className={styles.cardBar}>
               <span className="eyebrow">
                 {quick || flipped
                   ? item.pos
@@ -263,30 +291,67 @@ export function Recall({
                     ? "Bạn nhớ chữ nào?"
                     : "Từ này nghĩa là gì?"}
               </span>
-              <span key={item.id} aria-live="polite" className={styles.content}>
-                {showWord && (
+              {showWord && (
+                <div className={styles.cardTools}>
+                  {!quick && !flipped && (
+                    <button
+                      type="button"
+                      className={styles.hint}
+                      aria-pressed={hint}
+                      onClick={() => setHint(!hint)}
+                    >
+                      {hint ? <EyeOff size={15} /> : <Eye size={15} />}
+                      {hint ? "Ẩn Pinyin" : "Hiện Pinyin"}
+                    </button>
+                  )}
+                  <AudioButton text={item.word.simplified} key={item.id} />
+                  <Save id={item.id} />
+                  <button
+                    type="button"
+                    className={styles.iconBtn}
+                    aria-label="Tùy chỉnh"
+                    aria-expanded={showPrefs}
+                    aria-pressed={showPrefs}
+                    onClick={() => setShowPrefs(!showPrefs)}
+                  >
+                    <SlidersHorizontal size={17} />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              className={styles.wordTrigger}
+              aria-expanded={quick ? true : flipped}
+              onClick={() =>
+                quick ? speakCurrent(item.word.simplified) : flip(!flipped)
+              }
+            >
+              <span className={styles.hanLine} aria-live="polite">
+                {showWord ? (
                   <span className="han" lang="zh">
                     {item.word.simplified}
                   </span>
+                ) : (
+                  <b className={styles.reversePrompt}>{item.meaningVi}</b>
                 )}
-                {showWord && (quick || flipped || hint) && (
+              </span>
+              <span className={styles.pyLine}>
+                {showWord && (quick || flipped || hint) ? (
                   <strong>
                     <TonePinyin pinyin={item.pinyin} colored={toneColors} />
                   </strong>
-                )}
-                {(quick || flipped || reverse) && <b>{item.meaningVi}</b>}
+                ) : null}
               </span>
-              {!quick && !flipped && (
-                <span className={styles.reveal}>
-                  <Eye />
-                  {reverse ? "Hiện chữ" : "Hiện nghĩa"}
-                </span>
-              )}
+              <span className={styles.meaningLine}>
+                {quick || flipped ? <b>{item.meaningVi}</b> : null}
+              </span>
             </button>
 
-            {(quick || flipped) &&
-              (item.example || radicalItems.length > 0) && (
-                <div className={styles.extras}>
+            <div className={styles.contextSlot}>
+              {quick || flipped ? (
+                <div className={styles.revealed} key={item.id + "-ctx"}>
                   {item.example && (
                     <div className={styles.example}>
                       <div className={styles.exampleText}>
@@ -304,10 +369,7 @@ export function Recall({
                         </small>
                         <p>{item.example.translationVi}</p>
                       </div>
-                      <AudioButton
-                        text={item.example.text}
-                        label="Nghe câu ví dụ"
-                      />
+                      <AudioButton text={item.example.text} />
                     </div>
                   )}
                   {radicalItems.length > 0 && (
@@ -333,70 +395,56 @@ export function Recall({
                     </div>
                   )}
                 </div>
+              ) : (
+                <p className={styles.hiddenPrompt}>
+                  Thử đọc thành tiếng trước khi mở đáp án.
+                </p>
               )}
+            </div>
 
-            {showWord && (
-              <div className={styles.tools}>
-                <AudioButton
-                  text={item.word.simplified}
-                  key={item.id}
-                  label="Nghe phát âm"
-                />
-                <Save id={item.id} />
-                {!quick && !flipped && (
-                  <button
-                    className={"textlink " + styles.hint}
-                    aria-pressed={hint}
-                    onClick={() => setHint(!hint)}
-                  >
-                    {hint ? <EyeOff /> : <Eye />}
-                    {hint ? "Ẩn Pinyin" : "Hiện Pinyin"}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className={"textlink " + styles.prefBtn}
-                  aria-expanded={showPrefs}
-                  aria-pressed={showPrefs}
-                  onClick={() => setShowPrefs(!showPrefs)}
-                >
-                  <SlidersHorizontal size={16} />
-                  Tùy chỉnh
-                </button>
-              </div>
-            )}
             {showPrefs && showWord && (
               <div
                 className={styles.prefTray}
                 role="group"
                 aria-label="Tùy chỉnh thẻ học"
               >
+                <div className={styles.prefHead}>
+                  <span>Tùy chỉnh thẻ</span>
+                  <button
+                    type="button"
+                    className={styles.iconBtn}
+                    aria-label="Đóng tùy chỉnh"
+                    onClick={() => setShowPrefs(false)}
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
                 <div className={styles.prefButtons}>
                   <button
                     type="button"
-                    className={"textlink " + styles.prefBtn}
+                    className={styles.prefBtn}
                     aria-pressed={toneColors}
                     onClick={() => setToneColors(!toneColors)}
                   >
-                    <Palette size={16} />
+                    <Palette size={15} />
                     Màu thanh
                   </button>
                   <button
                     type="button"
-                    className={"textlink " + styles.prefBtn}
+                    className={styles.prefBtn}
                     aria-pressed={autoPlay}
                     onClick={() => setAutoPlay(!autoPlay)}
                   >
-                    <Volume2 size={16} />
+                    <Volume2 size={15} />
                     {autoPlay ? "Đang tự đọc" : "Tự đọc"}
                   </button>
                   <button
                     type="button"
-                    className={"textlink " + styles.prefBtn}
+                    className={styles.prefBtn}
                     aria-pressed={spacedRecall}
                     onClick={() => setSpacedRecall(!spacedRecall)}
                   >
-                    <RotateCcw size={16} />
+                    <RotateCcw size={15} />
                     {spacedRecall ? "Nhắc sớm ✓" : "Nhắc sớm"}
                   </button>
                 </div>
@@ -404,39 +452,64 @@ export function Recall({
               </div>
             )}
           </div>
+
           {quick ? (
-            <div className={styles.grades}>
+            <div className={styles.dock} data-cols="quick">
               <button
+                type="button"
                 className="btn outline"
                 disabled={index === 0}
                 onClick={() => setIndex((i) => Math.max(0, i - 1))}
               >
                 Từ trước
               </button>
-              <button className="btn" onClick={() => setIndex((i) => i + 1)}>
+              <button
+                type="button"
+                className={"btn " + styles.jadeAction}
+                onClick={() => setIndex((i) => i + 1)}
+              >
                 {index === round.length - 1 ? "Xong bộ từ" : "Từ tiếp"}{" "}
-                <ChevronRight />
+                <ChevronRight size={18} />
               </button>
             </div>
           ) : flipped ? (
-            <div className={styles.grades}>
-              <button className="btn outline" onClick={() => advance(false)}>
-                <RotateCcw />
+            <div className={styles.dock} data-cols="2">
+              <button
+                type="button"
+                className="btn outline"
+                onClick={() => advance(false)}
+              >
+                <RotateCcw size={17} />
                 Cần ôn
               </button>
-              <button className="btn" onClick={() => advance(true)}>
-                <Check />
+              <button
+                type="button"
+                className={"btn " + styles.jadeAction}
+                onClick={() => advance(true)}
+              >
+                <Check size={17} />
                 Đã nhớ
               </button>
             </div>
           ) : (
-            <p className={styles.instruction}>
-              Thử đọc thành tiếng trước khi lật thẻ.{" "}
-              <span className={styles.keys}>
-                Phím nhanh: Space lật · R nghe lại · ←/→ đánh giá
-              </span>
-            </p>
+            <div className={styles.dock} data-cols="1">
+              <button
+                ref={face}
+                type="button"
+                className="btn"
+                onClick={() => flip(true)}
+              >
+                <Eye size={18} />
+                {reverse ? "Hiện chữ" : "Hiện nghĩa"}
+              </button>
+            </div>
           )}
+
+          <p className={styles.keys}>
+            {quick
+              ? "Phím nhanh: ←/→ chuyển từ · R nghe lại · Chạm chữ để nghe"
+              : "Phím nhanh: Space lật thẻ · R nghe lại · ← Cần ôn · → Đã nhớ"}
+          </p>
         </>
       ) : (
         <div className={styles.summary}>
@@ -455,6 +528,7 @@ export function Recall({
               </div>
               <button
                 ref={repeat}
+                type="button"
                 className="btn"
                 onClick={() => restart(missed)}
               >
@@ -467,6 +541,7 @@ export function Recall({
           )}
           <button
             ref={!missed.length ? repeat : undefined}
+            type="button"
             className="textlink"
             onClick={() => restart(cards)}
           >

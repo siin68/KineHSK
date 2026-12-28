@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import { Pressable, View } from "react-native";
 import { api, HttpError, uid } from "../services/api";
 import { listen } from "../services/audio";
 import { type Sense } from "../types/model";
@@ -103,64 +104,93 @@ export function ReviewScreen() {
           <Head>Còn {data.length} thẻ đến hạn</Head>
           <SwipeCard
             enabled={show && !busy}
+            cardKey={`${card.id}-${card.version}`}
             leftLabel="Quên ↺"
             rightLabel="Nhớ ✓"
             onSwipeLeft={() => rate(card, 1)}
             onSwipeRight={() => rate(card, 3)}
           >
-            <Tap
+            <Pressable
               disabled={show || card.direction === "LISTEN"}
               onPress={() => flip(true)}
+              style={({ pressed }) => ({
+                opacity: pressed && !show ? 0.82 : 1,
+              })}
             >
-              <Card style={{ paddingVertical: 28, gap: 22 }}>
-                {card.direction === "LISTEN" && !show ? (
-                  <B
-                    kind="jade"
-                    title="Nghe mẫu"
-                    icon="volume-2"
-                    on={() => listen(w.word.simplified, settings?.audioRate)}
-                  />
-                ) : (
-                  <T size={card.direction === "RECALL" ? 28 : 48} bold center>
-                    {card.direction === "RECALL"
-                      ? w.meaningVi
-                      : w.word.simplified}
-                  </T>
-                )}
-                {!show ? (
-                  <B title="Xem đáp án" on={() => flip(true)} />
-                ) : (
-                  <>
-                    <Row style={{ justifyContent: "center" }}>
-                      <TonePinyin pinyin={w.pinyin} size={24} center />
-                      <Ear text={w.word.simplified} />
-                    </Row>
-                    <T bold center size={21}>
-                      {card.direction === "READ"
+              <Card
+                style={{
+                  minHeight: 336,
+                  paddingVertical: 20,
+                  gap: 14,
+                  justifyContent: "space-between",
+                }}
+              >
+                <View style={{ minHeight: 74, justifyContent: "center" }}>
+                  {card.direction === "LISTEN" && !show ? (
+                    <B
+                      kind="jade"
+                      title="Nghe mẫu"
+                      icon="volume-2"
+                      on={() => listen(w.word.simplified, settings?.audioRate)}
+                    />
+                  ) : (
+                    <T size={card.direction === "RECALL" ? 26 : 48} bold center>
+                      {card.direction === "RECALL"
                         ? w.meaningVi
-                        : w.word.simplified + " · " + w.meaningVi}
+                        : w.word.simplified}
                     </T>
-                    <RadicalStrip word={w.word.simplified} />
-                    {w.examples[0] && (
+                  )}
+                </View>
+
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    gap: 10,
+                    borderTopWidth: 1,
+                    borderTopColor: p.line,
+                    paddingTop: 12,
+                  }}
+                >
+                  {!show ? (
+                    <Sub center>
+                      Thử nhớ lại rồi chạm thẻ hoặc bấm Xem đáp án bên dưới.
+                    </Sub>
+                  ) : (
+                    <>
                       <Row style={{ justifyContent: "center" }}>
-                        <HighlightedSentence
-                          text={w.examples[0].text}
-                          target={w.word.simplified}
-                          size={16}
-                          center
-                        />
-                        <Ear text={w.examples[0].text} />
+                        <TonePinyin pinyin={w.pinyin} size={22} center />
+                        <Ear text={w.word.simplified} />
                       </Row>
-                    )}
-                    {w.examples[0] && (
-                      <Sub center>{w.examples[0].translationVi}</Sub>
-                    )}
-                  </>
-                )}
+                      <T bold center size={19}>
+                        {card.direction === "READ"
+                          ? w.meaningVi
+                          : w.word.simplified + " · " + w.meaningVi}
+                      </T>
+                      <RadicalStrip word={w.word.simplified} />
+                      {w.examples[0] && (
+                        <Row style={{ justifyContent: "center" }}>
+                          <HighlightedSentence
+                            text={w.examples[0].text}
+                            target={w.word.simplified}
+                            size={15}
+                            center
+                          />
+                          <Ear text={w.examples[0].text} />
+                        </Row>
+                      )}
+                      {w.examples[0] && (
+                        <Sub center>{w.examples[0].translationVi}</Sub>
+                      )}
+                    </>
+                  )}
+                </View>
               </Card>
-            </Tap>
+            </Pressable>
           </SwipeCard>
-          {show && (
+          {!show ? (
+            <B title="Xem đáp án" on={() => flip(true)} />
+          ) : (
             <>
               <Row wrap>
                 {["Quên", "Khó", "Nhớ", "Dễ"].map((x, i) => (
