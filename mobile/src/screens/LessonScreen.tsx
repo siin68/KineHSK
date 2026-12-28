@@ -51,6 +51,14 @@ export function LessonScreen() {
   const [showPrefs, setShowPrefs] = useState(false);
   const [showMoreActions, setShowMoreActions] = useState(false);
   const [retriedKeys, setRetriedKeys] = useState<string[]>([]);
+  const [testHistory, setTestHistory] = useState<
+    {
+      index: number;
+      round: Sense[] | null;
+      missed: Sense[];
+      retriedKeys: string[];
+    }[]
+  >([]);
   const [enrolledMissed, setEnrolledMissed] = useState(false);
   const [subLevel, setSubLevel] = useState<
     "Nghe mù" | "Chỉ chữ" | "+ Pinyin" | "Đầy đủ"
@@ -90,13 +98,24 @@ export function LessonScreen() {
     setRound(null);
     setMissed([]);
     setRetriedKeys([]);
+    setTestHistory([]);
     set(0);
     flip(false);
+    setShowPrefs(false);
     setEnrolledMissed(false);
   }
 
   function advanceTest(known: boolean) {
     if (!w) return;
+    setTestHistory((prev) => [
+      ...prev,
+      {
+        index: i,
+        round: round ? [...round] : null,
+        missed: [...missed],
+        retriedKeys: [...retriedKeys],
+      },
+    ]);
     if (!known) {
       const key = w.id || w.word.simplified;
       setMissed((prev) =>
@@ -113,12 +132,34 @@ export function LessonScreen() {
       }
     }
     flip(false);
+    setShowPrefs(false);
     set((idx) => idx + 1);
+  }
+
+  const canGoBackTest = testHistory.length > 0 || i > 0;
+
+  function goBackTest() {
+    setShowPrefs(false);
+    if (testHistory.length > 0) {
+      const last = testHistory[testHistory.length - 1];
+      setTestHistory((prev) => prev.slice(0, -1));
+      setRound(last.round);
+      setMissed(last.missed);
+      setRetriedKeys(last.retriedKeys);
+      set(last.index);
+      flip(true);
+      return;
+    }
+    if (i > 0) {
+      set(i - 1);
+      flip(true);
+    }
   }
 
   function stepBrowse(delta: number) {
     const nextIdx = i + delta;
     if (nextIdx < 0) return;
+    setShowPrefs(false);
     set(nextIdx);
   }
 
@@ -126,8 +167,10 @@ export function LessonScreen() {
     setRound(items);
     setMissed([]);
     setRetriedKeys([]);
+    setTestHistory([]);
     set(0);
     flip(false);
+    setShowPrefs(false);
     setEnrolledMissed(false);
   }
 
@@ -368,6 +411,7 @@ export function LessonScreen() {
                 <Row>
                   <B
                     title="Trước"
+                    icon="arrow-left"
                     kind="outline"
                     disabled={i === 0}
                     on={() => stepBrowse(-1)}
@@ -415,14 +459,14 @@ export function LessonScreen() {
                       {showWord ? (
                         <Row style={{ gap: 6 }}>
                           <Ear text={w.word.simplified} />
-                          {!flipped && (
+                          {w.id ? (
                             <Bubble
-                              icon={showPinyin ? "eye-off" : "eye"}
-                              kind={showPinyin ? 1 : 3}
-                              label={showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}
-                              on={() => setShowPinyin(!showPinyin)}
+                              icon="heart"
+                              kind={saved.includes(w.id) ? 0 : 3}
+                              label={saved.includes(w.id) ? "Bỏ lưu" : "Lưu từ"}
+                              on={() => favorite(w.id)}
                             />
-                          )}
+                          ) : null}
                           <Bubble
                             icon="sliders"
                             kind={showPrefs ? 1 : 3}
@@ -526,11 +570,21 @@ export function LessonScreen() {
                           <RadicalStrip word={w.word.simplified} />
                         </>
                       ) : (
-                        <Sub center>
-                          {reverse
-                            ? "Thử nhớ chữ Hán rồi chạm thẻ hoặc bấm Hiện chữ"
-                            : "Thử nhớ nghĩa rồi chạm thẻ hoặc bấm Hiện nghĩa"}
-                        </Sub>
+                        <View style={{ alignItems: "center", gap: 10 }}>
+                          <Sub center>
+                            {reverse
+                              ? "Thử nhớ chữ Hán rồi chạm thẻ hoặc bấm Hiện chữ"
+                              : "Thử nhớ nghĩa rồi chạm thẻ hoặc bấm Hiện nghĩa"}
+                          </Sub>
+                          {showWord && (
+                            <B
+                              kind="ghost"
+                              icon={showPinyin ? "eye-off" : "eye"}
+                              title={showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}
+                              on={() => setShowPinyin(!showPinyin)}
+                            />
+                          )}
+                        </View>
                       )}
                     </View>
 
@@ -582,7 +636,15 @@ export function LessonScreen() {
                 </SwipeCard>
 
                 {flipped ? (
-                  <Row>
+                  <Row style={{ gap: 8 }}>
+                    <B
+                      title=""
+                      label="Quay lại từ trước"
+                      icon="arrow-left"
+                      disabled={!canGoBackTest}
+                      kind="outline"
+                      on={goBackTest}
+                    />
                     <B
                       flex={1}
                       title="Cần ôn"
@@ -598,15 +660,13 @@ export function LessonScreen() {
                     />
                   </Row>
                 ) : (
-                  <Row>
+                  <Row style={{ gap: 8 }}>
                     <B
                       title="Trước"
-                      disabled={!i}
+                      icon="arrow-left"
+                      disabled={!canGoBackTest}
                       kind="outline"
-                      on={() => {
-                        flip(false);
-                        set(i - 1);
-                      }}
+                      on={goBackTest}
                     />
                     <B
                       flex={1}
@@ -705,6 +765,18 @@ export function LessonScreen() {
                 on={() => switchStudyMode("test")}
               />
             )}
+            <B
+              kind="outline"
+              icon="arrow-left"
+              title="Quay lại từ vừa xem"
+              on={() => {
+                if (isBrowse) {
+                  set(Math.max(0, deck.length - 1));
+                } else {
+                  goBackTest();
+                }
+              }}
+            />
             <B
               kind="ghost"
               icon="rotate-ccw"

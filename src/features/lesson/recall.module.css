@@ -357,15 +357,24 @@
 .dock {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
   height: 50px;
   margin-top: 12px;
 }
-.dock[data-cols="1"] {
-  grid-template-columns: 1fr;
+.dock[data-cols="back-1"] {
+  grid-template-columns: 50px 1fr;
+}
+.dock[data-cols="back-2"] {
+  grid-template-columns: 50px 1fr 1fr;
 }
 .dock[data-cols="quick"] {
   grid-template-columns: 1fr 1.6fr;
+}
+.backBtn {
+  width: 50px;
+  min-width: 50px;
+  padding: 0 !important;
+  justify-content: center;
 }
 .dock button {
   min-height: 48px;

@@ -217,6 +217,7 @@ export function B({
   kind = "main",
   disabled,
   flex,
+  label,
 }: {
   title: string;
   on: () => void;
@@ -224,6 +225,7 @@ export function B({
   kind?: "main" | "soft" | "jade" | "outline" | "ghost";
   disabled?: boolean;
   flex?: number;
+  label?: string;
 }) {
   const { p } = useApp();
   const color =
@@ -239,19 +241,22 @@ export function B({
       style={{
         justifyContent: "center",
         minHeight: 48,
-        paddingHorizontal: 14,
+        minWidth: title ? undefined : 48,
+        paddingHorizontal: title ? 14 : 0,
         paddingVertical: 10,
-        gap: 9,
+        gap: title ? 9 : 0,
       }}
     >
       {icon && <Icon name={icon} size={18} color={color} />}
-      <T center size={15} color={color} bold style={{ flexShrink: 1 }}>
-        {title}
-      </T>
+      {title ? (
+        <T center size={15} color={color} bold style={{ flexShrink: 1 }}>
+          {title}
+        </T>
+      ) : null}
     </Row>
   );
   return (
-    <Tap disabled={disabled} onPress={on} style={{ flex }}>
+    <Tap disabled={disabled} onPress={on} label={label} style={{ flex }}>
       {kind === "main" ? (
         <LinearGradient
           colors={["#DF4A31", "#B83121"]}

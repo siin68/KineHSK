@@ -9,6 +9,7 @@ import {
 } from "react";
 import Link from "next/link";
 import {
+  ArrowLeft,
   Check,
   ChevronRight,
   Eye,
@@ -34,6 +35,13 @@ import styles from "./recall.module.css";
 
 type Card = Pick<Entry, "id" | "word" | "pinyin" | "meaningVi" | "pos"> & {
   example?: Phrase;
+};
+
+type Snapshot = {
+  index: number;
+  round: Card[];
+  missed: Card[];
+  retriedIds: Set<string>;
 };
 
 export function Recall({
@@ -64,6 +72,7 @@ export function Recall({
   const [spacedRecall, setSpacedRecall] = useState(false);
   const [showPrefs, setShowPrefs] = useState(false);
   const [retriedIds, setRetriedIds] = useState<Set<string>>(() => new Set());
+  const [history, setHistory] = useState<Snapshot[]>([]);
   const face = useRef<HTMLButtonElement>(null);
   const repeat = useRef<HTMLButtonElement>(null);
   const list = mode === "list";
@@ -93,6 +102,15 @@ export function Recall({
   const advance = useCallback(
     (known: boolean) => {
       if (!item) return;
+      setHistory((prev) => [
+        ...prev,
+        {
+          index,
+          round: [...round],
+          missed: [...missed],
+          retriedIds: new Set(retriedIds),
+        },
+      ]);
       if (!known) {
         setMissed((prev) =>
           prev.some((w) => w.id === item.id) ? prev : [...prev, item],
@@ -115,8 +133,28 @@ export function Recall({
         (face.current ?? repeat.current)?.focus({ preventScroll: true }),
       );
     },
-    [item, index, spacedRecall, retriedIds],
+    [item, index, round, missed, spacedRecall, retriedIds],
   );
+
+  const canGoBack = history.length > 0 || index > 0;
+
+  const goBack = useCallback(() => {
+    setShowPrefs(false);
+    if (history.length > 0) {
+      const last = history[history.length - 1];
+      setHistory((prev) => prev.slice(0, -1));
+      setRound(last.round);
+      setMissed(last.missed);
+      setRetriedIds(last.retriedIds);
+      setIndex(last.index);
+      flip(true);
+      return;
+    }
+    if (index > 0) {
+      setIndex((i) => Math.max(0, i - 1));
+      flip(true);
+    }
+  }, [history, index]);
 
   // Desktop Anki-style keyboard shortcuts when studying flashcards.
   useEffect(() => {
@@ -137,6 +175,13 @@ export function Recall({
       if (e.key === "Escape" && showPrefs) {
         e.preventDefault();
         setShowPrefs(false);
+        return;
+      }
+      if (e.key === "z" || e.key === "Z" || e.key === "Backspace") {
+        if (canGoBack && !target?.closest("input, textarea")) {
+          e.preventDefault();
+          goBack();
+        }
         return;
       }
       if (e.key === "r" || e.key === "R") {
@@ -187,6 +232,8 @@ export function Recall({
     flipped,
     showWord,
     showPrefs,
+    canGoBack,
+    goBack,
     advance,
     speakCurrent,
   ]);
@@ -196,6 +243,7 @@ export function Recall({
     setIndex(0);
     setMissed([]);
     setRetriedIds(new Set());
+    setHistory([]);
     flip(false);
     setShowPrefs(false);
     requestAnimationFrame(() => face.current?.focus({ preventScroll: true }));
@@ -463,6 +511,7 @@ export function Recall({
                 disabled={index === 0}
                 onClick={() => setIndex((i) => Math.max(0, i - 1))}
               >
+                <ArrowLeft size={17} />
                 Từ trước
               </button>
               <button
@@ -475,7 +524,17 @@ export function Recall({
               </button>
             </div>
           ) : flipped ? (
-            <div className={styles.dock} data-cols="2">
+            <div className={styles.dock} data-cols="back-2">
+              <button
+                type="button"
+                className={"btn outline " + styles.backBtn}
+                disabled={!canGoBack}
+                aria-label="Quay lại từ trước"
+                title="Quay lại từ trước (Z)"
+                onClick={goBack}
+              >
+                <ArrowLeft size={18} />
+              </button>
               <button
                 type="button"
                 className="btn outline"
@@ -494,7 +553,17 @@ export function Recall({
               </button>
             </div>
           ) : (
-            <div className={styles.dock} data-cols="1">
+            <div className={styles.dock} data-cols="back-1">
+              <button
+                type="button"
+                className={"btn outline " + styles.backBtn}
+                disabled={!canGoBack}
+                aria-label="Quay lại từ trước"
+                title="Quay lại từ trước (Z)"
+                onClick={goBack}
+              >
+                <ArrowLeft size={18} />
+              </button>
               <button
                 ref={face}
                 type="button"
@@ -510,7 +579,7 @@ export function Recall({
           <p className={styles.keys}>
             {quick
               ? "Phím nhanh: ←/→ chuyển từ · R nghe lại · Chạm chữ để nghe"
-              : "Phím nhanh: Space lật thẻ · R nghe lại · ← Cần ôn · → Đã nhớ"}
+              : "Phím nhanh: Space lật thẻ · R nghe · ← Cần ôn · → Đã nhớ · Z quay lại"}
           </p>
         </>
       ) : (
@@ -541,15 +610,23 @@ export function Recall({
           ) : (
             <p>Hãy thử đổi chiều thẻ hoặc vận dụng từ trong phần mẫu câu.</p>
           )}
-          <button
-            ref={!missed.length ? repeat : undefined}
-            type="button"
-            className="textlink"
-            onClick={() => restart(cards)}
-          >
-            <RotateCcw />
-            Học lại cả bộ
-          </button>
+          <div className="row">
+            {canGoBack && (
+              <button type="button" className="btn outline" onClick={goBack}>
+                <ArrowLeft size={16} />
+                Quay lại từ trước
+              </button>
+            )}
+            <button
+              ref={!missed.length ? repeat : undefined}
+              type="button"
+              className="textlink"
+              onClick={() => restart(cards)}
+            >
+              <RotateCcw />
+              Học lại cả bộ
+            </button>
+          </div>
         </div>
       )}
     </section>

@@ -315,8 +315,18 @@ describe("Tối ưu thao tác nút bấm và phím tắt trên màn luyện tậ
       </QueryClientProvider>,
     );
 
-    // Default remains Thẻ lật for backward compatibility
+    // Default remains Thẻ lật for backward compatibility; Back button is disabled on card 1
     expect(screen.getByText("Hiện nghĩa")).toBeDefined();
+    const backBtn = screen.getByRole("button", { name: "Quay lại từ trước" });
+    expect((backBtn as HTMLButtonElement).disabled).toBe(true);
+
+    // Flip word 1, mark Đã nhớ -> moves to word 2, then click Quay lại -> restores word 1 revealed
+    await user.click(screen.getByRole("button", { name: /Hiện nghĩa/ }));
+    await user.click(screen.getByRole("button", { name: /Đã nhớ/ }));
+    expect(screen.getByText("谢谢")).toBeDefined();
+    await user.click(screen.getByRole("button", { name: "Quay lại từ trước" }));
+    expect(screen.getByText("你好")).toBeDefined();
+    expect(screen.getByText("xin chào")).toBeDefined();
 
     // Switching to Xem nhanh immediately shows meaning and 1-tap next button
     await user.click(screen.getByRole("button", { name: "Xem nhanh" }));
