@@ -259,9 +259,21 @@ export function Review({
             ) : card.direction === "LISTEN" ? (
               <AudioButton full text={s.word.simplified} />
             ) : card.direction === "RECALL" ? (
-              <h2>{s.meaningVi}</h2>
+              <button
+                type="button"
+                className="text-inherit"
+                onClick={() => !open && flip(true)}
+              >
+                <h2>{s.meaningVi}</h2>
+              </button>
             ) : (
-              <div className="han">{s.word.simplified}</div>
+              <button
+                type="button"
+                className="han text-inherit"
+                onClick={() => !open && flip(true)}
+              >
+                {s.word.simplified}
+              </button>
             )}
             {open ? (
               <div className="stack items-center review-answer">

@@ -118,20 +118,22 @@
 .cardTools .audio {
   gap: 0;
 }
-.hint {
+.hintLink {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 5px;
-  min-width: 92px;
   min-height: 36px;
-  padding: 0 10px;
-  border-radius: 10px;
+  padding: 0 8px;
+  border-radius: 9px;
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--indigo);
-  background: var(--sky);
+  color: var(--muted-foreground);
+  background: transparent;
   white-space: nowrap;
+}
+.hintLink:hover {
+  background: var(--muted);
+  color: var(--foreground);
 }
 .iconBtn {
   display: inline-grid;
@@ -199,6 +201,51 @@
 .legend {
   padding-top: 6px;
   border-top: 1px solid var(--border);
+}
+
+/* Full-card tap target on unflipped front: exact same vertical slots as flipped state */
+.frontSurface {
+  grid-row: 2 / 4;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 126px minmax(0, 1fr);
+  align-items: stretch;
+  justify-items: stretch;
+  text-align: center;
+  padding: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: pointer;
+}
+.frontSurface:hover {
+  background: color-mix(in srgb, var(--muted) 42%, transparent);
+}
+.frontSurface:focus-visible {
+  outline-offset: 2px;
+}
+.wordBlock {
+  width: 100%;
+  height: 126px;
+  display: grid;
+  grid-template-rows: 62px 28px 30px;
+  gap: 2px;
+  align-items: center;
+  justify-items: center;
+  padding: 2px 4px;
+}
+.tapCue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed color-mix(in srgb, var(--border) 90%, transparent);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
 }
 
 /* Fixed word focus zone: Hanzi never jumps vertically */
@@ -438,9 +485,13 @@
     grid-template-rows: 40px 116px minmax(0, 1fr);
     padding: 10px 12px 12px;
   }
-  .wordTrigger {
+  .wordTrigger,
+  .wordBlock {
     height: 116px;
     grid-template-rows: 54px 26px 28px;
+  }
+  .frontSurface {
+    grid-template-rows: 116px minmax(0, 1fr);
   }
   .hanLine {
     height: 54px;
@@ -453,13 +504,9 @@
     height: 28px;
     font-size: 1.08rem;
   }
-  .hint {
-    min-width: 82px;
-    padding: 0 8px;
+  .hintLink {
+    padding: 0 6px;
     font-size: 0.76rem;
-  }
-  .hint svg {
-    display: none;
   }
   .tabs svg {
     display: none;

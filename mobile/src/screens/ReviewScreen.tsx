@@ -154,7 +154,9 @@ export function ReviewScreen() {
                 >
                   {!show ? (
                     <Sub center>
-                      Thử nhớ lại rồi chạm thẻ hoặc bấm Xem đáp án bên dưới.
+                      {card.direction === "LISTEN"
+                        ? "Nghe xong rồi bấm Xem đáp án bên dưới."
+                        : "Chạm vào thẻ để xem đáp án."}
                     </Sub>
                   ) : (
                     <>
@@ -189,35 +191,32 @@ export function ReviewScreen() {
             </Pressable>
           </SwipeCard>
           {!show ? (
-            <B title="Xem đáp án" on={() => flip(true)} />
+            card.direction === "LISTEN" ? (
+              <B title="Xem đáp án" on={() => flip(true)} />
+            ) : null
           ) : (
-            <>
-              <Row wrap>
-                {["Quên", "Khó", "Nhớ", "Dễ"].map((x, i) => (
-                  <Tap
-                    key={x}
-                    disabled={busy}
-                    style={{ width: "48%" }}
-                    onPress={() => rate(card, i + 1)}
+            <Row wrap>
+              {["Quên", "Khó", "Nhớ", "Dễ"].map((x, i) => (
+                <Tap
+                  key={x}
+                  disabled={busy}
+                  style={{ width: "48%" }}
+                  onPress={() => rate(card, i + 1)}
+                >
+                  <Card
+                    style={{
+                      gap: 1,
+                      backgroundColor: [p.wash, p.sand, p.mint, p.paper][i],
+                    }}
                   >
-                    <Card
-                      style={{
-                        gap: 1,
-                        backgroundColor: [p.wash, p.sand, p.mint, p.paper][i],
-                      }}
-                    >
-                      <T center bold>
-                        {x}
-                      </T>
-                      <Sub center>{interval(card.intervals[i])}</Sub>
-                    </Card>
-                  </Tap>
-                ))}
-              </Row>
-              <Sub center>
-                Vuốt trái (Quên) hoặc vuốt phải (Nhớ) trực tiếp trên thẻ.
-              </Sub>
-            </>
+                    <T center bold>
+                      {x}
+                    </T>
+                    <Sub center>{interval(card.intervals[i])}</Sub>
+                  </Card>
+                </Tap>
+              ))}
+            </Row>
           )}
         </>
       )}

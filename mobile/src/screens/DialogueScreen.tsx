@@ -381,10 +381,6 @@ export function DialogueScreen() {
 
             {replyMode === "speak" ? (
               <>
-                <Sub>
-                  Hãy thử nói câu trên bằng tiếng Trung trước, sau đó bấm đối
-                  chiếu để nghe giọng chuẩn.
-                </Sub>
                 {hintOpen ? (
                   <View
                     style={{
@@ -637,22 +633,30 @@ export function DialogueScreen() {
               <T bold size={20}>
                 {currentSit.task}
               </T>
-              <Sub>
-                Thử tự nói thành tiếng bằng tiếng Trung trước khi mở khung câu
-                gợi ý.
-              </Sub>
 
               {!sitRevealed ? (
-                <B
-                  title="Xem khung câu & câu mẫu"
-                  icon="eye"
-                  on={() => {
+                <Tap
+                  onPress={() => {
                     setSitRevealed(true);
                     if (currentSit.sample) {
                       listen(currentSit.sample.text, settings?.audioRate);
                     }
                   }}
-                />
+                >
+                  <View
+                    style={{
+                      padding: 14,
+                      borderRadius: 14,
+                      backgroundColor: p.bg,
+                      borderColor: p.line,
+                      borderWidth: 1,
+                    }}
+                  >
+                    <T center bold size={14} color={p.jade}>
+                      Chạm để xem khung câu & câu mẫu
+                    </T>
+                  </View>
+                </Tap>
               ) : (
                 <View
                   style={{
@@ -731,7 +735,6 @@ export function DialogueScreen() {
               }}
             />
           </Row>
-          <Sub center>Vuốt ngang trên thẻ để đổi nhanh tình huống.</Sub>
         </>
       ) : (
         <Head>Chưa có tình huống cho nhóm này.</Head>

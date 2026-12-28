@@ -315,13 +315,17 @@ describe("Tối ưu thao tác nút bấm và phím tắt trên màn luyện tậ
       </QueryClientProvider>,
     );
 
-    // Default remains Thẻ lật for backward compatibility; Back button is disabled on card 1
-    expect(screen.getByText("Hiện nghĩa")).toBeDefined();
+    // Default remains Thẻ lật: tapping the card itself reveals meaning (no separate Hiện nghĩa button), Back disabled on card 1
+    const cardReveal = screen.getByRole("button", { name: "Hiện nghĩa" });
+    expect(cardReveal).toBeDefined();
     const backBtn = screen.getByRole("button", { name: "Quay lại từ trước" });
     expect((backBtn as HTMLButtonElement).disabled).toBe(true);
+    // Đã nhớ is immediately available for 1-tap skip of known words
+    expect(screen.getByRole("button", { name: /Đã nhớ/ })).toBeDefined();
 
-    // Flip word 1, mark Đã nhớ -> moves to word 2, then click Quay lại -> restores word 1 revealed
-    await user.click(screen.getByRole("button", { name: /Hiện nghĩa/ }));
+    // Tap the card to reveal meaning, mark Đã nhớ -> moves to word 2, then click Quay lại -> restores word 1 revealed
+    await user.click(cardReveal);
+    expect(screen.getByText("xin chào")).toBeDefined();
     await user.click(screen.getByRole("button", { name: /Đã nhớ/ }));
     expect(screen.getByText("谢谢")).toBeDefined();
     await user.click(screen.getByRole("button", { name: "Quay lại từ trước" }));
@@ -331,7 +335,7 @@ describe("Tối ưu thao tác nút bấm và phím tắt trên màn luyện tậ
     // Switching to Xem nhanh immediately shows meaning and 1-tap next button
     await user.click(screen.getByRole("button", { name: "Xem nhanh" }));
     expect(screen.getByText("xin chào")).toBeDefined();
-    expect(screen.queryByText("Hiện nghĩa")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Hiện nghĩa" })).toBeNull();
     await user.click(screen.getByRole("button", { name: /Từ tiếp/ }));
     expect(screen.getByText("cảm ơn")).toBeDefined();
   });

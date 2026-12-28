@@ -424,14 +424,11 @@ export function LessonScreen() {
                     on={() => stepBrowse(1)}
                   />
                 </Row>
-                <Sub center>
-                  Chạm chữ để nghe · Vuốt ngang để lướt không giật.
-                </Sub>
               </>
             ) : (
               <>
                 <SwipeCard
-                  enabled={flipped}
+                  enabled
                   cardKey={`test-${i}-${w.id || w.word.simplified}`}
                   leftLabel="Cần ôn ↺"
                   rightLabel="Đã nhớ ✓"
@@ -449,13 +446,22 @@ export function LessonScreen() {
                     <Row
                       style={{ justifyContent: "space-between", height: 44 }}
                     >
-                      <T size={12} bold color={p.accent}>
-                        {flipped
-                          ? w.pos || "ĐÁP ÁN"
-                          : reverse
-                            ? "BẠN NHỚ CHỮ NÀO?"
-                            : "TỪ NÀY NGHĨA LÀ GÌ?"}
-                      </T>
+                      {flipped ? (
+                        <T size={12} bold color={p.accent}>
+                          {w.pos || "ĐÁP ÁN"}
+                        </T>
+                      ) : showWord ? (
+                        <B
+                          kind="ghost"
+                          icon={showPinyin ? "eye-off" : "eye"}
+                          title={showPinyin ? "Ẩn Py" : "Hiện Py"}
+                          on={() => setShowPinyin(!showPinyin)}
+                        />
+                      ) : (
+                        <T size={12} bold color={p.accent}>
+                          NHỚ CHỮ HÁN
+                        </T>
+                      )}
                       {showWord ? (
                         <Row style={{ gap: 6 }}>
                           <Ear text={w.word.simplified} />
@@ -479,61 +485,117 @@ export function LessonScreen() {
                       )}
                     </Row>
 
-                    <Pressable
-                      onPress={() => flip(!flipped)}
-                      style={({ pressed }) => ({
-                        height: 122,
-                        justifyContent: "center",
-                        opacity: pressed ? 0.72 : 1,
-                      })}
-                    >
-                      <View style={{ height: 60, justifyContent: "center" }}>
-                        {showWord ? (
-                          <T
-                            center
-                            bold
-                            lines={1}
-                            size={w.word.simplified.length > 4 ? 34 : 48}
+                    {!flipped ? (
+                      <Pressable
+                        onPress={() => flip(true)}
+                        style={({ pressed }) => ({
+                          flex: 1,
+                          justifyContent: "space-between",
+                          opacity: pressed ? 0.76 : 1,
+                        })}
+                      >
+                        <View style={{ height: 122, justifyContent: "center" }}>
+                          <View
+                            style={{ height: 60, justifyContent: "center" }}
                           >
-                            {w.word.simplified}
-                          </T>
-                        ) : (
-                          <T center bold lines={2} size={22}>
-                            {w.meaningVi}
-                          </T>
-                        )}
-                      </View>
-                      <View style={{ height: 28, justifyContent: "center" }}>
-                        {showWord && (flipped || showPinyin) ? (
-                          <TonePinyin
-                            pinyin={w.pinyin}
-                            size={20}
-                            center
-                            colored={toneColors}
-                          />
-                        ) : null}
-                      </View>
-                      <View style={{ height: 30, justifyContent: "center" }}>
-                        {flipped ? (
-                          <T center bold lines={1} size={18}>
-                            {w.meaningVi}
-                          </T>
-                        ) : null}
-                      </View>
-                    </Pressable>
+                            {showWord ? (
+                              <T
+                                center
+                                bold
+                                lines={1}
+                                size={w.word.simplified.length > 4 ? 34 : 48}
+                              >
+                                {w.word.simplified}
+                              </T>
+                            ) : (
+                              <T center bold lines={2} size={22}>
+                                {w.meaningVi}
+                              </T>
+                            )}
+                          </View>
+                          <View
+                            style={{ height: 28, justifyContent: "center" }}
+                          >
+                            {showWord && showPinyin ? (
+                              <TonePinyin
+                                pinyin={w.pinyin}
+                                size={20}
+                                center
+                                colored={toneColors}
+                              />
+                            ) : null}
+                          </View>
+                          <View style={{ height: 30 }} />
+                        </View>
+                        <View
+                          style={{
+                            flex: 1,
+                            justifyContent: "center",
+                            borderTopWidth: 1,
+                            borderTopColor: p.line,
+                            paddingTop: 10,
+                          }}
+                        >
+                          <Sub center>
+                            {reverse
+                              ? "Chạm vào thẻ để hiện chữ Hán"
+                              : "Chạm vào thẻ để xem nghĩa"}
+                          </Sub>
+                        </View>
+                      </Pressable>
+                    ) : (
+                      <>
+                        <Pressable
+                          onPress={() =>
+                            listen(w.word.simplified, settings?.audioRate)
+                          }
+                          style={({ pressed }) => ({
+                            height: 122,
+                            justifyContent: "center",
+                            opacity: pressed ? 0.72 : 1,
+                          })}
+                        >
+                          <View
+                            style={{ height: 60, justifyContent: "center" }}
+                          >
+                            <T
+                              center
+                              bold
+                              lines={1}
+                              size={w.word.simplified.length > 4 ? 34 : 48}
+                            >
+                              {w.word.simplified}
+                            </T>
+                          </View>
+                          <View
+                            style={{ height: 28, justifyContent: "center" }}
+                          >
+                            <TonePinyin
+                              pinyin={w.pinyin}
+                              size={20}
+                              center
+                              colored={toneColors}
+                            />
+                          </View>
+                          <View
+                            style={{ height: 30, justifyContent: "center" }}
+                          >
+                            <T center bold lines={1} size={18}>
+                              {w.meaningVi}
+                            </T>
+                          </View>
+                        </Pressable>
 
-                    <View
-                      style={{
-                        flex: 1,
-                        justifyContent: "center",
-                        gap: 8,
-                        borderTopWidth: 1,
-                        borderTopColor: p.line,
-                        paddingTop: 10,
-                      }}
-                    >
-                      {flipped ? (
-                        <>
+                        <View
+                          style={{
+                            flex: 1,
+                            justifyContent: "center",
+                            gap: 8,
+                            borderTopWidth: 1,
+                            borderTopColor: p.line,
+                            paddingTop: 10,
+                          }}
+                        >
                           {cardExample && (
                             <Pressable
                               onPress={() =>
@@ -568,25 +630,9 @@ export function LessonScreen() {
                             </Pressable>
                           )}
                           <RadicalStrip word={w.word.simplified} />
-                        </>
-                      ) : (
-                        <View style={{ alignItems: "center", gap: 10 }}>
-                          <Sub center>
-                            {reverse
-                              ? "Thử nhớ chữ Hán rồi chạm thẻ hoặc bấm Hiện chữ"
-                              : "Thử nhớ nghĩa rồi chạm thẻ hoặc bấm Hiện nghĩa"}
-                          </Sub>
-                          {showWord && (
-                            <B
-                              kind="ghost"
-                              icon={showPinyin ? "eye-off" : "eye"}
-                              title={showPinyin ? "Ẩn Pinyin" : "Hiện Pinyin"}
-                              on={() => setShowPinyin(!showPinyin)}
-                            />
-                          )}
                         </View>
-                      )}
-                    </View>
+                      </>
+                    )}
 
                     {showPrefs && showWord && (
                       <View
@@ -635,47 +681,29 @@ export function LessonScreen() {
                   </Card>
                 </SwipeCard>
 
-                {flipped ? (
-                  <Row style={{ gap: 8 }}>
-                    <B
-                      title=""
-                      label="Quay lại từ trước"
-                      icon="arrow-left"
-                      disabled={!canGoBackTest}
-                      kind="outline"
-                      on={goBackTest}
-                    />
-                    <B
-                      flex={1}
-                      title="Cần ôn"
-                      icon="rotate-ccw"
-                      kind="outline"
-                      on={() => advanceTest(false)}
-                    />
-                    <B
-                      flex={1}
-                      title="Đã nhớ"
-                      icon="check"
-                      on={() => advanceTest(true)}
-                    />
-                  </Row>
-                ) : (
-                  <Row style={{ gap: 8 }}>
-                    <B
-                      title="Trước"
-                      icon="arrow-left"
-                      disabled={!canGoBackTest}
-                      kind="outline"
-                      on={goBackTest}
-                    />
-                    <B
-                      flex={1}
-                      title={reverse ? "Hiện chữ Hán" : "Hiện nghĩa"}
-                      icon="eye"
-                      on={() => flip(true)}
-                    />
-                  </Row>
-                )}
+                <Row style={{ gap: 8 }}>
+                  <B
+                    title=""
+                    label="Quay lại từ trước"
+                    icon="arrow-left"
+                    disabled={!canGoBackTest}
+                    kind="outline"
+                    on={goBackTest}
+                  />
+                  <B
+                    flex={1}
+                    title="Cần ôn"
+                    icon="rotate-ccw"
+                    kind="outline"
+                    on={() => advanceTest(false)}
+                  />
+                  <B
+                    flex={1}
+                    title="Đã nhớ"
+                    icon="check"
+                    on={() => advanceTest(true)}
+                  />
+                </Row>
               </>
             )}
           </>

@@ -212,14 +212,12 @@ export function Recall({
         flip((f) => !f);
         return;
       }
-      if (flipped) {
-        if (e.key === "1" || e.key === "ArrowLeft") {
-          e.preventDefault();
-          advance(false);
-        } else if (e.key === "2" || e.key === "ArrowRight") {
-          e.preventDefault();
-          advance(true);
-        }
+      if (e.key === "1" || (flipped && e.key === "ArrowLeft")) {
+        e.preventDefault();
+        advance(false);
+      } else if (e.key === "2" || (flipped && e.key === "ArrowRight")) {
+        e.preventDefault();
+        advance(true);
       }
     }
     window.addEventListener("keydown", onKeyDown);
@@ -332,13 +330,21 @@ export function Recall({
 
           <div className={styles.card}>
             <div className={styles.cardBar}>
-              <span className="eyebrow">
-                {quick || flipped
-                  ? item.pos
-                  : reverse
-                    ? "Bạn nhớ chữ nào?"
-                    : "Từ này nghĩa là gì?"}
-              </span>
+              {quick || flipped ? (
+                <span className="eyebrow">{item.pos}</span>
+              ) : showWord ? (
+                <button
+                  type="button"
+                  className={styles.hintLink}
+                  aria-pressed={hint}
+                  onClick={() => setHint(!hint)}
+                >
+                  {hint ? <EyeOff size={15} /> : <Eye size={15} />}
+                  {hint ? "Ẩn Pinyin" : "Hiện Pinyin"}
+                </button>
+              ) : (
+                <span className="eyebrow">Nhớ chữ Hán</span>
+              )}
               {showWord && (
                 <div className={styles.cardTools}>
                   <AudioButton text={item.word.simplified} key={item.id} />
@@ -357,100 +363,113 @@ export function Recall({
               )}
             </div>
 
-            <button
-              type="button"
-              className={styles.wordTrigger}
-              aria-expanded={quick ? true : flipped}
-              onClick={() =>
-                quick ? speakCurrent(item.word.simplified) : flip(!flipped)
-              }
-            >
-              <span className={styles.hanLine} aria-live="polite">
-                {showWord ? (
-                  <span className="han" lang="zh">
-                    {item.word.simplified}
+            {!quick && !flipped ? (
+              <button
+                ref={face}
+                type="button"
+                className={styles.frontSurface}
+                aria-expanded={false}
+                aria-label={reverse ? "Hiện chữ" : "Hiện nghĩa"}
+                onClick={() => flip(true)}
+              >
+                <span className={styles.wordBlock} aria-live="polite">
+                  <span className={styles.hanLine}>
+                    {showWord ? (
+                      <span className="han" lang="zh">
+                        {item.word.simplified}
+                      </span>
+                    ) : (
+                      <b className={styles.reversePrompt}>{item.meaningVi}</b>
+                    )}
                   </span>
-                ) : (
-                  <b className={styles.reversePrompt}>{item.meaningVi}</b>
-                )}
-              </span>
-              <span className={styles.pyLine}>
-                {showWord && (quick || flipped || hint) ? (
-                  <strong>
-                    <TonePinyin pinyin={item.pinyin} colored={toneColors} />
-                  </strong>
-                ) : null}
-              </span>
-              <span className={styles.meaningLine}>
-                {quick || flipped ? <b>{item.meaningVi}</b> : null}
-              </span>
-            </button>
+                  <span className={styles.pyLine}>
+                    {showWord && hint ? (
+                      <strong>
+                        <TonePinyin pinyin={item.pinyin} colored={toneColors} />
+                      </strong>
+                    ) : null}
+                  </span>
+                  <span className={styles.meaningLine} />
+                </span>
+                <span className={styles.tapCue}>
+                  <Eye size={15} />
+                  {reverse
+                    ? "Chạm vào thẻ để hiện chữ Hán"
+                    : "Chạm vào thẻ để xem nghĩa"}
+                </span>
+              </button>
+            ) : (
+              <>
+                <button
+                  ref={face}
+                  type="button"
+                  className={styles.wordTrigger}
+                  aria-label={"Nghe phát âm " + item.word.simplified}
+                  onClick={() => speakCurrent(item.word.simplified)}
+                >
+                  <span className={styles.hanLine} aria-live="polite">
+                    <span className="han" lang="zh">
+                      {item.word.simplified}
+                    </span>
+                  </span>
+                  <span className={styles.pyLine}>
+                    <strong>
+                      <TonePinyin pinyin={item.pinyin} colored={toneColors} />
+                    </strong>
+                  </span>
+                  <span className={styles.meaningLine}>
+                    <b>{item.meaningVi}</b>
+                  </span>
+                </button>
 
-            <div className={styles.contextSlot}>
-              {quick || flipped ? (
-                <div className={styles.revealed} key={item.id + "-ctx"}>
-                  {item.example && (
-                    <div className={styles.example}>
-                      <div className={styles.exampleText}>
-                        <div className={styles.exampleZh} lang="zh-Hans">
-                          <HighlightedSentence
-                            text={item.example.text}
-                            target={item.word.simplified}
-                          />
+                <div className={styles.contextSlot}>
+                  <div className={styles.revealed} key={item.id + "-ctx"}>
+                    {item.example && (
+                      <div className={styles.example}>
+                        <div className={styles.exampleText}>
+                          <div className={styles.exampleZh} lang="zh-Hans">
+                            <HighlightedSentence
+                              text={item.example.text}
+                              target={item.word.simplified}
+                            />
+                          </div>
+                          <small>
+                            <TonePinyin
+                              pinyin={item.example.pinyin}
+                              colored={toneColors}
+                            />
+                          </small>
+                          <p>{item.example.translationVi}</p>
                         </div>
-                        <small>
-                          <TonePinyin
-                            pinyin={item.example.pinyin}
-                            colored={toneColors}
-                          />
-                        </small>
-                        <p>{item.example.translationVi}</p>
+                        <AudioButton text={item.example.text} />
                       </div>
-                      <AudioButton text={item.example.text} />
-                    </div>
-                  )}
-                  {radicalItems.length > 0 && (
-                    <div
-                      className={styles.radicals}
-                      aria-label="Cấu tạo bộ thủ"
-                    >
-                      {radicalItems.map((r) => (
-                        <Link
-                          key={r.char}
-                          href={"/hanzi/" + encodeURIComponent(r.char)}
-                          className={styles.radicalChip}
-                        >
-                          <span lang="zh-Hans" className={styles.radicalChar}>
-                            {r.char}
-                          </span>
-                          <span>
-                            bộ <b lang="zh-Hans">{r.radical}</b>
-                            {r.meaningVi ? ` (${r.meaningVi})` : ""}
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                    )}
+                    {radicalItems.length > 0 && (
+                      <div
+                        className={styles.radicals}
+                        aria-label="Cấu tạo bộ thủ"
+                      >
+                        {radicalItems.map((r) => (
+                          <Link
+                            key={r.char}
+                            href={"/hanzi/" + encodeURIComponent(r.char)}
+                            className={styles.radicalChip}
+                          >
+                            <span lang="zh-Hans" className={styles.radicalChar}>
+                              {r.char}
+                            </span>
+                            <span>
+                              bộ <b lang="zh-Hans">{r.radical}</b>
+                              {r.meaningVi ? ` (${r.meaningVi})` : ""}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              ) : (
-                <div className={styles.hiddenBox}>
-                  <p className={styles.hiddenPrompt}>
-                    Thử đọc thành tiếng trước khi mở đáp án.
-                  </p>
-                  {showWord && (
-                    <button
-                      type="button"
-                      className={styles.hint}
-                      aria-pressed={hint}
-                      onClick={() => setHint(!hint)}
-                    >
-                      {hint ? <EyeOff size={15} /> : <Eye size={15} />}
-                      {hint ? "Ẩn Pinyin" : "Hiện Pinyin"}
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
+              </>
+            )}
 
             {showPrefs && showWord && (
               <div
@@ -523,7 +542,7 @@ export function Recall({
                 <ChevronRight size={18} />
               </button>
             </div>
-          ) : flipped ? (
+          ) : (
             <div className={styles.dock} data-cols="back-2">
               <button
                 type="button"
@@ -552,34 +571,12 @@ export function Recall({
                 Đã nhớ
               </button>
             </div>
-          ) : (
-            <div className={styles.dock} data-cols="back-1">
-              <button
-                type="button"
-                className={"btn outline " + styles.backBtn}
-                disabled={!canGoBack}
-                aria-label="Quay lại từ trước"
-                title="Quay lại từ trước (Z)"
-                onClick={goBack}
-              >
-                <ArrowLeft size={18} />
-              </button>
-              <button
-                ref={face}
-                type="button"
-                className="btn"
-                onClick={() => flip(true)}
-              >
-                <Eye size={18} />
-                {reverse ? "Hiện chữ" : "Hiện nghĩa"}
-              </button>
-            </div>
           )}
 
           <p className={styles.keys}>
             {quick
-              ? "Phím nhanh: ←/→ chuyển từ · R nghe lại · Chạm chữ để nghe"
-              : "Phím nhanh: Space lật thẻ · R nghe · ← Cần ôn · → Đã nhớ · Z quay lại"}
+              ? "←/→ chuyển từ · R nghe · Chạm chữ để nghe"
+              : "Space lật · R nghe · 1/← Cần ôn · 2/→ Đã nhớ · Z quay lại"}
           </p>
         </>
       ) : (
