@@ -15,6 +15,7 @@ import {
 import {
   B,
   Bar,
+  Bubble,
   Card,
   Chips,
   Ear,
@@ -192,12 +193,14 @@ export function LessonScreen() {
               <>
                 <SwipeCard
                   enabled
+                  leftTone="neutral"
+                  allowRight={i > 0}
                   leftLabel="Từ tiếp →"
-                  rightLabel={i > 0 ? "← Từ trước" : "Từ tiếp →"}
+                  rightLabel="← Từ trước"
                   onSwipeLeft={() => stepBrowse(1)}
-                  onSwipeRight={() => stepBrowse(i > 0 ? -1 : 1)}
+                  onSwipeRight={() => stepBrowse(-1)}
                 >
-                  <Card style={{ padding: 20, gap: 14 }}>
+                  <Card style={{ padding: 18, gap: 12 }}>
                     <Row style={{ justifyContent: "space-between" }}>
                       <T size={12} bold color={p.accent}>
                         {w.pos || "TỪ MỚI"}
@@ -205,13 +208,19 @@ export function LessonScreen() {
                       <Row style={{ gap: 6 }}>
                         <Ear text={w.word.simplified} />
                         {w.id ? (
-                          <B
+                          <Bubble
                             icon="heart"
-                            kind={saved.includes(w.id) ? "soft" : "ghost"}
-                            title={saved.includes(w.id) ? "Đã lưu" : "Lưu"}
+                            kind={saved.includes(w.id) ? 0 : 3}
+                            label={saved.includes(w.id) ? "Bỏ lưu" : "Lưu từ"}
                             on={() => favorite(w.id)}
                           />
                         ) : null}
+                        <Bubble
+                          icon="sliders"
+                          kind={showPrefs ? 1 : 3}
+                          label="Tùy chỉnh thẻ"
+                          on={() => setShowPrefs(!showPrefs)}
+                        />
                       </Row>
                     </Row>
 
@@ -220,21 +229,21 @@ export function LessonScreen() {
                         listen(w.word.simplified, settings?.audioRate)
                       }
                     >
-                      <View style={{ gap: 6, paddingVertical: 4 }}>
+                      <View style={{ gap: 5, paddingVertical: 2 }}>
                         <T
                           center
                           bold
-                          size={w.word.simplified.length > 4 ? 38 : 54}
+                          size={w.word.simplified.length > 4 ? 36 : 50}
                         >
                           {w.word.simplified}
                         </T>
                         <TonePinyin
                           pinyin={w.pinyin}
-                          size={22}
+                          size={21}
                           center
                           colored={toneColors}
                         />
-                        <T center bold size={20}>
+                        <T center bold size={19}>
                           {w.meaningVi}
                         </T>
                       </View>
@@ -251,17 +260,17 @@ export function LessonScreen() {
                         <View
                           style={{
                             backgroundColor: p.bg,
-                            padding: 13,
+                            padding: 12,
                             borderRadius: 16,
-                            gap: 6,
+                            gap: 5,
                           }}
                         >
                           <Row style={{ justifyContent: "space-between" }}>
-                            <View style={{ flex: 1, gap: 4 }}>
+                            <View style={{ flex: 1, gap: 3 }}>
                               <HighlightedSentence
                                 text={cardExample.text}
                                 target={w.word.simplified}
-                                size={18}
+                                size={17}
                               />
                               <TonePinyin
                                 pinyin={cardExample.pinyin}
@@ -279,21 +288,6 @@ export function LessonScreen() {
                       </Tap>
                     )}
 
-                    <Row style={{ justifyContent: "space-between" }}>
-                      <B
-                        kind={autoPlay ? "jade" : "ghost"}
-                        icon="volume-2"
-                        title={autoPlay ? "Tự đọc ✓" : "Tắt tự đọc"}
-                        on={() => setAutoPlay(!autoPlay)}
-                      />
-                      <B
-                        kind={showPrefs ? "jade" : "ghost"}
-                        icon="sliders"
-                        title="Màu thanh"
-                        on={() => setShowPrefs(!showPrefs)}
-                      />
-                    </Row>
-
                     {showPrefs && (
                       <View
                         style={{
@@ -305,15 +299,19 @@ export function LessonScreen() {
                           borderWidth: 1,
                         }}
                       >
-                        <B
-                          kind={toneColors ? "jade" : "outline"}
-                          title={
-                            toneColors
-                              ? "Đang bật màu 4 thanh"
-                              : "Bật màu 4 thanh"
-                          }
-                          on={() => setToneColors(!toneColors)}
-                        />
+                        <Row wrap style={{ justifyContent: "center" }}>
+                          <B
+                            kind={autoPlay ? "jade" : "outline"}
+                            icon="volume-2"
+                            title={autoPlay ? "Tự đọc ✓" : "Tắt tự đọc"}
+                            on={() => setAutoPlay(!autoPlay)}
+                          />
+                          <B
+                            kind={toneColors ? "jade" : "outline"}
+                            title={toneColors ? "Màu 4 thanh ✓" : "Màu 4 thanh"}
+                            on={() => setToneColors(!toneColors)}
+                          />
+                        </Row>
                         {toneColors && <ToneLegend />}
                       </View>
                     )}

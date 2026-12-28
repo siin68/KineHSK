@@ -3,12 +3,20 @@
   gap: 14px;
 }
 
+.topBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .modeTabs {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 4px;
-  border-radius: 14px;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 13px;
   border: 1px solid var(--border);
   background: var(--muted);
   width: fit-content;
@@ -18,15 +26,16 @@
 .modeTab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 7px 14px;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 12px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--muted-foreground);
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -41,8 +50,47 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
+}
+
+.pillGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pill:hover {
+  border-color: var(--primary);
+  color: var(--foreground);
+}
+
+.pill[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.pill[data-tone="jade"][aria-pressed="true"] {
+  background: var(--mint);
+  border-color: var(--jade);
+  color: var(--jade);
 }
 
 .chatBox {
@@ -101,11 +149,12 @@
 }
 
 .speaker {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--muted-foreground);
+  white-space: nowrap;
 }
 
 .bubble[data-side="mine"] .speaker {
@@ -289,14 +338,32 @@
   border-top: 1px solid var(--border);
 }
 
+.sitNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sitNav button {
+  white-space: nowrap;
+}
+
 .keys {
   font-size: 0.84rem;
   color: var(--muted-foreground);
 }
 
 @media (max-width: 640px) {
+  .chatBox {
+    padding: 13px;
+  }
   .bubble {
     max-width: 96%;
+  }
+  .sitNav button {
+    padding-inline: 11px;
+    font-size: 0.88rem;
   }
   .keys {
     display: none;

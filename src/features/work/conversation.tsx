@@ -297,65 +297,106 @@ export function Conversation({
 
   return (
     <div className={styles.wrap}>
-      <div
-        className={styles.modeTabs}
-        role="group"
-        aria-label="Chọn chế độ luyện giao tiếp"
-      >
-        <button
-          type="button"
-          className={styles.modeTab}
-          aria-pressed={mode === "chat"}
-          onClick={() => setMode("chat")}
+      <div className={styles.topBar}>
+        <div
+          className={styles.modeTabs}
+          role="group"
+          aria-label="Chọn chế độ luyện giao tiếp"
         >
-          <MessageCircle size={17} />
-          Đóng vai chat
-        </button>
-        <button
-          type="button"
-          className={styles.modeTab}
-          aria-pressed={mode === "situations"}
-          onClick={() => setMode("situations")}
-        >
-          <Sparkles size={17} />
-          {situations.length} tình huống
-        </button>
+          <button
+            type="button"
+            className={styles.modeTab}
+            aria-pressed={mode === "chat"}
+            onClick={() => setMode("chat")}
+          >
+            <MessageCircle size={16} />
+            Đóng vai chat
+          </button>
+          <button
+            type="button"
+            className={styles.modeTab}
+            aria-pressed={mode === "situations"}
+            onClick={() => setMode("situations")}
+          >
+            <Sparkles size={16} />
+            {situations.length} tình huống
+          </button>
+        </div>
+
+        {mode === "chat" && (
+          <div
+            className={styles.pillGroup}
+            role="group"
+            aria-label="Hiển thị phụ đề"
+          >
+            <button
+              type="button"
+              className={styles.pill}
+              data-tone="jade"
+              aria-pressed={showPinyin}
+              onClick={() => setShowPinyin((v) => !v)}
+            >
+              Pinyin
+            </button>
+            <button
+              type="button"
+              className={styles.pill}
+              data-tone="jade"
+              aria-pressed={showVi}
+              onClick={() => setShowVi((v) => !v)}
+            >
+              Dịch
+            </button>
+          </div>
+        )}
       </div>
 
       {mode === "chat" ? (
         <>
           <div className={styles.controls}>
-            <div className="rail" role="group" aria-label="Tùy chọn hội thoại">
+            <div
+              className={styles.pillGroup}
+              role="group"
+              aria-label="Chọn vai"
+            >
               <button
                 type="button"
-                className={myRole === 1 ? "active" : ""}
+                className={styles.pill}
                 aria-pressed={myRole === 1}
                 onClick={() => resetChat(1)}
               >
-                Vai B (Đáp lời)
+                Vai B (Đáp)
               </button>
               <button
                 type="button"
-                className={myRole === 0 ? "active" : ""}
+                className={styles.pill}
                 aria-pressed={myRole === 0}
                 onClick={() => resetChat(0)}
               >
-                Vai A (Mở lời)
+                Vai A (Mở)
               </button>
+            </div>
+            <div
+              className={styles.pillGroup}
+              role="group"
+              aria-label="Cách trả lời"
+            >
               <button
                 type="button"
-                className={replyMode === "speak" ? "active" : ""}
+                className={styles.pill}
+                data-tone="jade"
                 aria-pressed={replyMode === "speak"}
                 onClick={() => {
                   setReplyMode("speak");
                   setWrongText(null);
                 }}
               >
-                <Mic size={15} /> Tự nói
+                <Mic size={14} /> Tự nói
               </button>
               <button
                 type="button"
-                className={replyMode === "pick" ? "active" : ""}
+                className={styles.pill}
+                data-tone="jade"
                 aria-pressed={replyMode === "pick"}
                 onClick={() => {
                   setReplyMode("pick");
@@ -363,24 +404,6 @@ export function Conversation({
                 }}
               >
                 Chọn câu đáp
-              </button>
-            </div>
-            <div className="rail" role="group" aria-label="Hiển thị phụ đề">
-              <button
-                type="button"
-                className={showPinyin ? "active" : ""}
-                aria-pressed={showPinyin}
-                onClick={() => setShowPinyin((v) => !v)}
-              >
-                Pinyin
-              </button>
-              <button
-                type="button"
-                className={showVi ? "active" : ""}
-                aria-pressed={showVi}
-                onClick={() => setShowVi((v) => !v)}
-              >
-                Dịch
               </button>
             </div>
           </div>
@@ -394,14 +417,13 @@ export function Conversation({
                 </strong>
                 <small className="block">
                   {myRole === 1
-                    ? "Bạn thoại mở lời trước — bạn nghe và phản hồi."
+                    ? "Bạn thoại mở lời trước — bạn nghe và đáp lại."
                     : "Bạn chủ động mở lời trước — bạn thoại sẽ đáp lại."}
                 </small>
               </div>
               <AudioButton
-                full
                 text={lines.map((l) => l.text).join(" ")}
-                label="Nghe toàn bài"
+                label="Nghe cả bài"
               />
             </div>
 
@@ -430,13 +452,10 @@ export function Conversation({
                       <div className={styles.bubbleTop}>
                         <span className={styles.speaker}>
                           {mine
-                            ? `Bạn (Vai ${myRole ? "B" : "A"})`
-                            : `Bạn thoại (Vai ${myRole ? "A" : "B"})`}
+                            ? `Bạn · Vai ${myRole ? "B" : "A"}`
+                            : `Bạn thoại · Vai ${myRole ? "A" : "B"}`}
                         </span>
-                        <AudioButton
-                          text={line.text}
-                          label={`Nghe lại câu ${i + 1}`}
-                        />
+                        <AudioButton text={line.text} />
                       </div>
                       <div className={styles.zh} lang="zh-Hans">
                         {line.text}
@@ -556,10 +575,7 @@ export function Conversation({
                               <TonePinyin pinyin={activeLine.pinyin} />
                             </div>
                           </div>
-                          <AudioButton
-                            text={activeLine.text}
-                            label="Nghe câu mẫu"
-                          />
+                          <AudioButton text={activeLine.text} />
                         </div>
                       </div>
                     )}
@@ -583,14 +599,16 @@ export function Conversation({
                         {hintOpen ? <EyeOff size={16} /> : <Eye size={16} />}
                         {hintOpen ? "Ẩn gợi ý" : "Xem gợi ý"}
                       </button>
-                      <button
-                        type="button"
-                        className="textlink"
-                        onClick={() => speak(activeLine.text)}
-                      >
-                        <Volume2 size={16} />
-                        Nghe mẫu
-                      </button>
+                      {!hintOpen && (
+                        <button
+                          type="button"
+                          className="textlink"
+                          onClick={() => speak(activeLine.text)}
+                        >
+                          <Volume2 size={16} />
+                          Nghe mẫu
+                        </button>
+                      )}
                     </div>
 
                     <details className={styles.recorderDetails}>
@@ -767,10 +785,7 @@ export function Conversation({
                           {currentSit.sample.translationVi}
                         </p>
                       </div>
-                      <AudioButton
-                        text={currentSit.sample.text}
-                        label="Nghe câu mẫu"
-                      />
+                      <AudioButton text={currentSit.sample.text} />
                     </div>
                   )}
                 </div>
@@ -787,7 +802,7 @@ export function Conversation({
                 </div>
               </details>
 
-              <div className="between">
+              <div className={styles.sitNav}>
                 <button
                   type="button"
                   className="btn outline"
@@ -806,6 +821,7 @@ export function Conversation({
                 <button
                   type="button"
                   className="textlink"
+                  aria-label="Chuyển sang tình huống ngẫu nhiên"
                   onClick={() => {
                     const next = (safeSitIndex + 7) % filteredSituations.length;
                     setSitIndex(next);
@@ -813,7 +829,7 @@ export function Conversation({
                   }}
                 >
                   <Shuffle size={15} />
-                  Đổi tình huống
+                  Ngẫu nhiên
                 </button>
                 <button
                   type="button"

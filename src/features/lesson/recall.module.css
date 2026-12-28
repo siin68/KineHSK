@@ -341,7 +341,22 @@
 }
 @container (max-width:435px) {
   .card {
-    min-height: 306px;
+    min-height: 272px;
+    padding-bottom: 14px;
+  }
+  .face {
+    padding: 18px 12px 14px;
+    gap: 10px;
+  }
+  .extras {
+    margin: 0 12px 10px;
+    gap: 8px;
+  }
+  .example {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 10px 12px;
   }
   .tabs svg {
     display: none;
@@ -352,6 +367,9 @@
   }
   .deck h2 {
     font-size: 1.05rem;
+  }
+  .grades {
+    margin-top: 14px;
   }
   .grades button {
     padding-inline: 8px;

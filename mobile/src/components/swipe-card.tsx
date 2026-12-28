@@ -5,6 +5,8 @@ import { T } from "./ui";
 
 export function SwipeCard({
   enabled,
+  allowRight = true,
+  leftTone = "warn",
   leftLabel = "Cần ôn ↺",
   rightLabel = "Đã nhớ ✓",
   onSwipeLeft,
@@ -12,6 +14,8 @@ export function SwipeCard({
   children,
 }: {
   enabled: boolean;
+  allowRight?: boolean;
+  leftTone?: "warn" | "neutral";
   leftLabel?: string;
   rightLabel?: string;
   onSwipeLeft: () => void;
@@ -21,27 +25,35 @@ export function SwipeCard({
   const { p } = useApp();
   const dx = useRef(new Animated.Value(0)).current;
   const enabledRef = useRef(enabled);
+  const allowRightRef = useRef(allowRight);
   const leftRef = useRef(onSwipeLeft);
   const rightRef = useRef(onSwipeRight);
 
   useEffect(() => {
     enabledRef.current = enabled;
+    allowRightRef.current = allowRight;
     leftRef.current = onSwipeLeft;
     rightRef.current = onSwipeRight;
     if (!enabled) dx.setValue(0);
-  }, [enabled, onSwipeLeft, onSwipeRight, dx]);
+  }, [enabled, allowRight, onSwipeLeft, onSwipeRight, dx]);
 
   const responder = useRef(
     PanResponder.create({
       onMoveShouldSetPanResponder: (_, g) =>
         enabledRef.current &&
         Math.abs(g.dx) > 14 &&
-        Math.abs(g.dx) > Math.abs(g.dy) * 1.4,
+        Math.abs(g.dx) > Math.abs(g.dy) * 1.4 &&
+        (g.dx < 0 || allowRightRef.current),
       onPanResponderMove: (_, g) => {
-        dx.setValue(g.dx);
+        if (g.dx > 0 && !allowRightRef.current) {
+          dx.setValue(Math.min(24, g.dx * 0.2));
+        } else {
+          dx.setValue(g.dx);
+        }
       },
       onPanResponderRelease: (_, g) => {
-        const hitRight = g.dx > 85 || (g.vx > 0.65 && g.dx > 40);
+        const hitRight =
+          allowRightRef.current && (g.dx > 85 || (g.vx > 0.65 && g.dx > 40));
         const hitLeft = g.dx < -85 || (g.vx < -0.65 && g.dx < -40);
         if (hitRight || hitLeft) {
           Animated.timing(dx, {
@@ -88,6 +100,10 @@ export function SwipeCard({
     extrapolate: "clamp",
   });
 
+  const leftBg = leftTone === "neutral" ? p.mint : p.wash;
+  const leftBorder = leftTone === "neutral" ? p.jade : p.accent;
+  const leftText = leftTone === "neutral" ? p.jade : p.accent;
+
   return (
     <Animated.View
       {...responder.panHandlers}
@@ -108,7 +124,7 @@ export function SwipeCard({
         >
           <Animated.View
             style={{
-              opacity: rightOpacity,
+              opacity: allowRight ? rightOpacity : 0,
               paddingHorizontal: 12,
               paddingVertical: 6,
               borderRadius: 12,
@@ -127,12 +143,12 @@ export function SwipeCard({
               paddingHorizontal: 12,
               paddingVertical: 6,
               borderRadius: 12,
-              backgroundColor: p.wash,
-              borderColor: p.accent,
+              backgroundColor: leftBg,
+              borderColor: leftBorder,
               borderWidth: 1.5,
             }}
           >
-            <T bold size={13} color={p.accent}>
+            <T bold size={13} color={leftText}>
               {leftLabel}
             </T>
           </Animated.View>

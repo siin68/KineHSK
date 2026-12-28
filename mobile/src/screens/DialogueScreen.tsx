@@ -1,6 +1,6 @@
 import speakingData from "../../generated/speaking.json";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { View } from "react-native";
+import { type ScrollView, View } from "react-native";
 import Icon from "@expo/vector-icons/Feather";
 import {
   DIALOGUE_TRACKS,
@@ -99,6 +99,9 @@ export function DialogueScreen() {
   const [hintOpen, setHintOpen] = useState(false);
   const [wrongPick, setWrongPick] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollRef = useRef<ScrollView | null>(null);
+  const initialPlayedRef = useRef(false);
 
   // Situational reflex state
   const [sitIndex, setSitIndex] = useState(0);
@@ -122,6 +125,10 @@ export function DialogueScreen() {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+    if (fallbackRef.current) {
+      clearTimeout(fallbackRef.current);
+      fallbackRef.current = null;
+    }
   };
 
   useEffect(() => {
@@ -130,6 +137,24 @@ export function DialogueScreen() {
       silence();
     };
   }, []);
+
+  // Auto-play partner's opening line when jumping straight from a lesson into DialogueScreen.
+  useEffect(() => {
+    if (initialPlayedRef.current) return;
+    if (initialScenario?.lines[0] && myRole === 1) {
+      initialPlayedRef.current = true;
+      listen(initialScenario.lines[0].text, settings?.audioRate);
+    }
+  }, [initialScenario, myRole, settings?.audioRate]);
+
+  // Smoothly keep latest chat bubble / completion card in view.
+  useEffect(() => {
+    if (mode !== "chat" || !activeSlug || shown <= 1) return;
+    const t = setTimeout(() => {
+      scrollRef.current?.scrollToEnd({ animated: true });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [mode, activeSlug, shown]);
 
   function startScenario(slug: string, role: 0 | 1 = 1) {
     clearTimer();
@@ -150,21 +175,38 @@ export function DialogueScreen() {
 
   function advanceAfterMyReply(currentLineIdx: number) {
     if (!scenario) return;
+    clearTimer();
     const afterMine = currentLineIdx + 1;
+    const myLine = scenario.lines[currentLineIdx];
     setShown(afterMine);
     setHintOpen(false);
     setWrongPick(null);
-    listen(scenario.lines[currentLineIdx].text, settings?.audioRate);
 
-    // If partner has the next line, reveal and speak it cleanly after a brief beat.
-    if (afterMine < scenario.lines.length && afterMine % 2 !== myRole) {
+    const hasPartnerNext =
+      afterMine < scenario.lines.length && afterMine % 2 !== myRole;
+    if (!hasPartnerNext) {
+      listen(myLine.text, settings?.audioRate);
+      return;
+    }
+
+    let partnerTriggered = false;
+    const triggerPartner = () => {
+      if (partnerTriggered) return;
+      partnerTriggered = true;
       clearTimer();
       timerRef.current = setTimeout(() => {
         timerRef.current = null;
         setShown(afterMine + 1);
         listen(scenario.lines[afterMine].text, settings?.audioRate);
-      }, 1300);
-    }
+      }, 320);
+    };
+
+    // Wait for learner's line to finish cleanly before partner responds (with safe fallback timeout).
+    listen(myLine.text, settings?.audioRate, triggerPartner);
+    fallbackRef.current = setTimeout(
+      triggerPartner,
+      Math.max(1800, myLine.text.length * 380),
+    );
   }
 
   const trackLabels = DIALOGUE_TRACKS.map(([, label]) => label);
@@ -205,7 +247,7 @@ export function DialogueScreen() {
         : null;
 
     return (
-      <Page>
+      <Page scrollRef={scrollRef}>
         <Row style={{ justifyContent: "space-between" }}>
           <View style={{ flex: 1 }}>
             <T size={12} bold color={p.jade}>
@@ -228,14 +270,16 @@ export function DialogueScreen() {
 
         <Bar value={shown / Math.max(1, scenario.lines.length)} />
 
-        <Row wrap style={{ gap: 6 }}>
+        <Row style={{ gap: 8 }}>
           <B
+            flex={1}
             kind="outline"
             icon="refresh-cw"
-            title={myRole === 1 ? "Bạn: Vai B" : "Bạn: Vai A"}
+            title={myRole === 1 ? "Vai B (Đáp)" : "Vai A (Mở)"}
             on={() => startScenario(scenario.slug, myRole === 1 ? 0 : 1)}
           />
           <B
+            flex={1}
             kind={replyMode === "pick" ? "jade" : "outline"}
             icon={replyMode === "pick" ? "message-square" : "mic"}
             title={replyMode === "pick" ? "Chọn đáp án" : "Tự nói"}
@@ -244,16 +288,36 @@ export function DialogueScreen() {
               setWrongPick(null);
             }}
           />
-          <B
-            kind={showPinyin ? "jade" : "ghost"}
-            title="Pinyin"
-            on={() => setShowPinyin(!showPinyin)}
-          />
-          <B
-            kind={showVi ? "jade" : "ghost"}
-            title="Dịch"
-            on={() => setShowVi(!showVi)}
-          />
+        </Row>
+
+        <Row style={{ justifyContent: "space-between", gap: 8 }}>
+          <Row style={{ gap: 6 }}>
+            {[
+              ["Pinyin", showPinyin, () => setShowPinyin(!showPinyin)],
+              ["Dịch", showVi, () => setShowVi(!showVi)],
+            ].map(([label, active, toggle]) => (
+              <Tap key={label as string} onPress={toggle as () => void}>
+                <View
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    borderRadius: 999,
+                    backgroundColor: active ? p.mint : p.paper,
+                    borderColor: active ? p.jade : p.line,
+                    borderWidth: 1,
+                  }}
+                >
+                  <T size={12} bold color={active ? p.jade : p.muted}>
+                    {label as string}
+                  </T>
+                </View>
+              </Tap>
+            ))}
+          </Row>
+          <Sub>
+            {Math.min(shown, scenario.lines.length)}/{scenario.lines.length}{" "}
+            lượt
+          </Sub>
         </Row>
 
         {/* Chat history bubbles */}
@@ -546,6 +610,7 @@ export function DialogueScreen() {
 
           <SwipeCard
             enabled
+            leftTone="neutral"
             leftLabel="Tình huống tiếp →"
             rightLabel="← Trước"
             onSwipeLeft={() => {

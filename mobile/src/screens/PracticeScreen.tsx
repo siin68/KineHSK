@@ -175,8 +175,8 @@ export function PracticeScreen() {
         <Tile
           icon="mic"
           kind={1}
-          title="Chấm phát âm AI"
-          sub="Thu âm kiểm tra thanh điệu"
+          title="Chấm phát âm"
+          sub="Thu âm kiểm tra âm & thanh"
           on={() =>
             go({ page: "web", id: "/practice/speaking", arg: "Luyện nói" })
           }

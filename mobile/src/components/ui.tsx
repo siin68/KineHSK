@@ -127,14 +127,17 @@ export function Page({
   children,
   refresh,
   style,
+  scrollRef,
 }: {
   children: ReactNode;
   refresh?: boolean;
   style?: ViewStyle;
+  scrollRef?: React.RefObject<ScrollView | null>;
 }) {
   const { p, pullRefresh, refreshing } = useApp();
   return (
     <ScrollView
+      ref={scrollRef}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[
