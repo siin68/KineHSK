@@ -109,6 +109,8 @@ fs.copyFileSync("../src/lib/reflex.ts", "generated/reflex.ts");
 fs.copyFileSync("../src/lib/dialogue.ts", "generated/dialogue.ts");
 fs.copyFileSync("../src/lib/stroke-order.ts", "generated/stroke-order.ts");
 fs.copyFileSync("../src/lib/meaning-align.ts", "generated/meaning-align.ts");
+fs.copyFileSync("../src/lib/pinyin-ime.ts", "generated/pinyin-ime.ts");
+fs.copyFileSync("../content/ime-lexicon.json", "generated/ime-lexicon.json");
 fs.copyFileSync("../content/radicals.json", "generated/radicals.json");
 fs.copyFileSync("../content/speaking.json", "generated/speaking.json");
 // Bundle stroke paths & medians for all curriculum Hanzi so auto-writing runs 100% offline.

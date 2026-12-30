@@ -1,6 +1,19 @@
-# Báo cáo kiểm thử KineHSK · 28/12/2026
+# Báo cáo kiểm thử KineHSK · 31/12/2026
 
 Môi trường Windows, PowerShell, Chrome và Node 22.23.5, pnpm 12.29.0. Đối chiếu bằng container Linux Node 22.23.5 bookworm-slim. PostgreSQL 17 chạy cục bộ qua Docker Compose. Các bài kiểm thử DB và trình duyệt dùng cơ sở dữ liệu riêng và bản build production cục bộ.
+
+## Bộ gõ Pinyin → Chữ Hán nội bộ & Viết tay cho câu Gõ chữ (Web + Mobile, v1.6.12) · 31/12/2026
+
+- **Bộ gõ Pinyin → Chữ Hán offline dùng chung** ([pinyin-ime.ts](../src/lib/pinyin-ime.ts), [build-ime.ts](../scripts/build-ime.ts), [ime-lexicon.json](../content/ime-lexicon.json), đồng bộ sang `mobile/generated/` qua [assets.cjs](../mobile/assets.cjs)):
+  - Sinh từ điển ánh xạ Pinyin số thanh → Chữ Hán dung lượng nhẹ (**1.166 khóa, 21,7 KB thô / ~10 KB gzip**) từ học liệu 27 bài và CVDICT (CC BY-SA 4.0, không chứa đáp án câu hỏi hay nghĩa tiếng Việt, xếp hạng theo tần suất xuất hiện trong từ ghép thực tế để giữ nguyên tính công bằng khi làm bài).
+  - Hỗ trợ gõ Pinyin không dấu (`ba`, `nihao`), có số thanh (`ba3`, `ni3hao3`), có dấu thanh (`bǎ`, `nǐ hǎo`), `v`/`ü` (`nv3`, `nǚ`), ghép tiếp chữ sau phần đã nhập (`你hao3` → `你好`) và tách âm tiết đầu khi gõ chuỗi dài (`wohen` → `我hen`).
+- **Web** ([hanzi-input.tsx](../src/features/lesson/hanzi-input.tsx), [hanzi-input.module.css](../src/features/lesson/hanzi-input.module.css), [ink-input.tsx](../src/features/dictionary/ink-input.tsx), [player.tsx](../src/features/lesson/player.tsx)):
+  - Thanh gợi ý chữ Hán hiện ngay dưới ô trả lời trong câu `Gõ chữ` (`type === "typing"`), hỗ trợ bấm chọn, `Space`/`Tab`, `←`/`→` di chuyển gợi ý và `Enter` lần 1 chọn chữ Hán (tránh nộp nhầm Pinyin thô), kèm nút **Viết tay** dùng lại bộ nhận dạng nét ngoại tuyến `/handwriting-v1.bin` (`Chèn chữ`).
+- **Mobile native offline** ([hanzi-field.tsx](../mobile/src/components/hanzi-field.tsx), [QuizScreen.tsx](../mobile/src/screens/QuizScreen.tsx)):
+  - Thanh cuộn ngang gợi ý chữ Hán (cao `44px`, cỡ chữ `21px` dễ chạm) xuất hiện ngay khi gõ Pinyin bằng bàn phím thường, kèm nút **Viết tay** mở `InkModal` ngoại tuyến ngay trong câu `Gõ chữ`.
+- **Đóng gói bản phát hành Android `1.6.12` (`versionCode: 19`)**: chạy `pnpm mobile:build` và `pnpm mobile:prepare-download`, xuất `app.kinehsk.mobile` bản **1.6.12** (`versionCode: 19`), dung lượng **40.212.809 byte**, SHA-256 `4C549648C0AADE79DFB3B3946F0910581E36E1E0C9BE73B81D840BFB9FA661D8`, cập nhật đồng bộ [KineHSK-Mobile.apk](../public/downloads/KineHSK-Mobile.apk) và [android-release.json](../src/lib/android-release.json).
+- Đạt Prettier, `node assets.cjs`, `pnpm lint` (`0` lỗi), `eslint --no-ignore mobile/src/components/hanzi-field.tsx` (`0` lỗi), `pnpm typecheck`, `pnpm --dir mobile typecheck`, `pnpm test` (**18/18 tệp, 96/96 test**, gồm bộ mới [pinyin-ime.test.ts](../tests/unit/pinyin-ime.test.ts) xác minh bao phủ 100% toàn bộ 270 từ bài học theo cả Pinyin số thanh và dấu thanh) và `pnpm build` (**27/27** trang tĩnh).
+- Giới hạn đợt này: PostgreSQL cục bộ `localhost:55436` đang tắt nên chưa chạy lại `pnpm test:integration` / `pnpm test:e2e`, và APK `1.6.12` chưa cài thử trực tiếp trên điện thoại Android vật lý.
 
 ## Khớp màu 3 dòng Chữ Hán · Pinyin · Nghĩa tiếng Việt theo từng từ (Web + Mobile, v1.6.11) · 28/12/2026
 

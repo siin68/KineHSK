@@ -9,7 +9,6 @@ import {
   Bar,
   Card,
   Chips,
-  Field,
   Hanzi,
   Page,
   Row,
@@ -18,6 +17,7 @@ import {
   Tap,
   Wait,
 } from "../components/ui";
+import { HanziField } from "../components/hanzi-field";
 
 type Opt = { id: string; label: string };
 type Feedback = {
@@ -405,13 +405,11 @@ function Round({
       )}
       {m.type === "typing" && (
         <>
-          <Field
+          <HanziField
             value={value}
             onChangeText={input}
-            placeholder="Nhập đáp án"
-            maxLength={300}
-            returnKeyType="send"
-            onSubmitEditing={() => {
+            disabled={busy}
+            onSubmit={() => {
               if (value.trim() && !busy) answer({ type: m.type, value });
             }}
           />

@@ -32,6 +32,7 @@ import { Progress } from "@/components/ui/progress";
 import { ThemeToggle } from "@/components/providers";
 import { local } from "./local";
 import { Ordering } from "./sort";
+import { HanziInput } from "./hanzi-input";
 import { Save } from "./actions";
 import { labels, type Prompt, type Feedback, type Answer } from "./model";
 import type { SessionView } from "@/server/services/attempts";
@@ -74,17 +75,10 @@ function Input({
   const list = Array.isArray(value) ? value : [];
   if (q.type === "typing")
     return (
-      <input
-        placeholder="Nhập chữ Hán"
-        aria-label="Câu trả lời"
-        value={value}
-        onChange={(e) => change(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && !e.nativeEvent.isComposing) {
-            e.preventDefault();
-            onEnter?.();
-          }
-        }}
+      <HanziInput
+        value={typeof value === "string" ? value : ""}
+        onChange={(next) => change(next)}
+        onEnter={onEnter}
       />
     );
   if (q.type === "order")

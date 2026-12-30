@@ -1,7 +1,7 @@
 "use client";
 import { Dialog } from "radix-ui";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { Delete, Eraser, PenLine, Search, Undo2, X } from "lucide-react";
+import { Check, Delete, Eraser, PenLine, Search, Undo2, X } from "lucide-react";
 import {
   readTemplates,
   recognize,
@@ -34,7 +34,15 @@ function position(event: PointerEvent<SVGSVGElement>): Point {
   ];
 }
 
-function Board({ search }: { search: (word: string) => void }) {
+function Board({
+  search,
+  submitLabel = "Tra từ",
+  actionIcon = "search",
+}: {
+  search: (word: string) => void;
+  submitLabel?: string;
+  actionIcon?: "search" | "check";
+}) {
   const [models, setModels] = useState<Templates>();
   const [attempt, retry] = useState(0),
     [failed, setFailed] = useState(false);
@@ -239,24 +247,36 @@ function Board({ search }: { search: (word: string) => void }) {
           disabled={!word}
           onClick={() => search(word)}
         >
-          Tra từ <Search />
+          {submitLabel} {actionIcon === "check" ? <Check /> : <Search />}
         </button>
       </div>
     </>
   );
 }
 
-export function InkInput({ onSearch }: { onSearch: (word: string) => void }) {
+export function InkInput({
+  onSearch,
+  triggerLabel = "Viết tay",
+  submitLabel = "Tra từ",
+  actionIcon = "search",
+}: {
+  onSearch: (word: string) => void;
+  triggerLabel?: string;
+  submitLabel?: string;
+  actionIcon?: "search" | "check";
+}) {
   const [open, setOpen] = useState(false);
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger type="button" className={"btn alt " + styles.trigger}>
-        <PenLine /> Viết tay
+        <PenLine /> {triggerLabel}
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className={styles.overlay} />
         <Dialog.Content className={styles.dialog}>
           <Board
+            submitLabel={submitLabel}
+            actionIcon={actionIcon}
             search={(word) => {
               setOpen(false);
               onSearch(word);
