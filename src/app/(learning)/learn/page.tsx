@@ -1,4 +1,5 @@
 import mapping from "../../../../content/manifests/legacy.json";
+import rawLessons from "../../../../content/lessons.json";
 import { Enroll } from "@/features/lesson/actions";
 import { WordLine } from "@/features/dictionary/words";
 import Link from "next/link";
@@ -25,6 +26,7 @@ import { StageLink, StagePicker } from "./stage-picker";
 import { Heading, Empty } from "@/components/common";
 import { StudyTabs } from "@/components/section-tabs";
 import { Progress } from "@/components/ui/progress";
+import { RoadmapMap } from "@/features/lesson/roadmap-map";
 const symbols = {
   pinyin: AudioLines,
   hsk: School,
@@ -84,7 +86,12 @@ async function Legacy({
 export default async function Learn({
   searchParams,
 }: {
-  searchParams: Promise<{ track?: string; level?: string; standard?: string }>;
+  searchParams: Promise<{
+    track?: string;
+    level?: string;
+    standard?: string;
+    focus?: string;
+  }>;
 }) {
   const u = await learner("/learn"),
     q = await searchParams;
@@ -92,9 +99,29 @@ export default async function Learn({
     isAll = track === "all",
     isHSK = track === "hsk",
     legacy = q.standard === "legacy";
-  const [all, progress] = await Promise.all([
+  const [all, progress, openAttempt] = await Promise.all([
     catalog(),
     db.lessonProgress.findMany({ where: { userId: u.id } }),
+    isAll
+      ? db.attempt.findFirst({
+          where: {
+            userId: u.id,
+            status: "OPEN",
+            mode: "lesson",
+            lesson: {
+              lesson: {
+                progress: { none: { userId: u.id, status: "ADVANCED" } },
+              },
+            },
+          },
+          select: {
+            id: true,
+            cursor: true,
+            lesson: { select: { lessonId: true } },
+          },
+          orderBy: { touchedAt: "desc" },
+        })
+      : null,
   ]);
   const stages = isAll ? [] : stagesFor(all, track);
   const fullPath = isAll ? unifiedRoadmap(all) : [];
@@ -130,7 +157,8 @@ export default async function Learn({
             className={isAll ? "active" : ""}
             href="/learn?track=all"
           >
-            <Route size={20} />1 lộ trình trọn bộ
+            <Route size={20} />
+            Bản đồ lộ trình
           </StageLink>
           {Object.entries(tracks).map(([key, title]) => {
             const Icon = symbols[key as keyof typeof symbols];
@@ -214,142 +242,65 @@ export default async function Learn({
         )}
         {isAll ? (
           (() => {
-            const activeIdx = Math.max(
-              0,
-              fullPath.findIndex((st) =>
-                st.items.some((l) => !passed.has(l.id)),
-              ),
+            const doneSlugs = all
+              .filter((l) =>
+                progress.some((p) => p.lessonId === l.id && !!p.completedAt),
+              )
+              .map((l) => l.slug);
+            const advancedSlugs = all
+              .filter((l) =>
+                progress.some(
+                  (p) =>
+                    p.lessonId === l.id &&
+                    !p.completedAt &&
+                    p.status === "ADVANCED",
+                ),
+              )
+              .map((l) => l.slug);
+            const openSlug = openAttempt?.lesson?.lessonId
+              ? all.find((l) => l.id === openAttempt.lesson?.lessonId)?.slug
+              : undefined;
+            const previewBySlug = new Map(
+              rawLessons.map((item) => [
+                item.slug,
+                item.words.slice(0, 4).map((w) => ({
+                  hanzi: w.simplified,
+                  pinyin: w.pinyin,
+                  meaningVi: w.meaningVi,
+                })),
+              ]),
             );
-            const focusStage = fullPath[activeIdx];
-            const focusNext =
-              focusStage?.items.find((l) => !passed.has(l.id)) ??
-              focusStage?.items[0];
             return (
-              <div className="stack">
-                <section className="panel stack">
-                  <div className="between">
-                    <div>
-                      <h2>1 lộ trình liền mạch từ gốc đến ứng dụng</h2>
-                      <small>
-                        Phát âm → Chữ Hán → HSK 1–9 → Đời sống → Văn phòng → Nhà
-                        máy. Bấm vào từng chặng để mở danh sách bài hoặc Học
-                        vượt.
-                      </small>
-                    </div>
-                    <strong>
-                      {all.filter((l) => passed.has(l.id)).length} /{" "}
-                      {all.length} bài
-                    </strong>
-                  </div>
-                  <Progress
-                    aria-label="Tiến độ toàn lộ trình"
-                    value={
-                      (100 * all.filter((l) => passed.has(l.id)).length) /
-                      Math.max(1, all.length)
-                    }
-                  />
-                  {focusStage && focusNext && (
-                    <div className={styles.advance}>
-                      <div>
-                        <b>
-                          Đang ở Chặng {activeIdx + 1} · {focusStage.title}
-                        </b>
-                        <p>Bài tiếp theo: {focusNext.title}</p>
-                      </div>
-                      <div className="row">
-                        <Link className="btn" href={"/learn/" + focusNext.slug}>
-                          Học tiếp <ArrowRight size={16} />
-                        </Link>
-                        {focusStage.nextTitle && (
-                          <Link
-                            className="btn alt"
-                            href={
-                              "/advance/" + encodeURIComponent(focusNext.slug)
-                            }
-                          >
-                            <ChevronsUp size={17} />
-                            Học vượt
-                          </Link>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </section>
-                <div className="panel lessons">
-                  {fullPath.map((stage, idx) => {
-                    const stageDone = stage.items.filter((l) =>
-                      passed.has(l.id),
-                    ).length;
-                    const allDone = stageDone === stage.items.length;
-                    const nextLesson =
-                      stage.items.find((l) => !passed.has(l.id)) ??
-                      stage.items[0];
-                    return (
-                      <details key={stage.key} open={idx === activeIdx}>
-                        <summary>
-                          <span
-                            className={allDone ? "number completed" : "number"}
-                          >
-                            {allDone ? <Check /> : idx + 1}
-                          </span>
-                          <span className="grow">
-                            {stage.title}{" "}
-                            <small>
-                              · {stage.phase} · {stageDone}/{stage.items.length}{" "}
-                              bài
-                            </small>
-                          </span>
-                          <ChevronDown size={18} />
-                        </summary>
-                        <div className="stack pb-4">
-                          <div className="rail">
-                            {stage.items.map((l) => {
-                              const lp = progress.find(
-                                (x) => x.lessonId === l.id,
-                              );
-                              return (
-                                <Link
-                                  key={l.id}
-                                  href={"/learn/" + l.slug}
-                                  className={passed.has(l.id) ? "active" : ""}
-                                >
-                                  {lp?.completedAt
-                                    ? "✓ "
-                                    : lp?.status === "ADVANCED"
-                                      ? "≫ "
-                                      : ""}
-                                  {l.title}
-                                </Link>
-                              );
-                            })}
-                          </div>
-                          {!allDone && stage.nextTitle && idx !== activeIdx && (
-                            <div className="between">
-                              <Link
-                                className="textlink"
-                                href={"/learn/" + nextLesson.slug}
-                              >
-                                Mở bài {nextLesson.title}{" "}
-                                <ArrowRight size={15} />
-                              </Link>
-                              <Link
-                                className="textlink"
-                                href={
-                                  "/advance/" +
-                                  encodeURIComponent(nextLesson.slug)
-                                }
-                              >
-                                <ChevronsUp size={16} />
-                                Vượt {stage.title}
-                              </Link>
-                            </div>
-                          )}
-                        </div>
-                      </details>
-                    );
-                  })}
-                </div>
-              </div>
+              <RoadmapMap
+                stages={fullPath.map((stage) => ({
+                  key: stage.key,
+                  title: stage.title,
+                  phase: stage.phase,
+                  track: stage.track,
+                  canAdvance: Boolean(stage.nextTitle),
+                  nextTitle: stage.nextTitle,
+                  items: stage.items.map((l) => ({
+                    slug: l.slug,
+                    title: l.title,
+                    objective: l.current?.objectives ?? "",
+                    wordCount: l.current?._count.words ?? 0,
+                    exerciseCount: l.current?._count.exercises,
+                    previewWords: previewBySlug.get(l.slug),
+                  })),
+                }))}
+                doneSlugs={doneSlugs}
+                advancedSlugs={advancedSlugs}
+                openAttempt={
+                  openAttempt && openSlug
+                    ? {
+                        slug: openSlug,
+                        id: openAttempt.id,
+                        cursor: openAttempt.cursor,
+                      }
+                    : null
+                }
+                focusSlug={q.focus ?? null}
+              />
             );
           })()
         ) : legacy && isHSK ? (

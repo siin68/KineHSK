@@ -1,8 +1,19 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
+import Icon from "@expo/vector-icons/Feather";
 import { api } from "../services/api";
 import { listen, silence } from "../services/audio";
-import { catalog, localLesson, type Lesson, type Sense } from "../types/model";
+import {
+  catalog,
+  localLesson,
+  unifiedStages,
+  type Lesson,
+  type Sense,
+} from "../types/model";
+import {
+  buildRoadmapModel,
+  locateLessonInRoadmap,
+} from "../../generated/roadmap-path";
 import { useApp, useLoad } from "../state/app-context";
 import { WordCard } from "../components/word-card";
 import { SwipeCard } from "../components/swipe-card";
@@ -33,8 +44,19 @@ import {
 } from "../components/ui";
 
 export function LessonScreen() {
-  const { route, offline, p, go, run, saved, favorite, busy, settings } =
-    useApp();
+  const {
+    route,
+    offline,
+    p,
+    go,
+    run,
+    saved,
+    favorite,
+    busy,
+    settings,
+    stats,
+    selectRoadTrack,
+  } = useApp();
   const slug = route.id || catalog[0].slug;
   const result = useLoad<Lesson>(
     offline ? "" : "lessons/" + encodeURIComponent(slug),
@@ -91,6 +113,36 @@ export function LessonScreen() {
     );
     return collectSentenceEntries(l.body.examples, primary, fallback);
   }, [l]);
+
+  const journeyLoc = useMemo(() => {
+    const stages = unifiedStages();
+    const model = buildRoadmapModel(
+      stages.map((st) => ({
+        key: st.key,
+        title: st.title,
+        phase: st.phase,
+        track: st.track,
+        canAdvance: st.canAdvance,
+        items: st.items.map((it) => ({
+          slug: it.slug,
+          title: it.title,
+          wordCount: it.words.length,
+        })),
+      })),
+      {
+        doneSlugs: stats?.done ?? [],
+        advancedSlugs: stats?.advanced ?? [],
+        openAttempt: stats?.open
+          ? {
+              slug: stats.open.lesson.lessonId,
+              id: stats.open.id,
+              cursor: stats.open.cursor,
+            }
+          : null,
+      },
+    );
+    return locateLessonInRoadmap(model, slug);
+  }, [slug, stats]);
 
   const deck = round ?? l?.senses ?? [];
   const w = deck[i];
@@ -203,6 +255,131 @@ export function LessonScreen() {
 
   return (
     <Page>
+      {journeyLoc && (
+        <Card style={{ padding: 12, gap: 9 }}>
+          <Row style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+            <Tap
+              onPress={() => {
+                selectRoadTrack("all");
+                go({ page: "road", id: slug });
+              }}
+            >
+              <Row
+                style={{
+                  backgroundColor: p.wash,
+                  borderRadius: 99,
+                  paddingHorizontal: 11,
+                  paddingVertical: 5,
+                  gap: 6,
+                }}
+              >
+                <Icon name="map" size={13} color={p.accent} />
+                <T bold size={12} color={p.accent}>
+                  Bản đồ · Chặng {journeyLoc.node.stageNumber}/
+                  {journeyLoc.totalStages} · Bài {journeyLoc.node.stepNumber}/
+                  {journeyLoc.totalLessons}
+                </T>
+              </Row>
+            </Tap>
+
+            <View
+              style={{
+                backgroundColor: stats?.done.includes(slug)
+                  ? p.mint
+                  : stats?.advanced.includes(slug)
+                    ? p.sand
+                    : p.bg,
+                borderRadius: 99,
+                paddingHorizontal: 10,
+                paddingVertical: 4,
+              }}
+            >
+              <T
+                bold
+                size={11}
+                color={
+                  stats?.done.includes(slug)
+                    ? p.jade
+                    : stats?.advanced.includes(slug)
+                      ? p.gold
+                      : p.muted
+                }
+              >
+                {stats?.open?.lesson.lessonId === slug
+                  ? `Đang làm dở${typeof stats.open.cursor === "number" ? " · Câu " + (stats.open.cursor + 1) : ""}`
+                  : stats?.done.includes(slug)
+                    ? "✓ Đã hoàn thành"
+                    : stats?.advanced.includes(slug)
+                      ? "» Đã học vượt"
+                      : `Phần ${journeyLoc.chapter.number} · ${journeyLoc.chapter.shortTitle}`}
+              </T>
+            </View>
+          </Row>
+
+          <Row style={{ justifyContent: "space-between", gap: 8 }}>
+            {journeyLoc.prevNode ? (
+              <Tap
+                style={{ flex: 1 }}
+                onPress={() =>
+                  go({ page: "lesson", id: journeyLoc.prevNode!.slug })
+                }
+              >
+                <Row
+                  style={{
+                    backgroundColor: p.bg,
+                    borderColor: p.line,
+                    borderWidth: 1,
+                    borderRadius: 11,
+                    paddingHorizontal: 9,
+                    minHeight: 34,
+                    gap: 4,
+                  }}
+                >
+                  <Icon name="chevron-left" size={14} color={p.muted} />
+                  <T size={12} bold lines={1} style={{ flex: 1 }}>
+                    {journeyLoc.prevNode.title}
+                  </T>
+                </Row>
+              </Tap>
+            ) : (
+              <View style={{ flex: 1 }} />
+            )}
+            {journeyLoc.nextNode ? (
+              <Tap
+                style={{ flex: 1 }}
+                onPress={() =>
+                  go({ page: "lesson", id: journeyLoc.nextNode!.slug })
+                }
+              >
+                <Row
+                  style={{
+                    backgroundColor: p.bg,
+                    borderColor: p.line,
+                    borderWidth: 1,
+                    borderRadius: 11,
+                    paddingHorizontal: 9,
+                    minHeight: 34,
+                    gap: 4,
+                    justifyContent: "flex-end",
+                  }}
+                >
+                  <T
+                    size={12}
+                    bold
+                    lines={1}
+                    style={{ flex: 1, textAlign: "right" }}
+                  >
+                    {journeyLoc.nextNode.title}
+                  </T>
+                  <Icon name="chevron-right" size={14} color={p.muted} />
+                </Row>
+              </Tap>
+            ) : (
+              <View style={{ flex: 1 }} />
+            )}
+          </Row>
+        </Card>
+      )}
       <Head>{l.title}</Head>
       {local && !offline && (
         <Item
@@ -824,7 +1001,21 @@ export function LessonScreen() {
               </>
             )}
             <B
-              kind="jade"
+              title="Bước 2: Xem mẫu câu & hội thoại"
+              icon="book-open"
+              on={() => select("Mẫu câu")}
+            />
+            {!local && (
+              <B
+                kind="jade"
+                icon="edit"
+                disabled={busy}
+                title="Bước 3: Làm bài tập kiểm tra"
+                on={() => begin("lesson")}
+              />
+            )}
+            <B
+              kind="outline"
               icon="message-circle"
               title="Luyện giao tiếp bài này"
               on={() => go({ page: "dialogue", id: slug })}

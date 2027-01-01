@@ -52,6 +52,7 @@ export function Recall({
   title = "Từ mới",
   onList,
   radicals,
+  hasLessonSteps = false,
 }: {
   cards: Card[];
   children?: ReactNode;
@@ -59,6 +60,7 @@ export function Recall({
   title?: string;
   onList?: () => void;
   radicals?: Record<string, string>;
+  hasLessonSteps?: boolean;
 }) {
   void _showPinyin;
   const prefs = useContext(MediaSettings);
@@ -645,6 +647,16 @@ export function Recall({
             </>
           ) : (
             <p>Hãy thử đổi chiều thẻ hoặc vận dụng từ trong phần mẫu câu.</p>
+          )}
+          {hasLessonSteps && (
+            <div className="row">
+              <a className="btn outline" href="#step-reading">
+                Bước 2: Xem mẫu câu <ChevronRight size={16} />
+              </a>
+              <a className="textlink" href="#step-practice">
+                Xuống phần bài tập
+              </a>
+            </div>
           )}
           <div className="row">
             {canGoBack && (

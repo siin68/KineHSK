@@ -2,7 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { Alert } from "react-native";
 import { api, uid } from "../services/api";
 import { listen } from "../services/audio";
-import { labels } from "../types/model";
+import { labels, unifiedStages } from "../types/model";
+import {
+  buildRoadmapModel,
+  locateLessonInRoadmap,
+} from "../../generated/roadmap-path";
 import { useApp, useLoad } from "../state/app-context";
 import {
   B,
@@ -68,7 +72,11 @@ export function QuizScreen() {
   const { route } = useApp();
   const result = useLoad<Attempt>(route.id ? "attempts/" + route.id : "");
   return result.data ? (
-    <Round initial={result.data} reload={result.reload} />
+    <Round
+      key={`${result.data.id}-${result.data.now}-${String(result.data.done)}`}
+      initial={result.data}
+      reload={result.reload}
+    />
   ) : (
     <Wait error={result.error} reload={result.reload} />
   );
@@ -81,7 +89,8 @@ function Round({
   initial: Attempt;
   reload: () => void;
 }) {
-  const { p, run, busy, go, refresh, settings } = useApp();
+  const { p, run, busy, go, refresh, settings, stats, selectRoadTrack } =
+    useApp();
   const [questions, update] = useState(a.items);
   const [flags, mark] = useState(a.flags);
   const [index, set] = useState(
@@ -105,15 +114,6 @@ function Round({
     [],
   );
 
-  // Sync local state whenever the server returns a freshly loaded attempt snapshot.
-  useEffect(() => {
-    update(a.items);
-    mark(a.flags);
-    set(Math.min(Math.max(0, a.cursor), Math.max(0, a.items.length - 1)));
-    time(a.deadline ? Math.max(0, a.deadline - a.now) : null);
-    submitKey.current = undefined;
-  }, [a]);
-
   useEffect(() => {
     if (!a.deadline || a.done) return;
     const end = Date.now() + a.deadline - a.now;
@@ -130,9 +130,39 @@ function Round({
 
   if (a.done) {
     const finalItems = a.items;
+    const roadmapLoc = a.slug
+      ? locateLessonInRoadmap(
+          buildRoadmapModel(
+            unifiedStages().map((st) => ({
+              key: st.key,
+              title: st.title,
+              phase: st.phase,
+              track: st.track,
+              canAdvance: st.canAdvance,
+              items: st.items.map((it) => ({
+                slug: it.slug,
+                title: it.title,
+                wordCount: it.words.length,
+              })),
+            })),
+            {
+              doneSlugs: stats?.done ?? [],
+              advancedSlugs: stats?.advanced ?? [],
+            },
+          ),
+          a.slug,
+        )
+      : null;
+
     return (
       <Page>
         <Card style={{ backgroundColor: p.mint }}>
+          {roadmapLoc && (
+            <T bold size={12} color={p.jade} center>
+              CHẶNG {roadmapLoc.node.stageNumber}/{roadmapLoc.totalStages} · BÀI{" "}
+              {roadmapLoc.node.stepNumber}/{roadmapLoc.totalLessons}
+            </T>
+          )}
           <T bold center>
             {a.title}
           </T>
@@ -143,7 +173,29 @@ function Round({
             {finalItems.filter((x) => x.feedback?.correct).length} câu đúng ·{" "}
             {finalItems.length} câu
           </Sub>
-          <B title="Về hôm nay" on={() => go({ page: "home" }, true)} />
+          {roadmapLoc?.nextNode ? (
+            <B
+              title={"Bài tiếp: " + roadmapLoc.nextNode.title}
+              icon="arrow-right"
+              on={() => go({ page: "lesson", id: roadmapLoc.nextNode!.slug })}
+            />
+          ) : (
+            <B title="Về hôm nay" on={() => go({ page: "home" }, true)} />
+          )}
+          {roadmapLoc && (
+            <B
+              kind="jade"
+              icon="map"
+              title="Xem vị trí trên Bản đồ lộ trình"
+              on={() => {
+                selectRoadTrack("all");
+                go({
+                  page: "road",
+                  id: roadmapLoc.nextNode?.slug ?? roadmapLoc.node.slug,
+                });
+              }}
+            />
+          )}
           <B
             kind="outline"
             title="Xem phân tích và luyện lại"

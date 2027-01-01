@@ -37,12 +37,25 @@ export default async function Dashboard() {
   );
   const fullPath = unifiedRoadmap(lessons);
   const passedSlugs = new Set([...s.done, ...s.advanced]);
-  const activeStageIdx = Math.max(
-    0,
-    fullPath.findIndex((st) => st.items.some((l) => !passedSlugs.has(l.slug))),
-  );
+  const openStageIdx = s.open?.lesson?.lessonId
+    ? fullPath.findIndex((st) =>
+        st.items.some((l) => l.id === s.open?.lesson?.lessonId),
+      )
+    : -1;
+  const activeStageIdx =
+    openStageIdx >= 0
+      ? openStageIdx
+      : Math.max(
+          0,
+          fullPath.findIndex((st) =>
+            st.items.some((l) => !passedSlugs.has(l.slug)),
+          ),
+        );
   const activeStage = fullPath[activeStageIdx];
   const activeStageNext =
+    (openStageIdx >= 0
+      ? activeStage?.items.find((l) => l.id === s.open?.lesson?.lessonId)
+      : undefined) ??
     activeStage?.items.find((l) => !passedSlugs.has(l.slug)) ??
     activeStage?.items[0];
   const totalPassed = lessons.filter((l) => passedSlugs.has(l.slug)).length;
@@ -180,25 +193,37 @@ export default async function Dashboard() {
                 aria-label="Tiến độ toàn lộ trình"
                 value={(100 * totalPassed) / Math.max(1, lessons.length)}
               />
-              <div className="rail">
-                {activeStage.items.map((l) => (
-                  <Link
-                    key={l.id}
-                    href={"/learn/" + l.slug}
-                    className={passedSlugs.has(l.slug) ? "active" : ""}
-                  >
-                    {s.done.includes(l.slug)
-                      ? "✓ "
-                      : s.advanced.includes(l.slug)
-                        ? "≫ "
-                        : ""}
-                    {l.title}
-                  </Link>
-                ))}
+              <div className={styles.miniTrail}>
+                {activeStage.items.map((l, idx) => {
+                  const isDone = s.done.includes(l.slug);
+                  const isAdv = !isDone && s.advanced.includes(l.slug);
+                  const isCur = l.slug === activeStageNext.slug;
+                  const state = isCur
+                    ? "current"
+                    : isDone
+                      ? "done"
+                      : isAdv
+                        ? "advanced"
+                        : "upcoming";
+                  return (
+                    <Link
+                      key={l.id}
+                      href={"/learn/" + l.slug}
+                      className={styles.miniNode}
+                      data-state={state}
+                    >
+                      <span className={styles.miniDot} aria-hidden="true">
+                        {isDone ? "✓" : isAdv ? "»" : idx + 1}
+                      </span>
+                      <span>{l.title}</span>
+                    </Link>
+                  );
+                })}
               </div>
               <div className="between">
-                <Link className="textlink" href="/learn?track=all">
-                  Xem toàn bộ lộ trình <ArrowRight size={16} />
+                <Link className="btn alt" href="/learn?track=all">
+                  <Route size={17} /> Mở bản đồ lộ trình{" "}
+                  <ArrowRight size={16} />
                 </Link>
                 {activeStage.nextTitle && (
                   <Link

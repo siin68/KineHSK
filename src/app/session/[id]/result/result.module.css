@@ -66,6 +66,35 @@
   border-top: 1px solid var(--border);
   border-bottom: none;
 }
+.journeyBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  font-size: 0.86rem;
+}
+.journeyMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.journeySeal {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--mint);
+  color: var(--jade);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  flex: none;
+}
 .skills summary {
   padding: 14px 0;
   font-size: 0.93rem;

@@ -46,6 +46,73 @@
   background: var(--tint);
   border-radius: 15px;
 }
+.miniTrail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+.miniNode {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 6px 13px 6px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+.miniNode:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.miniNode[data-state="current"] {
+  border-color: var(--primary);
+  background: var(--tint);
+  color: var(--primary);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--primary) 34%, transparent);
+}
+.miniNode[data-state="done"] {
+  border-color: color-mix(in srgb, var(--jade) 42%, var(--border));
+  background: var(--mint);
+  color: var(--jade);
+}
+.miniNode[data-state="advanced"] {
+  border-color: color-mix(in srgb, var(--amber) 42%, var(--border));
+  background: var(--sand);
+  color: var(--amber);
+}
+.miniDot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--muted-foreground);
+}
+.miniNode[data-state="current"] .miniDot {
+  background: var(--primary);
+  border-color: transparent;
+  color: var(--primary-foreground);
+}
+.miniNode[data-state="done"] .miniDot {
+  background: var(--jade);
+  border-color: transparent;
+  color: var(--card);
+}
+.miniNode[data-state="advanced"] .miniDot {
+  background: var(--amber);
+  border-color: transparent;
+  color: var(--card);
+}
 @media (max-width: 920px) {
   .path {
     gap: 10px;

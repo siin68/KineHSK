@@ -1,9 +1,141 @@
+.gpsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding: 9px 13px;
+  margin-bottom: 14px;
+  border-radius: 15px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
+.gpsLeft,
+.gpsRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.mapLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: var(--tint);
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.mapLink:hover {
+  outline: 1.5px solid var(--primary);
+}
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 0.77rem;
+  font-weight: 700;
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.statusPill[data-state="done"] {
+  background: var(--mint);
+  color: var(--jade);
+}
+.statusPill[data-state="advanced"] {
+  background: var(--sand);
+  color: var(--amber);
+}
+.statusPill[data-state="active"] {
+  background: var(--tint);
+  color: var(--primary);
+}
+.stepNav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 0.79rem;
+  font-weight: 600;
+  max-width: 190px;
+}
+.stepNav span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stepNav:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.studySteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.studyStep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  min-width: 0;
+}
+.studyStep:hover {
+  border-color: var(--primary);
+}
+.stepNum {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex: none;
+}
+.studyStep[data-highlight="true"] {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  background: color-mix(in srgb, var(--tint) 36%, var(--card));
+}
+.stepText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.stepText b {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stepText small {
+  font-size: 0.74rem;
+}
 .intro {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
 }
 .choices {
   display: flex;
@@ -23,7 +155,7 @@
 @media (max-width: 650px) {
   .intro {
     display: block;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
   .intro p {
     font-size: 0.88rem;
@@ -42,6 +174,16 @@
   }
   .intro button {
     width: 100%;
+  }
+  .studySteps {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .studyStep {
+    padding: 8px 11px;
+  }
+  .stepNav {
+    max-width: 140px;
   }
 }
 @media (max-width: 359px) {

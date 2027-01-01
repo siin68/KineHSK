@@ -39,7 +39,11 @@ export type Stats = {
   masteredWords?: string[];
   retention: number | null;
   calendar: { date: string; count: number; seconds: number }[];
-  open: { id: string; lesson: { title: string; lessonId: string } } | null;
+  open: {
+    id: string;
+    cursor?: number;
+    lesson: { title: string; lessonId: string };
+  } | null;
   history: {
     id: string;
     submittedAt: string;
