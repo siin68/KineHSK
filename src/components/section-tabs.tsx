@@ -40,7 +40,7 @@ export function StudyTabs({ active }: { active: "today" | "all" | "tracks" }) {
       items={[
         { id: "today", label: "Học tiếp", href: "/dashboard" },
         { id: "all", label: "Bản đồ lộ trình", href: "/learn?track=all" },
-        { id: "tracks", label: "Theo chủ đề", href: "/learn" },
+        { id: "tracks", label: "Theo chủ đề", href: "/learn?view=topics" },
       ]}
     />
   );

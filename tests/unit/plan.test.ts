@@ -77,4 +77,61 @@ it("đọc bản sao cũ và không thay mục tiêu khi chỉ đổi thời gia
   for (const goals of [[], ["Lạ"], ["Đi làm", "Đi làm"]]) {
     expect(settings.safeParse({ goals }).success).toBe(false);
   }
+  expect(settings.parse({ track: "all" })).toEqual({ track: "all" });
+});
+
+it("khi chọn 1 lộ trình trọn bộ (track = all), không bị nhảy cóc sang Đời sống bởi mục tiêu cũ hay lượt vượt cũ", () => {
+  const fullCatalog = [
+    {
+      id: "d1",
+      slug: "chao-hoi",
+      unit: { course: { track: "daily", level: "" } },
+    },
+    {
+      id: "d2",
+      slug: "thoi-tiet",
+      unit: { course: { track: "daily", level: "" } },
+    },
+    {
+      id: "p1",
+      slug: "thanh-dieu",
+      unit: { course: { track: "pinyin", level: "" } },
+    },
+    {
+      id: "hz1",
+      slug: "net-dau",
+      unit: { course: { track: "hanzi", level: "" } },
+    },
+    {
+      id: "h2",
+      slug: "di-lai",
+      unit: { course: { track: "hsk", level: "2" } },
+    },
+    {
+      id: "h1",
+      slug: "cam-on",
+      unit: { course: { track: "hsk", level: "1" } },
+    },
+  ];
+  // Dù mục tiêu mặc định là Giao tiếp (Đời sống) và trước đó từng vượt chao-hoi mở khóa thoi-tiet,
+  // khi đang ở track="all" thì Học tiếp phải bắt đầu tuần tự từ Phát âm → Chữ Hán → HSK 1 → HSK 2 → Đời sống.
+  const step1 = learningPlan(
+    fullCatalog,
+    { track: "all", goals: ["Giao tiếp"] },
+    [],
+    null,
+    ["chao-hoi"],
+    "thoi-tiet",
+  );
+  expect(step1.next?.slug).toBe("thanh-dieu");
+
+  const step2 = learningPlan(
+    fullCatalog,
+    { track: "all", goals: ["Giao tiếp"] },
+    ["thanh-dieu", "net-dau"],
+    null,
+    ["chao-hoi"],
+    "thoi-tiet",
+  );
+  expect(step2.next?.slug).toBe("cam-on");
 });

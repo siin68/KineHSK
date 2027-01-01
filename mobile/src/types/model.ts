@@ -140,12 +140,24 @@ export function localLesson(slug: string): Lesson {
   };
 }
 
+export function trackLabel(track?: string): string {
+  if (!track || track === "all") return "1 lộ trình trọn bộ";
+  return tracks[track] || track;
+}
+
 export function nextLesson(stats?: Stats, settings?: Settings) {
-  const pending = catalog.filter(
+  const ordered = unifiedStages().flatMap((st) => st.items);
+  const pending = ordered.filter(
     (l) => !stats?.done.includes(l.slug) && !stats?.advanced.includes(l.slug),
   );
+  if (!settings?.track || settings.track === "all") {
+    return pending[0] ?? ordered[0] ?? catalog[0];
+  }
   return (
-    pending.find((l) => l.track === settings?.track) ?? pending[0] ?? catalog[0]
+    pending.find((l) => l.track === settings.track) ??
+    pending[0] ??
+    ordered[0] ??
+    catalog[0]
   );
 }
 

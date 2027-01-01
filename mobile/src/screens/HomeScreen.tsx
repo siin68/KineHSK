@@ -10,6 +10,7 @@ import {
   unifiedStages,
   unlocked,
 } from "../types/model";
+import { api } from "../services/api";
 import { useApp } from "../state/app-context";
 import { MobileRoadmapMap } from "../components/roadmap-map";
 import {
@@ -37,6 +38,7 @@ export function HomeScreen() {
     offline,
     settings,
     go,
+    run,
     roadTrack,
     selectRoadTrack,
     refresh,
@@ -131,9 +133,15 @@ export function HomeScreen() {
           <T color="#FFF7ED" size={14} style={{ width: "84%" }}>
             {current
               ? "Quay lại đúng câu bạn vừa dừng."
-              : tracks[next.track] + " · " + next.words.length + " từ mới"}
+              : (!settings?.track || settings.track === "all"
+                  ? "1 lộ trình trọn bộ · "
+                  : "") +
+                tracks[next.track] +
+                " · " +
+                next.words.length +
+                " từ mới"}
           </T>
-          <View style={{ alignSelf: "flex-start", marginTop: 6 }}>
+          <Row wrap style={{ marginTop: 6, gap: 8 }}>
             <B
               title={current ? "Tiếp tục học" : "Vào bài học"}
               icon="play"
@@ -145,7 +153,23 @@ export function HomeScreen() {
                 )
               }
             />
-          </View>
+            {current && !offline && (
+              <B
+                kind="outline"
+                title="Bỏ lượt dở"
+                icon="x"
+                on={() =>
+                  void run(async () => {
+                    await api(
+                      "attempts/" + encodeURIComponent(current.id) + "/abandon",
+                      {},
+                    );
+                    await refresh();
+                  })
+                }
+              />
+            )}
+          </Row>
         </LinearGradient>
       </ImageBackground>
 
@@ -205,12 +229,17 @@ export function HomeScreen() {
         active={activeChip}
         items={chipItems}
         on={(label) => {
-          if (label === ALL_LABEL) {
-            selectRoadTrack("all");
-            return;
+          const chosen =
+            label === ALL_LABEL
+              ? "all"
+              : Object.keys(tracks).find((k) => tracks[k] === label);
+          if (!chosen) return;
+          selectRoadTrack(chosen);
+          if (user && !offline && settings?.track !== chosen) {
+            void api("me/settings", { track: chosen }, "PATCH")
+              .then(() => refresh())
+              .catch(() => {});
           }
-          const found = Object.keys(tracks).find((k) => tracks[k] === label);
-          if (found) selectRoadTrack(found);
         }}
       />
 
@@ -224,7 +253,14 @@ export function HomeScreen() {
             stages={stages}
             stats={s}
             offline={offline}
-            onOpenLesson={(slug) => go({ page: "lesson", id: slug })}
+            onOpenLesson={(slug) => {
+              if (user && !offline && settings?.track !== "all") {
+                void api("me/settings", { track: "all" }, "PATCH")
+                  .then(() => refresh())
+                  .catch(() => {});
+              }
+              go({ page: "lesson", id: slug });
+            }}
             onResumeAttempt={(id) => go({ page: "quiz", id })}
             onAdvance={(slug) => go({ page: "advance", id: slug })}
             onScrollToY={(y) =>

@@ -175,13 +175,18 @@ export default async function Detail({
           <Link
             className="textlink"
             href={
-              "/learn?track=" +
-              item.track +
-              (stage ? "&level=" + stage.level : "")
+              u.settings.track === "all"
+                ? "/learn?track=all&focus=" + encodeURIComponent(item.slug)
+                : "/learn?track=" +
+                  item.track +
+                  (stage ? "&level=" + stage.level : "")
             }
           >
             <ChevronLeft size={16} />{" "}
-            {stage?.title ?? tracks[item.track as keyof typeof tracks]}
+            {u.settings.track === "all"
+              ? "Bản đồ · " +
+                (stage?.title ?? tracks[item.track as keyof typeof tracks])
+              : (stage?.title ?? tracks[item.track as keyof typeof tracks])}
           </Link>
           <h1>{item.title}</h1>
           <p>{item.objectives}</p>

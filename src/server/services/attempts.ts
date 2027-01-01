@@ -52,6 +52,14 @@ async function load(tx: Tx, userId: string, attemptId: string) {
   );
   return { a, questions };
 }
+export async function abandon(userId: string, attemptId: string) {
+  const updated = await db.attempt.updateMany({
+    where: { id: attemptId, userId, status: "OPEN", mode: "lesson" },
+    data: { status: "ABANDONED" },
+  });
+  check(updated.count > 0, 404, "Không tìm thấy lượt học đang mở.");
+  return { abandoned: true };
+}
 export async function begin(userId: string, body: unknown) {
   const { examId, lessonId, mode: input, previous } = start.parse(body);
   const mode = examId
@@ -66,6 +74,19 @@ export async function begin(userId: string, body: unknown) {
   );
   return db.$transaction(async (tx) => {
     await lock(tx, "start" + userId);
+    if (mode === "lesson" && lessonId) {
+      // Đóng các lượt bài học mở dở cũ ở bài khác để khi hoàn thành bài mới
+      // hệ thống không kéo ngược người học về lượt cũ ở chủ đề cũ (như Đời sống).
+      await tx.attempt.updateMany({
+        where: {
+          userId,
+          mode: "lesson",
+          status: "OPEN",
+          lesson: { lessonId: { not: lessonId } },
+        },
+        data: { status: "ABANDONED" },
+      });
+    }
     const current = await tx.attempt.findFirst({
       where: {
         userId,
@@ -74,7 +95,13 @@ export async function begin(userId: string, body: unknown) {
         ...(examId ? { examId } : { lesson: { lessonId } }),
       },
     });
-    if (current) return { id: current.id };
+    if (current) {
+      await tx.attempt.update({
+        where: { id: current.id },
+        data: { touchedAt: new Date() },
+      });
+      return { id: current.id };
+    }
     const exam = examId
       ? await tx.exam.findFirst({ where: { id: examId, status: "PUBLISHED" } })
       : null;

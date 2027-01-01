@@ -2,7 +2,7 @@ import appConfig from "../../app.json";
 import React, { useState } from "react";
 import { Alert, Linking, Platform, View } from "react-native";
 import { host, logout, message, session } from "../services/api";
-import { tracks } from "../types/model";
+import { trackLabel } from "../types/model";
 import { useApp } from "../state/app-context";
 import { ProgressBody } from "./ProgressScreen";
 import {
@@ -146,7 +146,7 @@ export function ProfileScreen() {
                   settings
                     ? settings.dailyGoalMinutes +
                       " phút mỗi ngày · " +
-                      (tracks[settings.track] || settings.track)
+                      trackLabel(settings.track)
                     : "Mục tiêu và lộ trình"
                 }
                 on={() => go({ page: "goals" })}

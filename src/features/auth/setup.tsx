@@ -17,6 +17,7 @@ import {
   Sprout,
   ListChecks,
   Headphones,
+  Route,
   ScanText,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/providers";
@@ -248,6 +249,19 @@ export function Setup({
           )}
           {step === 3 && (
             <div className={styles.options}>
+              <button
+                className="option"
+                disabled={pending}
+                aria-pressed={form.track === "all"}
+                onClick={() => change({ track: "all" })}
+              >
+                <Route />
+                <span className="grow">
+                  1 lộ trình trọn bộ
+                  <small>Phát âm → Chữ Hán → HSK → Giao tiếp & Công việc</small>
+                </span>
+                {form.track === "all" && <Check />}
+              </button>
               {(Object.keys(tracks) as Array<keyof typeof tracks>).map(
                 (key) => {
                   const Icon = symbols[key];

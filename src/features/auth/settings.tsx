@@ -127,6 +127,9 @@ export function Settings({
                 value={v.track}
                 onChange={(e) => set({ ...v, track: e.target.value })}
               >
+                <option value="all">
+                  1 lộ trình trọn bộ (Từ gốc đến ứng dụng)
+                </option>
                 {Object.entries(tracks).map(([k, t]) => (
                   <option key={k} value={k}>
                     {t}

@@ -2,10 +2,19 @@
 import React from "react";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import rawLessons from "../../content/lessons.json";
 import hskManifest from "../../content/manifests/hsk-2025-11.json";
 import { unifiedRoadmap } from "@/lib/stages";
+import { api } from "@/lib/client";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+}));
+
+vi.mock("@/lib/client", () => ({
+  api: vi.fn(() => Promise.resolve({})),
+}));
 import {
   buildRoadmapModel,
   connectorCurvePath,
@@ -269,5 +278,22 @@ describe("Giao diện bản đồ lộ trình kiểu Duolingo (RoadmapMap)", () 
     ).toBe("/learn/thanh-dieu");
     await user.click(screen.getByRole("button", { name: "Bản đồ" }));
     expect(screen.getByText("ĐANG HỌC")).toBeDefined();
+
+    // Nút "Bỏ lượt đang dở" xóa lượt mở cũ ở Đời sống và chuyển vị trí Đang học về đúng bài kế tiếp trên 1 lộ trình trọn bộ (Cảm ơn và xin lỗi - HSK 1)
+    await user.click(screen.getByRole("button", { name: "Bỏ lượt đang dở" }));
+    expect(api).toHaveBeenCalledWith("attempts/att-123/abandon", {});
+    expect(screen.getByText(/Đang ở Chặng 3 · HSK 1/)).toBeDefined();
+  });
+
+  it("tự động lưu track = all khi người dùng mở Bản đồ lộ trình lần đầu", () => {
+    render(
+      <RoadmapMap
+        stages={stages}
+        doneSlugs={[]}
+        advancedSlugs={[]}
+        persistTrackAll
+      />,
+    );
+    expect(api).toHaveBeenCalledWith("me/settings", { track: "all" }, "PATCH");
   });
 });

@@ -4,10 +4,25 @@ import { direction, eventInput, id, settings } from "@/lib/validation";
 import { check } from "./security";
 import { enroll } from "./reviews";
 import { wordInfo } from "./catalog";
-export function preferences(userId: string, body: unknown) {
+export async function preferences(userId: string, body: unknown) {
+  const data = settings.parse(body);
+  // Khi đổi lộ trình ưu tiên, dọn các lượt mở thử chưa làm câu nào (cursor = 0)
+  // để nút "Học tiếp" không bị ghim vào bài cũ chưa học.
+  if (data.track) {
+    await db.attempt.updateMany({
+      where: {
+        userId,
+        mode: "lesson",
+        status: "OPEN",
+        cursor: 0,
+        answers: { none: {} },
+      },
+      data: { status: "ABANDONED" },
+    });
+  }
   return db.userSettings.update({
     where: { userId },
-    data: settings.parse(body),
+    data,
   });
 }
 export async function save(

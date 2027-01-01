@@ -91,45 +91,57 @@ export default async function Learn({
     level?: string;
     standard?: string;
     focus?: string;
+    view?: string;
   }>;
 }) {
   const u = await learner("/learn"),
     q = await searchParams;
-  const track = q.track || u.settings.track,
-    isAll = track === "all",
-    isHSK = track === "hsk",
-    legacy = q.standard === "legacy";
-  const [all, progress, openAttempt] = await Promise.all([
+  const [all, progress] = await Promise.all([
     catalog(),
     db.lessonProgress.findMany({ where: { userId: u.id } }),
-    isAll
-      ? db.attempt.findFirst({
-          where: {
-            userId: u.id,
-            status: "OPEN",
-            mode: "lesson",
-            lesson: {
-              lesson: {
-                progress: { none: { userId: u.id, status: "ADVANCED" } },
-              },
-            },
-          },
-          select: {
-            id: true,
-            cursor: true,
-            lesson: { select: { lessonId: true } },
-          },
-          orderBy: { touchedAt: "desc" },
-        })
-      : null,
   ]);
-  const stages = isAll ? [] : stagesFor(all, track);
-  const fullPath = isAll ? unifiedRoadmap(all) : [];
   const passed = new Set(
     progress
       .filter((p) => p.completedAt || p.status === "ADVANCED")
       .map((p) => p.lessonId),
   );
+  const fullPathAll = unifiedRoadmap(all);
+  const activeUnifiedTrack =
+    fullPathAll.find((st) => st.items.some((l) => !passed.has(l.id)))?.track ??
+    "hsk";
+  const track =
+      q.track ||
+      (q.view === "topics"
+        ? u.settings.track === "all"
+          ? activeUnifiedTrack
+          : u.settings.track
+        : u.settings.track),
+    isAll = track === "all",
+    isHSK = track === "hsk",
+    legacy = q.standard === "legacy";
+  const openAttempt = isAll
+    ? await db.attempt.findFirst({
+        where: {
+          userId: u.id,
+          status: "OPEN",
+          mode: "lesson",
+          OR: [{ cursor: { gt: 0 } }, { answers: { some: {} } }],
+          lesson: {
+            lesson: {
+              progress: { none: { userId: u.id, status: "ADVANCED" } },
+            },
+          },
+        },
+        select: {
+          id: true,
+          cursor: true,
+          lesson: { select: { lessonId: true } },
+        },
+        orderBy: { touchedAt: "desc" },
+      })
+    : null;
+  const stages = isAll ? [] : stagesFor(all, track);
+  const fullPath = isAll ? fullPathAll : [];
   const recommended =
     stages.find((s) => s.items.some((l) => !passed.has(l.id))) ?? stages.at(-1);
   const current = q.level
@@ -300,6 +312,9 @@ export default async function Learn({
                     : null
                 }
                 focusSlug={q.focus ?? null}
+                persistTrackAll={
+                  q.track === "all" && u.settings.track !== "all"
+                }
               />
             );
           })()

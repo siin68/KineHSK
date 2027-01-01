@@ -52,6 +52,7 @@ export async function stats(userId: string, size = 7) {
           userId,
           status: "OPEN",
           mode: "lesson",
+          OR: [{ cursor: { gt: 0 } }, { answers: { some: {} } }],
           lesson: {
             lesson: { progress: { none: { userId, status: "ADVANCED" } } },
           },

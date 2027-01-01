@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import Icon from "@expo/vector-icons/Feather";
 import { catalog, tracks, unifiedStages, unlocked } from "../types/model";
+import { api } from "../services/api";
 import { useApp } from "../state/app-context";
 import { MobileRoadmapMap } from "../components/roadmap-map";
 import {
@@ -24,6 +25,9 @@ export function RoadScreen() {
   const {
     go,
     route,
+    user,
+    settings,
+    refresh,
     roadTrack,
     selectRoadTrack,
     stats: s,
@@ -48,12 +52,17 @@ export function RoadScreen() {
         active={activeChip}
         items={chipItems}
         on={(label) => {
-          if (label === ALL_LABEL) {
-            selectRoadTrack("all");
-            return;
+          const chosen =
+            label === ALL_LABEL
+              ? "all"
+              : Object.keys(tracks).find((k) => tracks[k] === label);
+          if (!chosen) return;
+          selectRoadTrack(chosen);
+          if (user && !offline && settings?.track !== chosen) {
+            void api("me/settings", { track: chosen }, "PATCH")
+              .then(() => refresh())
+              .catch(() => {});
           }
-          const found = Object.keys(tracks).find((k) => tracks[k] === label);
-          if (found) selectRoadTrack(found);
         }}
       />
 
@@ -81,7 +90,14 @@ export function RoadScreen() {
               stats={s}
               offline={offline}
               focusSlug={route.id ?? null}
-              onOpenLesson={(slug) => go({ page: "lesson", id: slug })}
+              onOpenLesson={(slug) => {
+                if (user && !offline && settings?.track !== "all") {
+                  void api("me/settings", { track: "all" }, "PATCH")
+                    .then(() => refresh())
+                    .catch(() => {});
+                }
+                go({ page: "lesson", id: slug });
+              }}
               onResumeAttempt={(id) => go({ page: "quiz", id })}
               onAdvance={(slug) => go({ page: "advance", id: slug })}
               onScrollToY={(y) =>

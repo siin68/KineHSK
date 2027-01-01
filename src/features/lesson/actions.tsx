@@ -11,6 +11,7 @@ import {
   LogOut,
   Play,
   Plus,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -127,6 +128,36 @@ export function Begin({
       </button>
       {m.error && <p role="alert">{message(m.error)} Nhấn lại để thử.</p>}
     </div>
+  );
+}
+export function AbandonAttempt({
+  id,
+  label = "Bỏ lượt đang dở",
+}: {
+  id: string;
+  label?: string;
+}) {
+  const router = useRouter();
+  const m = useMutation({
+    mutationFn: () =>
+      api("attempts/" + encodeURIComponent(id) + "/abandon", {}),
+    onSuccess: () => {
+      toast.success("Đã bỏ lượt làm dở, quay về đúng lộ trình của bạn");
+      router.refresh();
+    },
+    onError: notify,
+  });
+  return (
+    <button
+      type="button"
+      className="btn outline"
+      disabled={m.isPending}
+      aria-busy={m.isPending}
+      onClick={() => m.mutate()}
+    >
+      {m.isPending ? <LoaderCircle /> : <X size={16} />}
+      {label}
+    </button>
   );
 }
 export function Save({

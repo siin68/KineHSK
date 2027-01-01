@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { api } from "@/lib/client";
 import {
   ArrowRight,
   Award,
@@ -54,18 +56,44 @@ export function RoadmapMap({
   advancedSlugs,
   openAttempt,
   focusSlug,
+  persistTrackAll = false,
 }: {
   stages: RoadmapStageInput[];
   doneSlugs: string[];
   advancedSlugs: string[];
   openAttempt?: OpenAttemptInfo | null;
   focusSlug?: string | null;
+  persistTrackAll?: boolean;
 }) {
+  const router = useRouter();
+  const [dismissedOpenId, setDismissedOpenId] = useState<string | null>(null);
+  const [abandoning, setAbandoning] = useState(false);
+  const effectiveOpen =
+    openAttempt && openAttempt.id !== dismissedOpenId ? openAttempt : null;
   const model = buildRoadmapModel(stages, {
     doneSlugs,
     advancedSlugs,
-    openAttempt,
+    openAttempt: effectiveOpen,
   });
+
+  useEffect(() => {
+    if (!persistTrackAll) return;
+    void api("me/settings", { track: "all" }, "PATCH").catch(() => {});
+  }, [persistTrackAll]);
+
+  async function abandonOpen(attemptId: string) {
+    if (abandoning) return;
+    setAbandoning(true);
+    try {
+      await api("attempts/" + encodeURIComponent(attemptId) + "/abandon", {});
+      setDismissedOpenId(attemptId);
+      router.refresh();
+    } catch {
+      // Ignore transient offline error; user can retry.
+    } finally {
+      setAbandoning(false);
+    }
+  }
   const [selectedSlug, setSelectedSlug] = useState<string | null>(() =>
     focusSlug && model.allNodes.some((n) => n.slug === focusSlug)
       ? focusSlug
@@ -336,6 +364,17 @@ export function RoadmapMap({
               >
                 <Crosshair size={16} />
                 Về vị trí đang học
+              </button>
+            )}
+            {current?.isOpenAttempt && current.openAttemptId && (
+              <button
+                type="button"
+                className="btn outline"
+                disabled={abandoning}
+                onClick={() => void abandonOpen(current.openAttemptId!)}
+              >
+                <X size={16} />
+                Bỏ lượt đang dở
               </button>
             )}
             {current?.canAdvanceStage && current.advanceSlug && (
@@ -848,6 +887,19 @@ export function RoadmapMap({
                                     >
                                       Xem bài học
                                     </Link>
+                                    <button
+                                      type="button"
+                                      className="btn outline"
+                                      disabled={abandoning}
+                                      onClick={() =>
+                                        void abandonOpen(
+                                          selectedNode.openAttemptId!,
+                                        )
+                                      }
+                                    >
+                                      <X size={16} />
+                                      Bỏ lượt dở
+                                    </button>
                                   </>
                                 ) : (
                                   <Link

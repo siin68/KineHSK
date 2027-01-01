@@ -18,6 +18,7 @@ import { catalog } from "@/server/services/catalog";
 import { Progress } from "@/components/ui/progress";
 import { Empty, Heading } from "@/components/common";
 import { StudyTabs } from "@/components/section-tabs";
+import { AbandonAttempt } from "@/features/lesson/actions";
 import { tracks } from "@/lib/validation";
 import { learningPlan } from "@/lib/learning-plan";
 import { unifiedRoadmap } from "@/lib/stages";
@@ -97,7 +98,9 @@ export default async function Dashboard() {
                 <span />
                 {s.open
                   ? "Đang học"
-                  : "Bài tiếp theo · " + next?.unit.course.title}
+                  : user.settings.track === "all" && activeStage
+                    ? `1 lộ trình trọn bộ · Chặng ${activeStageIdx + 1} (${activeStage.title})`
+                    : "Bài tiếp theo · " + next?.unit.course.title}
               </div>
               <h2>{s.open?.lesson?.title ?? next?.title}</h2>
               <p>
@@ -108,12 +111,17 @@ export default async function Dashboard() {
                     next?.current?._count.exercises +
                     " câu hỏi"}
               </p>
-              <Link
-                className="btn"
-                href={s.open ? "/session/" + s.open.id : "/learn/" + next?.slug}
-              >
-                {s.open ? "Tiếp tục học" : "Vào bài học"} <ArrowRight />
-              </Link>
+              <div className="row">
+                <Link
+                  className="btn"
+                  href={
+                    s.open ? "/session/" + s.open.id : "/learn/" + next?.slug
+                  }
+                >
+                  {s.open ? "Tiếp tục học" : "Vào bài học"} <ArrowRight />
+                </Link>
+                {s.open && <AbandonAttempt id={s.open.id} />}
+              </div>
             </div>
           ) : (
             <Empty

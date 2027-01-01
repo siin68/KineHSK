@@ -6,6 +6,7 @@ import { current } from "@/server/auth";
 import { createAccount, resetPassword } from "@/server/auth/accounts";
 import { db } from "@/server/repositories/db";
 import {
+  abandon,
   attempt,
   begin,
   navigate,
@@ -236,6 +237,7 @@ async function execute(req: NextRequest, path: string[]) {
     if (op === "answers" && method === "POST")
       return recordAnswer(uid, key, body);
     if (op === "submit" && method === "POST") return submit(uid, key, body);
+    if (op === "abandon" && method === "POST") return abandon(uid, key);
     if (op === "progress" && method === "PUT") return navigate(uid, key, body);
   }
   throw new Problem(404, "Không tìm thấy địa chỉ này.");

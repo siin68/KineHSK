@@ -59,7 +59,15 @@ export const settings = z
     theme: z.enum(["light", "system", "dark"]),
     showPinyin: z.boolean(),
     knownPinyin: z.boolean(),
-    track: z.enum(["daily", "pinyin", "hsk", "hanzi", "office", "factory"]),
+    track: z.enum([
+      "all",
+      "daily",
+      "pinyin",
+      "hsk",
+      "hanzi",
+      "office",
+      "factory",
+    ]),
     goal: z.string().trim().min(1).max(60),
     goals: z
       .array(z.enum(goals))
